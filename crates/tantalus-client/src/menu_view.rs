@@ -5,6 +5,9 @@
 //! out in PSX pixels like a dialog window. The pictures are rebuilt when the
 //! menu's revision changes.
 
+/// `new Color(1f, 1f, 1f, 0.5882353f)` in `ShopUI.DisplayCharacterInfo`.
+const FACE_DIM: f32 = 0.588_235_3;
+
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::visibility::RenderLayers;
 use bevy::image::ImageSampler;
@@ -207,6 +210,7 @@ fn spawn_frame(
     let over = frame.windows.len() as f32 * 0.1 + 1.0;
     for (index, image) in frame.images.iter().enumerate() {
         match image.art {
+            // A portrait the member cannot use is drawn at alpha 0.5882353 (`ShopUI.DisplayCharacterInfo`).
             MenuArt::Face { character, dim } => {
                 let Some((handle, size)) = art.faces.and_then(|faces| faces.get(&character)) else {
                     continue;
@@ -219,7 +223,7 @@ fn spawn_frame(
                     Sprite {
                         image: handle.clone(),
                         custom_size: Some(shown),
-                        color: Color::srgba(1.0, 1.0, 1.0, if dim { 0.5 } else { 1.0 }),
+                        color: Color::srgba(1.0, 1.0, 1.0, if dim { FACE_DIM } else { 1.0 }),
                         ..default()
                     },
                     Anchor::TOP_LEFT,
