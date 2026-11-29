@@ -192,7 +192,7 @@ pub(super) fn key_ids(world: &FieldWorld) -> Vec<i32> {
 
 /// The cursor after an arrow press in a two-column list (`ScrollItemKeyNavigation`): up and down
 /// move a row, left and right a cell.
-pub(super) fn grid_step(cursor: usize, len: usize, pressed: i32) -> usize {
+pub(crate) fn grid_step(cursor: usize, len: usize, pressed: i32) -> usize {
     if len == 0 {
         return 0;
     }
@@ -218,7 +218,7 @@ pub(super) fn grid_step(cursor: usize, len: usize, pressed: i32) -> usize {
 }
 
 /// Lines of at most `width` letters, each source line wrapped on its own.
-pub(super) fn wrap(text: &str, width: usize) -> Vec<String> {
+pub(crate) fn wrap(text: &str, width: usize) -> Vec<String> {
     let mut out = Vec::new();
     for line in text.lines() {
         let mut current = String::new();

@@ -467,7 +467,7 @@ pub(super) fn header_face(world: &FieldWorld, member: i32) -> MenuImage {
 }
 
 /// An item icon in the left column at `y`, shared with the Status screen.
-pub(super) fn icon_at(frame: &mut MenuFrame, tables: &MenuTables, id: u16, x: f32, y: f32) {
+pub(crate) fn icon_at(frame: &mut MenuFrame, tables: &MenuTables, id: u16, x: f32, y: f32) {
     let (shape, color) = tables.item_icons.get(&id).copied().unwrap_or((0, 0));
     frame.images.push(MenuImage {
         x,

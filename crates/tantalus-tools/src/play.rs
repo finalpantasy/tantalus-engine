@@ -206,7 +206,7 @@ impl PlayData {
         new_game.support_refresh = Some(crate::ability_menu::support_refresh(std::sync::Arc::new(
             menu.clone(),
         )));
-        let shops = crate::shop_menu::ShopTables::load(memoria)?;
+        let shops = crate::shop_menu::ShopTables::load_installed(sa, memoria)?;
         new_game.items = tantalus_game::new_game::parse_initial_items(&read_text(
             &characters.join("../Items/InitialItems.csv"),
         )?)?;

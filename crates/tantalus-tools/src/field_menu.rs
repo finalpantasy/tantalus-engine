@@ -41,7 +41,9 @@ mod items;
 mod status;
 use abilities::AbilityState;
 use equip::EquipState;
+pub(crate) use equip::icon_at;
 use items::ItemState;
+pub(crate) use items::{grid_step, wrap};
 use status::StatusState;
 
 /// Row height in PSX pixels.
@@ -370,7 +372,7 @@ impl MenuTables {
             .clamp(1, 99)
     }
 
-    fn item_name(&self, id: u16) -> String {
+    pub(crate) fn item_name(&self, id: u16) -> String {
         self.item_names
             .get(&i32::from(id))
             .cloned()

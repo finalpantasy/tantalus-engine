@@ -9,16 +9,19 @@ use std::path::Path;
 use tantalus_game::FieldWorld;
 use tantalus_game::field::shop::{inventory_from_world, with_shop_inventory};
 use tantalus_legacy::shop::{
-    Recipe, ShopKind, ShopTable, buy, can_synthesize, equip_mask_from_char_id, item_enabled,
-    max_buy_count, max_sell_count, max_synth_count, sell, shop_comparison, shop_kind,
-    synthesis_list, synthesize,
+    Recipe, ShopKind, ShopTable, buy, can_synthesize, item_enabled, max_buy_count, max_sell_count,
+    max_synth_count, sell, shop_kind, synthesis_list, synthesize,
 };
 
-use crate::field_menu::{MenuFrame, MenuTables, MenuText, ROW, Tint, step, window};
+use crate::field_menu::{MenuFrame, MenuTables, grid_step, step};
+
+mod layout;
 use crate::play::pad;
 
-/// Rows of the list window.
-const LIST_ROWS: usize = 8;
+/// Lines of the grocery and sell lists, and of the weapon and synthesis list (`ShopUI.
+/// UpdateUserInterface`: 8 lines, reduced to 65% for the weapon list).
+const LIST_ROWS_ITEM: usize = 8;
+const LIST_ROWS_WEAPON: usize = 5;
 const COMMANDS: [&str; 3] = ["Buy", "Sell", "Exit"];
 
 /// Shop assortments and synthesis recipes (`ShopItems.csv`, `Synthesis.csv`).
@@ -42,9 +45,24 @@ fn ints(text: &str) -> Vec<i32> {
 }
 
 impl ShopTables {
+    /// Reads the tables of the user's install (`StreamingAssets/Data/Items`, which Memoria's
+    /// patcher writes there and `ff9buy` / `ff9mix` load), or Memoria's own export of the same
+    /// files under the reference root when the install has none (an unpatched game keeps them
+    /// in `Assembly-CSharp` instead, which is not read).
+    pub fn load_installed(streaming_assets: &Path, memoria: &Path) -> Result<Self, String> {
+        let items = streaming_assets.join("Data/Items");
+        if items.join("ShopItems.csv").is_file() && items.join("Synthesis.csv").is_file() {
+            return Self::load_dir(&items);
+        }
+        Self::load(memoria)
+    }
+
     /// Reads the tables under the Memoria data root.
     pub fn load(memoria: &Path) -> Result<Self, String> {
-        let items = memoria.join("Memoria.Patcher/StreamingAssets/Data/Items");
+        Self::load_dir(&memoria.join("Memoria.Patcher/StreamingAssets/Data/Items"))
+    }
+
+    fn load_dir(items: &Path) -> Result<Self, String> {
         let read = |name: &str| {
             std::fs::read(items.join(name))
                 .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
@@ -258,7 +276,7 @@ impl ShopMenu {
             }
             Screen::Sell(cursor) => {
                 let rows = self.sell_rows(world, tables);
-                let cursor = step(cursor, rows.len(), pressed);
+                let cursor = grid_step(cursor, rows.len(), pressed);
                 self.screen = Screen::Sell(cursor);
                 if cancel || rows.is_empty() {
                     self.screen = Screen::Command(1);
@@ -378,243 +396,16 @@ impl ShopMenu {
             .sum()
     }
 
-    /// What to draw now.
+    /// What to draw now (`ShopUI`; see `layout.rs`).
     pub fn frame(&self, world: &FieldWorld, tables: &MenuTables, shops: &ShopTables) -> MenuFrame {
-        let mut frame = MenuFrame::default();
-        let name = |item: u16| {
-            tables
-                .item_names
-                .get(&i32::from(item))
-                .cloned()
-                .unwrap_or_else(|| format!("Item {item}"))
-        };
-        let text = |x: f32, row: f32, value: String, tint: Tint, right: bool| MenuText {
-            x,
-            y: row * ROW,
-            text: value,
-            tint,
-            right,
-        };
-        // The list the cursor is in, the item under it and the count open.
-        let (selling, cursor, counting) = match self.screen {
-            Screen::Command(_) => (false, None, None),
-            Screen::Buy(cursor) => (false, Some(cursor), None),
-            Screen::Sell(cursor) => (true, Some(cursor), None),
-            Screen::Count {
-                sell,
-                row,
-                count,
-                max,
-            } => (sell, Some(row), Some((count, max))),
-        };
-        let entries = self.entries(world, tables, shops);
-        let held = self.sell_rows(world, tables);
-        if self.kind != ShopKind::Synthesis {
-            let command = match self.screen {
-                Screen::Command(command) => Some(command),
-                _ => None,
-            };
-            let texts = COMMANDS
-                .iter()
-                .enumerate()
-                .map(|(index, label)| {
-                    let live = command.is_some() || index == usize::from(selling);
-                    let tint = if live { Tint::White } else { Tint::Dim };
-                    text(12.0, index as f32, (*label).to_string(), tint, false)
-                })
-                .collect();
-            frame.windows.push(window(8.0, 8.0, 76.0, 3.0, texts));
-            if let Some(command) = command {
-                frame.pointer = Some((10.0, 8.0 + 3.0 + (command as f32 + 0.5) * ROW));
-            }
-        }
-        // The list.
-        let list_y = 62.0;
-        let total = if selling { held.len() } else { entries.len() };
-        let top = cursor
-            .map(|cursor| cursor.saturating_sub(LIST_ROWS - 1))
-            .unwrap_or(0)
-            .min(total.saturating_sub(LIST_ROWS));
-        let mut texts = Vec::new();
-        for (line, index) in (top..total.min(top + LIST_ROWS)).enumerate() {
-            if selling {
-                let (item, count, sells) = held[index];
-                let tint = if sells { Tint::White } else { Tint::Dim };
-                texts.push(text(12.0, line as f32, name(item), tint, false));
-                texts.push(text(188.0, line as f32, count.to_string(), tint, true));
-            } else {
-                let entry = entries[index];
-                let tint = if entry.enabled {
-                    Tint::White
-                } else {
-                    Tint::Dim
-                };
-                texts.push(text(12.0, line as f32, name(entry.item), tint, false));
-                texts.push(text(
-                    188.0,
-                    line as f32,
-                    entry.price.to_string(),
-                    tint,
-                    true,
-                ));
-            }
-        }
-        frame
-            .windows
-            .push(window(8.0, list_y, 196.0, LIST_ROWS as f32, texts));
-        if let Some(cursor) = cursor {
-            let line = cursor - top;
-            frame.pointer = Some((10.0, list_y + 3.0 + (line as f32 + 0.5) * ROW));
-        }
-        // Gil.
-        frame.windows.push(window(
-            92.0,
-            8.0,
-            112.0,
-            1.0,
-            vec![
-                text(8.0, 0.0, "Gil".into(), Tint::Yellow, false),
-                text(104.0, 0.0, world.gil.to_string(), Tint::White, true),
-            ],
-        ));
-        // The item under the cursor: how many are held and worn, then the
-        // party's comparison or the recipe.
-        let under = cursor.and_then(|cursor| {
-            if selling {
-                held.get(cursor).map(|row| row.0)
-            } else {
-                entries.get(cursor).map(|entry| entry.item)
-            }
-        });
-        let mut side = Vec::new();
-        let mut rows_used = 0.0;
-        if let Some(item) = under {
-            let owned = inventory_from_world(world).count(item);
-            side.push(text(8.0, 0.0, "Owned".into(), Tint::White, false));
-            side.push(text(100.0, 0.0, owned.to_string(), Tint::White, true));
-            side.push(text(8.0, 1.0, "Worn".into(), Tint::White, false));
-            side.push(text(
-                100.0,
-                1.0,
-                Self::worn(world, item).to_string(),
-                Tint::White,
-                true,
-            ));
-            rows_used = 2.0;
-            if !selling {
-                for member in world
-                    .party
-                    .iter()
-                    .skip(self.chara_start)
-                    .take(COMPARE_WIDTH)
-                {
-                    let character = tables.character(world, *member);
-                    let mask = equip_mask_from_char_id(*member as u32);
-                    let Some(compare) = shop_comparison(&tables.db, item, mask, &character.equip)
-                    else {
-                        break;
-                    };
-                    let who = crate::name_menu::display_name(world, *member);
-                    let (shown, tint) = if !compare.can_equip {
-                        ("--".to_string(), Tint::Dim)
-                    } else if compare.hidden {
-                        ("???".to_string(), Tint::White)
-                    } else if compare.new_rating > compare.old_rating {
-                        (
-                            format!("+{}", compare.new_rating - compare.old_rating),
-                            Tint::Green,
-                        )
-                    } else if compare.new_rating < compare.old_rating {
-                        (
-                            format!("-{}", compare.old_rating - compare.new_rating),
-                            Tint::Red,
-                        )
-                    } else {
-                        (compare.new_rating.to_string(), Tint::White)
-                    };
-                    let who_tint = if compare.can_equip {
-                        Tint::White
-                    } else {
-                        Tint::Dim
-                    };
-                    side.push(text(8.0, rows_used, who, who_tint, false));
-                    side.push(text(100.0, rows_used, shown, tint, true));
-                    rows_used += 1.0;
-                }
-                if let Some(recipe) = cursor
-                    .and_then(|cursor| entries.get(cursor))
-                    .and_then(|entry| entry.recipe)
-                    .and_then(|id| shops.recipes.iter().find(|recipe| recipe.id == id))
-                {
-                    let inventory = inventory_from_world(world);
-                    for (ingredient, need) in recipe.ingredient_counts() {
-                        let have = inventory.count(ingredient);
-                        let tint = if have >= need { Tint::White } else { Tint::Red };
-                        side.push(text(8.0, rows_used, name(ingredient), tint, false));
-                        side.push(text(100.0, rows_used, format!("x{need}"), tint, true));
-                        rows_used += 1.0;
-                    }
-                }
-            }
-        }
-        if rows_used > 0.0 {
-            frame
-                .windows
-                .push(window(208.0, 8.0, 108.0, rows_used, side));
-        }
-        // The quantity dialog.
-        if let Some((count, max)) = counting {
-            let (verb, unit) = match (selling, cursor) {
-                (true, Some(cursor)) => {
-                    let price = held
-                        .get(cursor)
-                        .and_then(|row| tables.db.get(row.0))
-                        .map_or(0, |data| data.selling_price.max(0) as u32);
-                    ("Sell", price)
-                }
-                (false, Some(cursor)) => (
-                    if entries.get(cursor).is_some_and(|e| e.recipe.is_some()) {
-                        "Mix"
-                    } else {
-                        "Buy"
-                    },
-                    entries.get(cursor).map_or(0, |entry| entry.price),
-                ),
-                _ => ("Buy", 0),
-            };
-            let label = under.map(name).unwrap_or_default();
-            frame.windows.push(window(
-                56.0,
-                list_y + LIST_ROWS as f32 * ROW + 10.0,
-                208.0,
-                2.0,
-                vec![
-                    text(8.0, 0.0, format!("{verb} {label}"), Tint::White, false),
-                    text(
-                        8.0,
-                        1.0,
-                        format!("x{count:>2} (max {max})"),
-                        Tint::Yellow,
-                        false,
-                    ),
-                    text(
-                        196.0,
-                        1.0,
-                        (unit * count as u32).to_string(),
-                        Tint::White,
-                        true,
-                    ),
-                ],
-            ));
-            frame.pointer = None;
-        }
-        frame
+        self.layout(world, tables, shops)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::field_menu::MenuArt;
     use tantalus_legacy::shop::data::item_type;
     use tantalus_legacy::shop::{ItemData, StatBonus};
 
@@ -670,90 +461,188 @@ mod tests {
         (tables, shops, world)
     }
 
-    #[test]
-    fn buying_takes_gil_and_adds_the_item() {
-        let (tables, shops, mut world) = setup();
-        let mut shop = ShopMenu::new(1, &tables, &shops);
-        // Buy, the dagger, then three of them.
-        shop.press(pad::CONFIRM, &mut world, &tables, &shops);
-        shop.press(pad::CONFIRM, &mut world, &tables, &shops);
-        shop.press(pad::RIGHT, &mut world, &tables, &shops);
-        shop.press(pad::RIGHT, &mut world, &tables, &shops);
-        let frame = shop.frame(&world, &tables, &shops);
-        assert!(
-            frame
-                .windows
-                .iter()
-                .flat_map(|window| &window.texts)
-                .any(|text| text.text == "x 3 (max 10)")
-        );
-        shop.press(pad::CONFIRM, &mut world, &tables, &shops);
-        assert_eq!(world.items.get(&1), Some(&3));
-        assert_eq!(world.gil, 700);
-        // Selling one back pays half.
-        shop.press(pad::CANCEL, &mut world, &tables, &shops);
-        shop.press(pad::DOWN, &mut world, &tables, &shops);
-        shop.press(pad::CONFIRM, &mut world, &tables, &shops);
-        shop.press(pad::CONFIRM, &mut world, &tables, &shops);
-        shop.press(pad::CONFIRM, &mut world, &tables, &shops);
-        assert_eq!(world.items.get(&1), Some(&2));
-        assert_eq!(world.gil, 750);
+    fn texts_of(frame: &MenuFrame) -> Vec<String> {
+        frame
+            .windows
+            .iter()
+            .flat_map(|window| window.texts.iter().map(|text| text.text.clone()))
+            .collect()
+    }
+
+    fn press(
+        shop: &mut ShopMenu,
+        keys: &[i32],
+        world: &mut FieldWorld,
+        tables: &MenuTables,
+        shops: &ShopTables,
+    ) {
+        for key in keys {
+            shop.press(*key, world, tables, shops);
+        }
+    }
+
+    fn faces(
+        shop: &ShopMenu,
+        world: &FieldWorld,
+        t: &MenuTables,
+        s: &ShopTables,
+    ) -> Vec<(i32, bool)> {
+        shop.frame(world, t, s)
+            .images
+            .iter()
+            .filter_map(|image| match image.art {
+                MenuArt::Face { character, dim } => Some((character, dim)),
+                _ => None,
+            })
+            .collect()
     }
 
     #[test]
-    fn l1_and_r1_slide_the_comparison_over_a_big_party() {
+    fn buying_takes_gil_and_selling_pays_half() {
+        let (tables, shops, mut world) = setup();
+        let mut shop = ShopMenu::new(1, &tables, &shops);
+        // Buy, the dagger, then three of them.
+        let keys = [pad::CONFIRM, pad::CONFIRM, pad::RIGHT, pad::RIGHT];
+        press(&mut shop, &keys, &mut world, &tables, &shops);
+        assert!(texts_of(&shop.frame(&world, &tables, &shops)).contains(&"x3".to_string()));
+        shop.press(pad::CONFIRM, &mut world, &tables, &shops);
+        assert_eq!(world.items.get(&1), Some(&3));
+        assert_eq!(world.gil, 700);
+        // Back to the command, Sell, the dagger, two of them: 50 each.
+        let keys = [
+            pad::CANCEL,
+            pad::DOWN,
+            pad::CONFIRM,
+            pad::CONFIRM,
+            pad::RIGHT,
+        ];
+        press(&mut shop, &keys, &mut world, &tables, &shops);
+        shop.press(pad::CONFIRM, &mut world, &tables, &shops);
+        assert_eq!(world.items.get(&1), Some(&1));
+        assert_eq!(world.gil, 800);
+    }
+
+    #[test]
+    fn the_count_stops_at_99_held_and_at_the_gil() {
+        let (tables, shops, mut world) = setup();
+        world.items.insert(236, 98);
+        world.gil = 120;
+        let mut shop = ShopMenu::new(1, &tables, &shops);
+        // The potion (third good) can only add one more to the stack of 98.
+        let keys = [pad::CONFIRM, pad::DOWN, pad::DOWN, pad::CONFIRM, pad::UP];
+        press(&mut shop, &keys, &mut world, &tables, &shops);
+        shop.press(pad::CONFIRM, &mut world, &tables, &shops);
+        assert_eq!(world.items.get(&236), Some(&99));
+        assert_eq!(world.gil, 70);
+        // A full stack refuses.
+        shop.press(pad::CONFIRM, &mut world, &tables, &shops);
+        assert!(shop.refused);
+        // The rod at 300 is out of reach with 70 gil.
+        shop.refused = false;
+        press(
+            &mut shop,
+            &[pad::UP, pad::CONFIRM],
+            &mut world,
+            &tables,
+            &shops,
+        );
+        assert!(shop.refused);
+        // 120 gil buys at most two potions at 50.
+        world.gil = 120;
+        world.items.insert(236, 0);
+        let mut shop = ShopMenu::new(1, &tables, &shops);
+        let keys = [
+            pad::CONFIRM,
+            pad::DOWN,
+            pad::DOWN,
+            pad::CONFIRM,
+            pad::UP,
+            pad::UP,
+        ];
+        press(&mut shop, &keys, &mut world, &tables, &shops);
+        shop.press(pad::CONFIRM, &mut world, &tables, &shops);
+        assert_eq!((world.items.get(&236), world.gil), (Some(&2), 20));
+    }
+
+    #[test]
+    fn l1_and_r1_slide_the_party_panel_over_a_big_party() {
         let (tables, shops, mut world) = setup();
         world.party = vec![0, 1, 2, 3, 4];
         let mut shop = ShopMenu::new(1, &tables, &shops);
         shop.press(pad::CONFIRM, &mut world, &tables, &shops);
-        let names = |shop: &ShopMenu, world: &FieldWorld| {
-            let frame = shop.frame(world, &tables, &shops);
-            let side = frame.windows.iter().find(|w| w.x == 208.0).unwrap();
-            side.texts.iter().filter(|t| t.x == 8.0).count() - 2
-        };
-        assert_eq!(names(&shop, &world), 4);
         shop.press(pad::L1, &mut world, &tables, &shops);
         assert_eq!(shop.chara_start, 0, "L1 stops at the first member");
         shop.press(pad::R1, &mut world, &tables, &shops);
         assert_eq!(shop.chara_start, 1);
         shop.press(pad::R1, &mut world, &tables, &shops);
         assert_eq!(shop.chara_start, 1, "R1 stops when the last is shown");
-        assert_eq!(names(&shop, &world), 4);
+        assert_eq!(faces(&shop, &world, &tables, &shops).len(), 4);
     }
 
     #[test]
-    fn the_comparison_marks_better_and_worse_gear() {
+    fn the_party_panel_shows_who_can_equip_and_the_change() {
         let (tables, shops, mut world) = setup();
+        world.party = vec![0, 1];
         world.equip(0, 0, Some(1));
         let mut shop = ShopMenu::new(1, &tables, &shops);
+        // The dagger is for member 0 only; the rod, the next row, only for member 1.
         shop.press(pad::CONFIRM, &mut world, &tables, &shops);
+        let seen = faces(&shop, &world, &tables, &shops);
+        assert_eq!(seen, vec![(0, false), (1, true)]);
         shop.press(pad::DOWN, &mut world, &tables, &shops);
-        let frame = shop.frame(&world, &tables, &shops);
-        let side = frame.windows.iter().find(|w| w.x == 208.0).unwrap();
-        // The rod is for another character: dimmed.
-        assert!(side.texts.iter().any(|t| t.text == "--"));
-        shop.press(pad::UP, &mut world, &tables, &shops);
-        let frame = shop.frame(&world, &tables, &shops);
-        let side = frame.windows.iter().find(|w| w.x == 208.0).unwrap();
-        assert!(side.texts.iter().any(|t| t.text == "12"));
+        let seen = faces(&shop, &world, &tables, &shops);
+        assert_eq!(seen, vec![(0, true), (1, false)]);
+        // Member 1 holds nothing: the rod's power 30 is a gain of 30.
+        let texts = texts_of(&shop.frame(&world, &tables, &shops));
+        assert!(texts.contains(&"30".to_string()) && texts.contains(&"+30".to_string()));
+        // The potion has no party panel.
+        shop.press(pad::DOWN, &mut world, &tables, &shops);
+        assert!(faces(&shop, &world, &tables, &shops).is_empty());
     }
 
     #[test]
-    fn a_recipe_uses_its_ingredients() {
+    fn rows_carry_icons_and_the_help_of_the_item() {
+        let (mut tables, shops, mut world) = setup();
+        tables.item_icons.insert(1, (3, 7));
+        tables.item_help.insert(1, "A small blade.".into());
+        let mut shop = ShopMenu::new(1, &tables, &shops);
+        shop.press(pad::CONFIRM, &mut world, &tables, &shops);
+        let frame = shop.frame(&world, &tables, &shops);
+        let icon = |image: &crate::field_menu::MenuImage| {
+            matches!(
+                image.art,
+                MenuArt::Icon {
+                    shape: 3,
+                    color: 7,
+                    ..
+                }
+            )
+        };
+        assert!(frame.images.iter().any(icon));
+        assert!(texts_of(&frame).contains(&"A small blade.".to_string()));
+        // A recipe shows its ingredients as held over needed.
+        let keys = [pad::DOWN, pad::DOWN, pad::DOWN];
+        press(&mut shop, &keys, &mut world, &tables, &shops);
+        assert!(texts_of(&shop.frame(&world, &tables, &shops)).contains(&"0/1".to_string()));
+    }
+
+    #[test]
+    fn a_recipe_uses_its_ingredients_and_the_gil() {
         let (tables, shops, mut world) = setup();
         world.items.insert(1, 1);
         world.items.insert(236, 1);
         let mut shop = ShopMenu::new(1, &tables, &shops);
         shop.press(pad::CONFIRM, &mut world, &tables, &shops);
         // The recipe follows the three goods.
-        for _ in 0..3 {
-            shop.press(pad::DOWN, &mut world, &tables, &shops);
-        }
-        shop.press(pad::CONFIRM, &mut world, &tables, &shops);
-        shop.press(pad::CONFIRM, &mut world, &tables, &shops);
+        let keys = [pad::DOWN, pad::DOWN, pad::DOWN, pad::CONFIRM, pad::CONFIRM];
+        press(&mut shop, &keys, &mut world, &tables, &shops);
         assert_eq!(world.items.get(&7), Some(&1));
         assert_eq!(world.items.get(&1), None);
         assert_eq!(world.gil, 960);
+        // Without the ingredients it is refused and nothing changes.
+        shop.press(pad::CONFIRM, &mut world, &tables, &shops);
+        assert!(shop.refused);
+        assert_eq!((world.items.get(&7), world.gil), (Some(&1), 960));
     }
 
     #[test]
