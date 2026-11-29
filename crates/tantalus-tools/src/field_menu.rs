@@ -30,16 +30,16 @@ use tantalus_legacy::shop::{
     ArmorData, FieldEffect, ItemData, ItemDb, ItemUseOutcome, NO_ITEM, StatBonus, stats,
 };
 
-use crate::ability_menu::{
-    AbilityState, AbilityTables, Exit as AbilityExit, frame as ability_frame,
-};
+use crate::ability_menu::AbilityTables;
 use crate::play::pad;
 use crate::play_save::SLOTS;
 use crate::system_menu::{CardState, ConfigState, Exit as SystemExit, OrderState};
 
+mod abilities;
 mod equip;
 mod items;
 mod status;
+use abilities::AbilityState;
 use equip::EquipState;
 use items::ItemState;
 use status::StatusState;
@@ -754,21 +754,7 @@ impl FieldMenu {
             Screen::Items(state) => self.press_items(state, pressed, world, tables),
             Screen::Equip(state) => self.press_equip(state, pressed, world, tables),
             Screen::Status(state) => self.press_status(state, pressed, world),
-            Screen::Abilities(mut state) => {
-                let seed = (self.revision as u32).wrapping_mul(2_654_435_761) >> 24;
-                let exit = state.press(pressed, world, tables, &mut self.message, seed);
-                self.screen = match exit {
-                    AbilityExit::Back => Screen::Member {
-                        pick: Pick::Abilities,
-                        cursor: world
-                            .party
-                            .iter()
-                            .position(|id| *id == state.member)
-                            .unwrap_or(0),
-                    },
-                    AbilityExit::Stay => Screen::Abilities(state),
-                };
-            }
+            Screen::Abilities(state) => self.press_abilities(state, pressed, world, tables),
             Screen::Order(mut state) => {
                 self.screen = match state.press(pressed, world) {
                     SystemExit::Back => Screen::Main,
@@ -900,7 +886,9 @@ impl FieldMenu {
             Screen::Items(state) => self.items_frame(state, &mut frame, world, tables),
             Screen::Equip(state) => equip::equip_frame(state, &mut frame, world, tables),
             Screen::Status(state) => status::status_frame(state, &mut frame, world, tables),
-            Screen::Abilities(state) => ability_frame(state, &mut frame, world, tables),
+            Screen::Abilities(state) => {
+                abilities::abilities_frame(state, &mut frame, world, tables)
+            }
             Screen::Order(state) => state.frame(&mut frame, world),
             Screen::Config(state) => state.frame(&mut frame, world),
             Screen::Cards(state) => state.frame(&mut frame, world, tables),
@@ -1018,52 +1006,6 @@ impl Default for FieldMenu {
     fn default() -> Self {
         Self::new()
     }
-}
-
-/// Name, level, HP and MP of up to `limit` party members, three rows each.
-pub(crate) fn party_window(
-    world: &FieldWorld,
-    tables: &MenuTables,
-    x: f32,
-    w: f32,
-    limit: usize,
-) -> MenuWindow {
-    let mut texts = Vec::new();
-    for (index, member) in world.party.iter().take(limit).enumerate() {
-        let base = index as f32 * 3.0;
-        let stats = world.character_stats.get(member);
-        let level = tables.level(world.character_exp.get(member).copied().unwrap_or(0));
-        texts.push(text(
-            14.0,
-            base,
-            crate::name_menu::display_name(world, *member),
-            Tint::White,
-        ));
-        texts.push(right(w - 10.0, base, format!("Lv {level}"), Tint::White));
-        let (hp, max_hp, mp, max_mp) = stats.map_or((0, 0, 0, 0), |s| {
-            (s.current_hp, s.max_hp, s.current_mp, s.max_mp)
-        });
-        let low = max_hp > 0 && hp * 4 <= max_hp;
-        texts.push(text(14.0, base + 1.0, "HP", Tint::Yellow));
-        texts.push(right(
-            w - 10.0,
-            base + 1.0,
-            format!("{hp}/{max_hp}"),
-            if hp <= 0 || low {
-                Tint::Red
-            } else {
-                Tint::White
-            },
-        ));
-        texts.push(text(14.0, base + 2.0, "MP", Tint::Yellow));
-        texts.push(right(
-            w - 10.0,
-            base + 2.0,
-            format!("{mp}/{max_mp}"),
-            Tint::White,
-        ));
-    }
-    window(x, 8.0, w, 12.0, texts)
 }
 
 /// Main screen layout in PSX pixels (laid out by eye after `MainMenuUI`'s panels, not

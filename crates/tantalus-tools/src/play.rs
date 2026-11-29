@@ -182,6 +182,9 @@ impl PlayData {
         menu.card_levels = text.names("etc/card").unwrap_or_default();
         menu.chocograph_text = text.names("etc/ff9choco").unwrap_or_default();
         menu.item_help = text.menu_text("item/itm_help").unwrap_or_default();
+        menu.abilities.active_help = text.menu_text("ability/aa_help").unwrap_or_default();
+        menu.abilities.support_help = text.menu_text("ability/sa_help").unwrap_or_default();
+        menu.abilities.command_names = text.names("command/com_name").unwrap_or_default();
         menu.key_names = text.names("keyitem/imp_name").unwrap_or_default();
         menu.key_help = text.menu_text("keyitem/imp_help").unwrap_or_default();
         menu.key_skin = text.menu_text("keyitem/imp_skin").unwrap_or_default();

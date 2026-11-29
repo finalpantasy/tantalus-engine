@@ -192,7 +192,7 @@ pub(super) fn key_ids(world: &FieldWorld) -> Vec<i32> {
 
 /// The cursor after an arrow press in a two-column list (`ScrollItemKeyNavigation`): up and down
 /// move a row, left and right a cell.
-fn grid_step(cursor: usize, len: usize, pressed: i32) -> usize {
+pub(super) fn grid_step(cursor: usize, len: usize, pressed: i32) -> usize {
     if len == 0 {
         return 0;
     }
@@ -550,30 +550,7 @@ impl FieldMenu {
                 // `ItemUI.OnKeyConfirm`: an item in the left column slides the panel in from the
                 // right, one in the right column from the left. The panel is the main screen's
                 // party panel (portraits, name, level, HP and MP).
-                let panel_x = panel_x(st);
-                let (mut panel, mut faces) = main_party(world, tables);
-                let (dx, dy) = (panel_x - panel.x, LIST_Y - panel.y);
-                panel.x += dx;
-                panel.y += dy;
-                for face in &mut faces {
-                    face.x += dx;
-                    face.y += dy;
-                }
-                frame.windows.push(panel);
-                frame.images.extend(faces);
-                let party = world.party.len().min(4);
-                let point = |member: usize| {
-                    (
-                        panel_x - 2.0,
-                        LIST_Y + member as f32 * MEMBER_H + FACE_TOP + FACE_SIZE / 2.0,
-                    )
-                };
-                if multi {
-                    frame.pointer = Some(point(0));
-                    frame.more_pointers.extend((1..party).map(point));
-                } else {
-                    frame.pointer = Some(point(cursor.min(party.saturating_sub(1))));
-                }
+                target_panel(frame, world, tables, panel_x(st), multi, cursor);
             }
         }
     }
@@ -705,10 +682,51 @@ impl FieldMenu {
     }
 }
 
+/// The target panel of Items and Abilities (`TargetGroupButton`): the main screen's party panel
+/// (portraits, name, level, HP and MP) moved to `panel_x`, with the hand on the member under
+/// `cursor`, or on every member while `multi`.
+pub(super) fn target_panel(
+    frame: &mut MenuFrame,
+    world: &FieldWorld,
+    tables: &MenuTables,
+    panel_x: f32,
+    multi: bool,
+    cursor: usize,
+) {
+    let (mut panel, mut faces) = main_party(world, tables);
+    let (dx, dy) = (panel_x - panel.x, LIST_Y - panel.y);
+    panel.x += dx;
+    panel.y += dy;
+    for face in &mut faces {
+        face.x += dx;
+        face.y += dy;
+    }
+    frame.windows.push(panel);
+    frame.images.extend(faces);
+    let party = world.party.len().min(4);
+    let point = |member: usize| {
+        (
+            panel_x - 2.0,
+            LIST_Y + member as f32 * MEMBER_H + FACE_TOP + FACE_SIZE / 2.0,
+        )
+    };
+    if multi {
+        frame.pointer = Some(point(0));
+        frame.more_pointers.extend((1..party).map(point));
+    } else {
+        frame.pointer = Some(point(cursor.min(party.saturating_sub(1))));
+    }
+}
+
 /// Where the target panel stands: an item in the left column slides it in from the right, one
 /// in the right column from the left (`ItemUI.OnKeyConfirm`).
 fn panel_x(st: &ItemState) -> f32 {
-    if st.cursor.is_multiple_of(2) {
+    panel_x_for(st.cursor)
+}
+
+/// [`panel_x`] for the list cell `cursor`, shared with the Abilities list.
+pub(super) fn panel_x_for(cursor: usize) -> f32 {
+    if cursor.is_multiple_of(2) {
         LEFT_X + FULL_W - PARTY_W
     } else {
         LEFT_X

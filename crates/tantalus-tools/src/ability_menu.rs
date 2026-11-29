@@ -1,15 +1,10 @@
-//! The Abilities screen of the field main menu.
+//! The tables and the character rules behind the Abilities screen of the field main menu.
 //!
-//! Two tabs per character, as in the reference (`AbilityUI`): the active
-//! abilities (learned, or granted by what is equipped, with the AP progress
-//! toward learning them) and the support abilities, switched on with magic
-//! stones. The rules are the legacy `menu::ability` core; this file loads
-//! its tables from the Memoria CSVs and draws rows.
-//!
-//! Using an ability on the field covers Magic Recovery (script 10: Cure,
-//! Cura, Curaga) only; the other menu-usable abilities (status cures,
-//! revives, drains) need status and KO tracking the field world does not
-//! have and answer "cannot be used here".
+//! The screen itself (layout, cursor, field use) is `field_menu/abilities.rs`, after
+//! `AbilityUI`. This file loads the ability tables from the Memoria CSVs, builds the
+//! [`MenuCharacter`] the screen, Equip and Status read from the real world, and holds the world's
+//! `FF9FEqp_UpdateSA` provider and the trace's `--auto-gear` stand-in. The rules are the legacy
+//! `menu::ability` core.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -17,17 +12,10 @@ use std::path::Path;
 use tantalus_game::FieldWorld;
 use tantalus_legacy::battle::rewards::PaEntry;
 use tantalus_legacy::menu::ability::{
-    AbilityContext, AbilityType, ActionInfo, ability_lists, active_index, ap_of, check_aa_type,
-    check_sa_type, equipped_abilities, has_ap, is_support, max_ap_of, max_capacity, mp_cost,
-    play_update, support_index, support_row_display, toggle_support, update_sa,
+    AbilityContext, AbilityType, ActionInfo, active_index, check_sa_type, equipped_abilities,
+    is_support, max_capacity, play_update, support_index, toggle_support, update_sa,
 };
 use tantalus_legacy::menu::{MenuCharacter, MenuConfig, SupportRow, SupportTable};
-use tantalus_legacy::shop::stats;
-
-use crate::field_menu::{MenuFrame, MenuText, ROW, Tint};
-use crate::play::pad;
-
-const LIST_ROWS: usize = 9;
 
 /// Ability tables, loaded once.
 #[derive(Debug, Clone, Default)]
@@ -39,13 +27,34 @@ pub struct AbilityTables {
     pub support: SupportTable,
     /// `Actions.csv` rows by ability id: MP and menu flag bits.
     pub actions: Vec<ActionInfo>,
-    /// Ability id -> power, for the abilities whose field script is Magic
-    /// Recovery.
-    pub heal_power: BTreeMap<i32, i32>,
+    /// Action id -> the field script, power and target type of the abilities the menu can use
+    /// (`Actions.csv` `Type & 1`: `SFieldCalculator.FieldCalcMain` runs `ScriptId`).
+    pub field_actions: BTreeMap<i32, FieldAction>,
+    /// `FF9TextTool.ActionAbilityHelpDescription` / `SupportAbilityHelpDescription`
+    /// (`Ability/aa_help`, `Ability/sa_help`) by action id and support index.
+    pub active_help: BTreeMap<i32, String>,
+    pub support_help: BTreeMap<i32, String>,
+    /// `FF9TextTool.CommandName` (`Command/com_name`) by command id.
+    pub command_names: BTreeMap<i32, String>,
+    /// Character id -> command ids of its command set, regular ones first and then the Trance
+    /// ones (`CommandSets.csv`, `CharacterCommandSet.GetRegular` / `GetTrance`).
+    pub command_sets: BTreeMap<i32, ([i32; 6], [i32; 6])>,
+    /// Command id -> the battle abilities it holds (`Commands.csv`,
+    /// `CharacterCommand.EnumerateAbilities`).
+    pub commands: BTreeMap<i32, Vec<i32>>,
     pub active_names: BTreeMap<i32, String>,
     pub support_names: BTreeMap<i32, String>,
     /// Character id -> new-game parameters (`CharacterParameters.csv`), for save files.
     pub defaults: BTreeMap<i32, CharacterDefaults>,
+}
+
+/// What the field calculator needs of one ability (`Actions.csv` `ScriptId`, `Power`, `Targets`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct FieldAction {
+    pub script: i32,
+    pub power: i32,
+    /// `TargetType` (`Targets` text such as `ManyAny(3)`).
+    pub target: u8,
 }
 
 /// One row of `CharacterParameters.csv` (`Id;DefaultRow;DefaultWinPose;DefaultCategory;
@@ -162,7 +171,7 @@ impl AbilityTables {
         // Comment;Id;Display;Targets;DefaultAlly;ForDead;DefaultDead;DefaultCamera;
         // AnimationId;AnimationId2;ScriptId;Power;Elements;Rate;Category;AddStatus;MP;Type
         let mut actions = Vec::new();
-        let mut heal_power = BTreeMap::new();
+        let mut field_actions = BTreeMap::new();
         for row in rows(&read(&data.join("Battle/Actions.csv"))?) {
             let Some(id) = int(&row, 1).and_then(|id| usize::try_from(id).ok()) else {
                 continue;
@@ -174,19 +183,97 @@ impl AbilityTables {
                 mp: int(&row, 16).unwrap_or(0),
                 kind: int(&row, 17).unwrap_or(0) as u8,
             };
-            if int(&row, 10) == Some(10) {
-                heal_power.insert(id as i32, int(&row, 11).unwrap_or(0));
+            if actions[id].kind & 1 != 0 {
+                // `Targets` is `Name(number)`.
+                let target = row
+                    .get(3)
+                    .and_then(|text| text.split('(').nth(1))
+                    .and_then(|text| text.trim_end_matches(')').trim().parse().ok())
+                    .unwrap_or(0);
+                field_actions.insert(
+                    id as i32,
+                    FieldAction {
+                        script: int(&row, 10).unwrap_or(0),
+                        power: int(&row, 11).unwrap_or(0),
+                        target,
+                    },
+                );
             }
+        }
+        // Id;Attack;Defend;First;Second;Item;Change;TranceAttack;TranceDefend;TranceFirst;
+        // TranceSecond;TranceItem;TranceChange
+        let mut sets_by_preset = BTreeMap::new();
+        for row in rows(&read(&characters.join("CommandSets.csv"))?) {
+            let Some(id) = int(&row, 0) else { continue };
+            let command = |index| int(&row, index).unwrap_or(0);
+            sets_by_preset.insert(
+                id,
+                (
+                    [1, 2, 3, 4, 5, 6].map(command),
+                    [7, 8, 9, 10, 11, 12].map(command),
+                ),
+            );
+        }
+        let command_sets = presets
+            .iter()
+            .filter_map(|(character, preset)| Some((*character, *sets_by_preset.get(preset)?)))
+            .collect();
+        // Id;Type;Ability;Abilities
+        let mut commands = BTreeMap::new();
+        for row in rows(&read(&characters.join("Commands.csv"))?) {
+            let Some(id) = int(&row, 0) else { continue };
+            let list: Vec<i32> = row
+                .get(3)
+                .map(|text| {
+                    text.split(',')
+                        .filter_map(|v| v.split('#').next()?.trim().parse().ok())
+                        .collect()
+                })
+                .unwrap_or_default();
+            let list = if list.is_empty() {
+                int(&row, 2).into_iter().collect()
+            } else {
+                list
+            };
+            commands.insert(id, list);
         }
         Ok(Self {
             learnable,
             support,
             actions,
-            heal_power,
+            field_actions,
+            active_help: BTreeMap::new(),
+            support_help: BTreeMap::new(),
+            command_names: BTreeMap::new(),
+            command_sets,
+            commands,
             active_names,
             support_names,
             defaults,
         })
+    }
+
+    /// The command whose list holds the ability (`AbilityUI.GetCommand`): the character's regular
+    /// command set first, then its Trance one, and its name (`FF9TextTool.CommandName`); empty
+    /// when no command holds it. `BattleCommandHelper.Patch` is not applied.
+    pub fn command_name(&self, member: i32, ability: i32) -> String {
+        let Some(action) = active_index(ability) else {
+            return String::new();
+        };
+        let Some((regular, trance)) = self.command_sets.get(&member) else {
+            return String::new();
+        };
+        regular
+            .iter()
+            .chain(trance)
+            .find(|command| {
+                self.commands
+                    .get(command)
+                    .is_some_and(|list| list.contains(&action))
+            })
+            .and_then(|command| self.command_names.get(command))
+            .cloned()
+            .unwrap_or_default()
     }
 
     /// The ability's name (`FF9TextTool.ActionAbilityName` or `SupportAbilityName`).
@@ -202,28 +289,6 @@ impl AbilityTables {
                 .get(&active_index(id).unwrap_or(0))
                 .cloned()
                 .unwrap_or_else(|| format!("Ability {id}"))
-        }
-    }
-}
-
-/// The ability screen's position.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct AbilityState {
-    pub member: i32,
-    /// Support tab (`true`) or active tab.
-    pub support: bool,
-    pub cursor: usize,
-    /// Choosing who an active ability goes to: (ability, member cursor).
-    pub target: Option<(i32, usize)>,
-}
-
-impl AbilityState {
-    pub fn new(member: i32) -> Self {
-        Self {
-            member,
-            support: false,
-            cursor: 0,
-            target: None,
         }
     }
 }
@@ -335,283 +400,6 @@ pub fn auto_support(
     enabled
 }
 
-/// Rows of one tab: (ability id, type).
-fn tab_rows(
-    ch: &MenuCharacter,
-    tables: &crate::field_menu::MenuTables,
-    support: bool,
-) -> Vec<(i32, AbilityType)> {
-    let ctx = AbilityContext::default();
-    let eqp = equipped_abilities(&tables.db, &ch.equip);
-    let lists = ability_lists(ch, &tables.abilities.support);
-    let table = &tables.abilities;
-    if support {
-        lists
-            .support
-            .into_iter()
-            .map(|id| (id, check_sa_type(ch, &table.support, &ctx, &eqp, id)))
-            .filter(|(_, ty)| *ty != AbilityType::NoDraw)
-            .collect()
-    } else {
-        lists
-            .active
-            .into_iter()
-            .map(|id| (id, check_aa_type(ch, &ctx, &eqp, &table.actions, id)))
-            .filter(|(_, ty)| *ty != AbilityType::NoDraw)
-            .collect()
-    }
-}
-
-/// What a press did to the screen.
-pub enum Exit {
-    Stay,
-    /// Cancel on the tab list.
-    Back,
-}
-
-impl AbilityState {
-    pub fn press(
-        &mut self,
-        pressed: i32,
-        world: &mut FieldWorld,
-        tables: &crate::field_menu::MenuTables,
-        message: &mut Option<String>,
-        seed: u32,
-    ) -> Exit {
-        let confirm = pressed & (pad::CONFIRM | pad::CIRCLE) != 0;
-        let cancel = pressed & (pad::CANCEL | pad::CROSS) != 0;
-        let party = world.party.len().min(4);
-        if let Some((ability, cursor)) = self.target {
-            let cursor = crate::field_menu::step(cursor, party, pressed);
-            self.target = Some((ability, cursor));
-            if cancel {
-                self.target = None;
-                *message = None;
-            } else if confirm && let Some(target) = world.party.get(cursor).copied() {
-                *message = Some(cast(world, tables, self.member, ability, target, seed));
-            }
-            return Exit::Stay;
-        }
-        if pressed & (pad::LEFT | pad::RIGHT) != 0 {
-            self.support = !self.support;
-            self.cursor = 0;
-            *message = None;
-        }
-        let ch = menu_character(world, tables, self.member);
-        let list = tab_rows(&ch, tables, self.support);
-        self.cursor = crate::field_menu::step(self.cursor, list.len(), pressed);
-        if cancel {
-            *message = None;
-            return Exit::Back;
-        }
-        if confirm && let Some((id, ty)) = list.get(self.cursor).copied() {
-            *message = None;
-            if self.support {
-                let mut ch = ch;
-                let table = &tables.abilities;
-                let eqp = equipped_abilities(&tables.db, &ch.equip);
-                let ctx = AbilityContext::default();
-                match toggle_support(&mut ch, &table.support, &ctx, &eqp, id) {
-                    Ok(_) => {
-                        world
-                            .support_enabled
-                            .insert(self.member, ch.enabled.clone());
-                        // `FF9Abil_SetEnableSA` -> `FF9Play_Update`: HP+ and
-                        // MP+ change the maximums the menu shows.
-                        world.update_character_max(self.member);
-                    }
-                    Err(_) => {
-                        *message = Some(if ty == AbilityType::CantSpell {
-                            "Not enough magic stones.".into()
-                        } else {
-                            "That cannot be changed.".into()
-                        });
-                    }
-                }
-            } else if ty == AbilityType::Enable && tables.abilities.heal_power.contains_key(&id) {
-                self.target = Some((id, 0));
-            } else {
-                *message = Some(if ty == AbilityType::CantSpell {
-                    "It cannot be used now.".into()
-                } else {
-                    "It cannot be used here.".into()
-                });
-            }
-        }
-        Exit::Stay
-    }
-}
-
-/// Magic Recovery on one member: `power * (magic + random % (1 + (level +
-/// magic >> 3)))` HP (`FieldCalculator.SetupSpellHeal`, `HealHp`), costing
-/// the caster the ability's MP.
-fn cast(
-    world: &mut FieldWorld,
-    tables: &crate::field_menu::MenuTables,
-    caster: i32,
-    ability: i32,
-    target: i32,
-    seed: u32,
-) -> String {
-    let ch = menu_character(world, tables, caster);
-    let Some(info) = active_index(ability)
-        .and_then(|i| usize::try_from(i).ok())
-        .and_then(|i| tables.abilities.actions.get(i).copied())
-    else {
-        return "It cannot be used here.".into();
-    };
-    let cost = mp_cost(&info, false);
-    let power = tables
-        .abilities
-        .heal_power
-        .get(&ability)
-        .copied()
-        .unwrap_or(0);
-    let Some(hurt) = world.character_stats.get(&target).copied() else {
-        return "It cannot be used here.".into();
-    };
-    if hurt.current_hp <= 0 || hurt.current_hp >= hurt.max_hp {
-        return "It had no effect.".into();
-    }
-    if (ch.cur_mp as i32) < cost {
-        return "Not enough MP.".into();
-    }
-    let level = tables.level(world.character_exp.get(&caster).copied().unwrap_or(0)) as i32;
-    let magic = stats(&tables.db, ch.basis, &ch.equip).mgc;
-    let attack = magic + (seed as i32) % (1 + ((level + magic) >> 3));
-    let healed = (power * attack).min(hurt.max_hp - hurt.current_hp);
-    if let Some(stat) = world.character_stats.get_mut(&target) {
-        stat.current_hp += healed;
-    }
-    if let Some(stat) = world.character_stats.get_mut(&caster) {
-        stat.current_mp = (stat.current_mp - cost).max(0);
-    }
-    format!(
-        "{} recovered {healed} HP.",
-        crate::name_menu::display_name(world, target)
-    )
-}
-
-fn text(x: f32, row: f32, value: impl Into<String>, tint: Tint) -> MenuText {
-    MenuText {
-        x,
-        y: row * ROW,
-        text: value.into(),
-        tint,
-        right: false,
-    }
-}
-
-fn right(x: f32, row: f32, value: impl Into<String>, tint: Tint) -> MenuText {
-    MenuText {
-        right: true,
-        ..text(x, row, value, tint)
-    }
-}
-
-/// Draws the screen into `frame`.
-pub fn frame(
-    state: &AbilityState,
-    frame: &mut MenuFrame,
-    world: &FieldWorld,
-    tables: &crate::field_menu::MenuTables,
-) {
-    let ch = menu_character(world, tables, state.member);
-    let list = tab_rows(&ch, tables, state.support);
-    let table = &tables.abilities;
-    let top = state.cursor.saturating_sub(LIST_ROWS - 1);
-    let mut texts = Vec::new();
-    for (row, (id, ty)) in list.iter().skip(top).take(LIST_ROWS).enumerate() {
-        let r = row as f32;
-        let ap = ap_of(&ch, *id);
-        let max = max_ap_of(&ch, *id);
-        let learning = has_ap(&ch) && ap >= 0 && ap < max;
-        if state.support {
-            let (shown, cost) =
-                support_row_display(&ch, &table.support, support_index(*id).unwrap_or(0), *ty);
-            let _ = shown;
-            let tint = match ty {
-                AbilityType::Selected => Tint::Green,
-                AbilityType::CantSpell => Tint::Dim,
-                AbilityType::CantDisable => Tint::Yellow,
-                _ => Tint::White,
-            };
-            texts.push(text(12.0, r, table.name(*id), tint));
-            if learning {
-                texts.push(right(142.0, r, format!("{ap}/{max}"), Tint::Yellow));
-            } else {
-                texts.push(right(142.0, r, cost.to_string(), tint));
-            }
-        } else {
-            let tint = if *ty == AbilityType::Enable {
-                Tint::White
-            } else {
-                Tint::Dim
-            };
-            texts.push(text(12.0, r, table.name(*id), tint));
-            if learning {
-                texts.push(right(142.0, r, format!("{ap}/{max}"), Tint::Yellow));
-            } else if let Some(info) = active_index(*id)
-                .and_then(|i| usize::try_from(i).ok())
-                .and_then(|i| table.actions.get(i))
-            {
-                texts.push(right(142.0, r, mp_cost(info, false).to_string(), tint));
-            }
-        }
-    }
-    if list.is_empty() {
-        texts.push(text(12.0, 0.0, "Nothing here", Tint::Dim));
-    }
-    let tab = |name: &str, on: bool| (name.to_string(), if on { Tint::Yellow } else { Tint::Dim });
-    let (magic, magic_tint) = tab("Magic", !state.support);
-    let (sup, sup_tint) = tab("Support", state.support);
-    frame.windows.push(crate::field_menu::window(
-        8.0,
-        8.0,
-        150.0,
-        1.0,
-        vec![
-            text(8.0, 0.0, magic, magic_tint),
-            text(60.0, 0.0, sup, sup_tint),
-            right(
-                142.0,
-                0.0,
-                crate::name_menu::display_name(world, state.member),
-                Tint::White,
-            ),
-        ],
-    ));
-    frame.windows.push(crate::field_menu::window(
-        8.0,
-        32.0,
-        150.0,
-        LIST_ROWS as f32,
-        texts,
-    ));
-    frame.windows.push(crate::field_menu::window(
-        8.0,
-        166.0,
-        150.0,
-        1.0,
-        vec![
-            text(8.0, 0.0, "Stones", Tint::Yellow),
-            right(
-                142.0,
-                0.0,
-                format!("{}/{}", ch.cur_capa, ch.max_capa),
-                Tint::White,
-            ),
-        ],
-    ));
-    frame.windows.push(crate::field_menu::party_window(
-        world, tables, 164.0, 148.0, 4,
-    ));
-    frame.pointer = Some(match state.target {
-        Some((_, member)) => (168.0, 8.0 + 3.0 + (member as f32 * 3.0 + 0.5) * ROW),
-        None => (10.0, 32.0 + 3.0 + ((state.cursor - top) as f32 + 0.5) * ROW),
-    });
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -660,7 +448,6 @@ mod tests {
             ],
         );
         table.actions = vec![ActionInfo::default(), ActionInfo { mp: 6, kind: 1 }];
-        table.heal_power.insert(1, 16);
         table.support.rows = vec![
             SupportRow::default(),
             SupportRow {
@@ -701,82 +488,6 @@ mod tests {
         world.character_exp.insert(0, 9800);
         // Level 99: speed +9, strength +29, magic +29, spirit +14.
         assert_eq!(long.character(&world, 0).basis, [29, 49, 47, 34]);
-    }
-
-    #[test]
-    fn cure_heals_and_costs_mp() {
-        let (tables, mut world) = (tables(), world());
-        let mut state = AbilityState::new(0);
-        let mut message = None;
-        // Confirm Cure, then confirm the first member.
-        state.press(pad::CONFIRM, &mut world, &tables, &mut message, 3);
-        assert!(state.target.is_some());
-        state.press(pad::CONFIRM, &mut world, &tables, &mut message, 3);
-        let stat = world.character_stats[&0];
-        assert_eq!(stat.current_mp, 14);
-        assert!(stat.current_hp > 10);
-        assert!(message.unwrap().contains("recovered"));
-    }
-
-    /// HP+10% (SA 5) switched on in the menu raises the maximum HP the field menu
-    /// shows (`FF9Abil_SetEnableSA` -> `FF9Play_Update`, `TriggerOnEnable`
-    /// `MaxHP + MaxHP / 10`); switched off it falls back and the current HP is capped.
-    #[test]
-    fn hp_plus_raises_the_field_maximum_while_it_is_on() {
-        let mut tables = tables();
-        tables
-            .abilities
-            .learnable
-            .get_mut(&0)
-            .unwrap()
-            .push(PaEntry {
-                id: 197,
-                max_ap: 20,
-            });
-        tables
-            .abilities
-            .support
-            .rows
-            .resize(6, SupportRow::default());
-        tables.abilities.support.rows[5].gems = 2;
-        let mut world = world();
-        world.apply_ap(0, 197, 20, 20);
-        world.level_growth = Some(std::sync::Arc::new(|_, _| {
-            Some(CharacterStats {
-                current_hp: 105,
-                max_hp: 105,
-                current_mp: 20,
-                max_mp: 20,
-            })
-        }));
-        let mut state = AbilityState::new(0);
-        let mut message = None;
-        state.press(pad::RIGHT, &mut world, &tables, &mut message, 0);
-        state.press(pad::DOWN, &mut world, &tables, &mut message, 0);
-        state.press(pad::CONFIRM, &mut world, &tables, &mut message, 0);
-        assert_eq!(world.support_enabled[&0], vec![5]);
-        assert_eq!(world.character_stats[&0].max_hp, 115);
-        world.character_stats.get_mut(&0).unwrap().current_hp = 115;
-        state.press(pad::CONFIRM, &mut world, &tables, &mut message, 0);
-        assert!(world.support_enabled[&0].is_empty());
-        let stats = world.character_stats[&0];
-        assert_eq!((stats.current_hp, stats.max_hp), (105, 105));
-    }
-
-    #[test]
-    fn a_support_ability_takes_and_returns_stones() {
-        let (tables, mut world) = (tables(), world());
-        let mut state = AbilityState::new(0);
-        let mut message = None;
-        state.press(pad::RIGHT, &mut world, &tables, &mut message, 0);
-        assert!(state.support);
-        state.press(pad::CONFIRM, &mut world, &tables, &mut message, 0);
-        assert_eq!(world.support_enabled[&0], vec![1]);
-        let ch = menu_character(&world, &tables, 0);
-        assert_eq!((ch.cur_capa, ch.max_capa), (4, 10));
-        state.press(pad::CONFIRM, &mut world, &tables, &mut message, 0);
-        assert!(world.support_enabled[&0].is_empty());
-        assert_eq!(menu_character(&world, &tables, 0).cur_capa, 10);
     }
 
     /// `JOIN` runs `FF9FEqp_UpdateSA` after the new gear (`EventEngine.DoEventCode.cs`
