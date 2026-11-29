@@ -21,14 +21,13 @@ use std::path::Path;
 
 use tantalus_game::FieldWorld;
 use tantalus_game::field::item_use::use_field_item;
-use tantalus_game::field::shop::{inventory_from_world, with_shop_inventory};
+use tantalus_game::field::shop::inventory_from_world;
 use tantalus_game::new_game::BaseStats;
 use tantalus_legacy::menu::MenuCharacter;
-use tantalus_legacy::menu::equip::{PreviewChange, Trend, equip_list, preview_stats};
+use tantalus_legacy::menu::equip::{PreviewChange, Trend, preview_stats};
 use tantalus_legacy::shop::data::item_type;
 use tantalus_legacy::shop::{
-    ArmorData, FieldEffect, ItemData, ItemDb, ItemUseOutcome, NO_ITEM, StatBonus, equip_item,
-    stats, unequip,
+    ArmorData, FieldEffect, ItemData, ItemDb, ItemUseOutcome, NO_ITEM, StatBonus, stats,
 };
 
 use crate::ability_menu::{
@@ -38,7 +37,9 @@ use crate::play::pad;
 use crate::play_save::SLOTS;
 use crate::system_menu::{CardState, ConfigState, Exit as SystemExit, OrderState};
 
+mod equip;
 mod items;
+use equip::EquipState;
 use items::ItemState;
 
 /// Row height in PSX pixels.
@@ -59,7 +60,6 @@ const SLOT_NAMES: [&str; 5] = ["Weapon", "Helmet", "Armlet", "Armor", "Accessory
 const STAT_NAMES: [&str; 9] = [
     "Speed", "Strength", "Magic", "Spirit", "Attack", "Defense", "Evade", "Mag Def", "Mag Eva",
 ];
-const PICK_ROWS: usize = 7;
 
 /// Text color class; the client maps it to a color.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -407,12 +407,7 @@ enum Screen {
         cursor: usize,
     },
     Items(ItemState),
-    Equip {
-        member: i32,
-        slot: usize,
-        /// Open item picker: entries (`None` is Off) and the cursor.
-        picker: Option<(Vec<Option<u16>>, usize)>,
-    },
+    Equip(EquipState),
     Status {
         member: i32,
     },
@@ -747,22 +742,14 @@ impl FieldMenu {
                     self.screen = Screen::Main;
                 } else if confirm && let Some(member) = world.party.get(cursor).copied() {
                     self.screen = match pick {
-                        Pick::Equip => Screen::Equip {
-                            member,
-                            slot: 0,
-                            picker: None,
-                        },
+                        Pick::Equip => Screen::Equip(EquipState::open(member)),
                         Pick::Status => Screen::Status { member },
                         Pick::Abilities => Screen::Abilities(AbilityState::new(member)),
                     };
                 }
             }
             Screen::Items(state) => self.press_items(state, pressed, world, tables),
-            Screen::Equip {
-                member,
-                slot,
-                picker,
-            } => self.press_equip(pressed, world, tables, member, slot, picker),
+            Screen::Equip(state) => self.press_equip(state, pressed, world, tables),
             Screen::Status { .. } => {
                 if cancel || confirm {
                     self.screen = Screen::Member {
@@ -896,96 +883,6 @@ impl FieldMenu {
         );
     }
 
-    fn press_equip(
-        &mut self,
-        pressed: i32,
-        world: &mut FieldWorld,
-        tables: &MenuTables,
-        member: i32,
-        slot: usize,
-        picker: Option<(Vec<Option<u16>>, usize)>,
-    ) {
-        let confirm = pressed & (pad::CONFIRM | pad::CIRCLE) != 0;
-        let cancel = pressed & (pad::CANCEL | pad::CROSS) != 0;
-        match picker {
-            None => {
-                let slot = step(slot, 5, pressed);
-                self.screen = Screen::Equip {
-                    member,
-                    slot,
-                    picker: None,
-                };
-                if cancel {
-                    self.screen = Screen::Member {
-                        pick: Pick::Equip,
-                        cursor: world.party.iter().position(|id| *id == member).unwrap_or(0),
-                    };
-                } else if confirm {
-                    let character = tables.character(world, member);
-                    let inventory = inventory_from_world(world);
-                    let mut entries: Vec<Option<u16>> = Vec::new();
-                    if slot != 0 && character.equip[slot] != NO_ITEM {
-                        entries.push(None);
-                    }
-                    entries.extend(
-                        equip_list(&tables.db, &inventory, &character, slot)
-                            .into_iter()
-                            .filter(|id| *id != NO_ITEM)
-                            .map(Some),
-                    );
-                    if entries.is_empty() {
-                        self.refused = true;
-                        self.message = Some("Nothing to equip there.".into());
-                    } else {
-                        self.message = None;
-                        self.screen = Screen::Equip {
-                            member,
-                            slot,
-                            picker: Some((entries, 0)),
-                        };
-                    }
-                }
-            }
-            Some((entries, cursor)) => {
-                let cursor = step(cursor, entries.len(), pressed);
-                self.screen = Screen::Equip {
-                    member,
-                    slot,
-                    picker: Some((entries.clone(), cursor)),
-                };
-                if cancel {
-                    self.screen = Screen::Equip {
-                        member,
-                        slot,
-                        picker: None,
-                    };
-                } else if confirm {
-                    let mut equipment = tables.character(world, member).equip;
-                    let mask = tantalus_legacy::shop::equip_mask_from_char_id(member as u32);
-                    let done = match entries[cursor] {
-                        Some(id) => with_shop_inventory(world, |inventory, _| {
-                            equip_item(&tables.db, inventory, &mut equipment, mask, slot, id)
-                        })
-                        .is_ok(),
-                        None => with_shop_inventory(world, |inventory, _| {
-                            unequip(inventory, &mut equipment, slot).map(|_| ())
-                        })
-                        .is_ok(),
-                    };
-                    if done {
-                        let item = equipment[slot];
-                        world.equip(member, slot, (item != NO_ITEM).then_some(item));
-                    }
-                    self.screen = Screen::Equip {
-                        member,
-                        slot,
-                        picker: None,
-                    };
-                }
-            }
-        }
-    }
-
     /// What to draw now.
     pub fn frame(&self, world: &FieldWorld, tables: &MenuTables) -> MenuFrame {
         let mut frame = MenuFrame::default();
@@ -1005,11 +902,7 @@ impl FieldMenu {
                 ));
             }
             Screen::Items(state) => self.items_frame(state, &mut frame, world, tables),
-            Screen::Equip {
-                member,
-                slot,
-                picker,
-            } => self.equip_frame(&mut frame, world, tables, *member, *slot, picker.as_ref()),
+            Screen::Equip(state) => equip::equip_frame(state, &mut frame, world, tables),
             Screen::Status { member } => status_frame(&mut frame, world, tables, *member),
             Screen::Abilities(state) => ability_frame(state, &mut frame, world, tables),
             Screen::Order(state) => state.frame(&mut frame, world),
@@ -1122,106 +1015,6 @@ impl FieldMenu {
                 })
                 .collect(),
         )
-    }
-
-    fn equip_frame(
-        &self,
-        frame: &mut MenuFrame,
-        world: &FieldWorld,
-        tables: &MenuTables,
-        member: i32,
-        slot: usize,
-        picker: Option<&(Vec<Option<u16>>, usize)>,
-    ) {
-        let character = tables.character(world, member);
-        let level = tables.level(world.character_exp.get(&member).copied().unwrap_or(0));
-        let mut texts = vec![
-            text(
-                8.0,
-                0.0,
-                crate::name_menu::display_name(world, member),
-                Tint::Yellow,
-            ),
-            right(172.0, 0.0, format!("Lv {level}"), Tint::White),
-        ];
-        for (row, name) in SLOT_NAMES.iter().enumerate() {
-            let item = character.equip[row];
-            let label = if item == NO_ITEM {
-                "-".to_string()
-            } else {
-                tables.item_name(item)
-            };
-            texts.push(text(8.0, row as f32 + 1.0, *name, Tint::Yellow));
-            texts.push(text(72.0, row as f32 + 1.0, label, Tint::White));
-        }
-        frame.windows.push(window(8.0, 8.0, 180.0, 6.0, texts));
-        let change = picker.map(|(entries, cursor)| match entries[*cursor] {
-            Some(id) => PreviewChange::Item(id),
-            None => PreviewChange::Off,
-        });
-        let preview = change.and_then(|change| preview_stats(&tables.db, &character, slot, change));
-        let now = stats(&tables.db, character.basis, &character.equip);
-        let current = tantalus_legacy::menu::equip::stat_array(&now);
-        let mut texts = Vec::new();
-        for (row, name) in STAT_NAMES.iter().enumerate() {
-            texts.push(text(6.0, row as f32, *name, Tint::Yellow));
-            match &preview {
-                Some(preview) => {
-                    let tint = match preview.trend[row] {
-                        Trend::Up => Tint::Green,
-                        Trend::Down => Tint::Red,
-                        Trend::Same => Tint::White,
-                    };
-                    texts.push(right(
-                        78.0,
-                        row as f32,
-                        current[row].to_string(),
-                        Tint::White,
-                    ));
-                    texts.push(text(82.0, row as f32, ">", Tint::White));
-                    texts.push(right(
-                        114.0,
-                        row as f32,
-                        preview.preview[row].to_string(),
-                        tint,
-                    ));
-                }
-                None => texts.push(right(
-                    114.0,
-                    row as f32,
-                    current[row].to_string(),
-                    Tint::White,
-                )),
-            }
-        }
-        frame.windows.push(window(192.0, 8.0, 120.0, 9.0, texts));
-        match picker {
-            None => {
-                frame.pointer = Some((10.0, 8.0 + 3.0 + (slot as f32 + 1.5) * ROW));
-            }
-            Some((entries, cursor)) => {
-                let top = cursor.saturating_sub(PICK_ROWS - 1);
-                let texts = entries
-                    .iter()
-                    .skip(top)
-                    .take(PICK_ROWS)
-                    .enumerate()
-                    .map(|(row, entry)| {
-                        let label =
-                            entry.map_or_else(|| "Off".to_string(), |id| tables.item_name(id));
-                        text(12.0, row as f32, label, Tint::White)
-                    })
-                    .collect();
-                frame.windows.push(window(
-                    8.0,
-                    102.0,
-                    180.0,
-                    entries.len().min(PICK_ROWS) as f32,
-                    texts,
-                ));
-                frame.pointer = Some((10.0, 102.0 + 3.0 + ((cursor - top) as f32 + 0.5) * ROW));
-            }
-        }
     }
 }
 
@@ -1615,30 +1408,6 @@ mod tests {
             assert!(menu.press(pad::CANCEL, &mut world, &tables));
         }
         assert!(!menu.press(pad::CANCEL, &mut world, &tables));
-    }
-
-    #[test]
-    fn equip_previews_then_swaps_with_the_inventory() {
-        let (tables, mut world) = (tables(), world());
-        let mut menu = FieldMenu::new();
-        menu.press(pad::DOWN, &mut world, &tables);
-        menu.press(pad::DOWN, &mut world, &tables);
-        // Equip, member, weapon slot: the picker holds the held dagger.
-        for _ in 0..3 {
-            menu.press(pad::CONFIRM, &mut world, &tables);
-        }
-        let frame = menu.frame(&world, &tables);
-        let stats = frame.windows.iter().find(|w| w.x == 192.0).unwrap();
-        assert!(
-            stats
-                .texts
-                .iter()
-                .any(|t| t.text == "20" && t.tint == Tint::Green)
-        );
-        menu.press(pad::CONFIRM, &mut world, &tables);
-        assert_eq!(world.equipped(0)[0], Some(2));
-        assert_eq!(world.items.get(&1), Some(&1));
-        assert_eq!(world.items.get(&2), None);
     }
 
     #[test]
