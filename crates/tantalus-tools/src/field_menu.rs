@@ -39,8 +39,10 @@ use crate::system_menu::{CardState, ConfigState, Exit as SystemExit, OrderState}
 
 mod equip;
 mod items;
+mod status;
 use equip::EquipState;
 use items::ItemState;
+use status::StatusState;
 
 /// Row height in PSX pixels.
 pub const ROW: f32 = 14.0;
@@ -103,6 +105,9 @@ pub enum MenuArt {
     /// An item's icon (`FF9UIDataTool.DisplayItem`: the sprite `item<shape>_<color>`), half
     /// transparent when `dim`.
     Icon { shape: u8, color: u8, dim: bool },
+    /// A gauge: the Trance bar and the AP bars of the Status screen (`UISlider`), `fill` from 0
+    /// to 1, drawn in the tint's color.
+    Bar { fill: f32, tint: Tint },
 }
 
 /// A picture in PSX pixels from the frame's top left, fitted into `w` by `h`.
@@ -408,9 +413,7 @@ enum Screen {
     },
     Items(ItemState),
     Equip(EquipState),
-    Status {
-        member: i32,
-    },
+    Status(StatusState),
     Abilities(AbilityState),
     Order(OrderState),
     Cards(CardState),
@@ -743,21 +746,14 @@ impl FieldMenu {
                 } else if confirm && let Some(member) = world.party.get(cursor).copied() {
                     self.screen = match pick {
                         Pick::Equip => Screen::Equip(EquipState::open(member)),
-                        Pick::Status => Screen::Status { member },
+                        Pick::Status => Screen::Status(StatusState::open(member)),
                         Pick::Abilities => Screen::Abilities(AbilityState::new(member)),
                     };
                 }
             }
             Screen::Items(state) => self.press_items(state, pressed, world, tables),
             Screen::Equip(state) => self.press_equip(state, pressed, world, tables),
-            Screen::Status { .. } => {
-                if cancel || confirm {
-                    self.screen = Screen::Member {
-                        pick: Pick::Status,
-                        cursor: 0,
-                    };
-                }
-            }
+            Screen::Status(state) => self.press_status(state, pressed, world),
             Screen::Abilities(mut state) => {
                 let seed = (self.revision as u32).wrapping_mul(2_654_435_761) >> 24;
                 let exit = state.press(pressed, world, tables, &mut self.message, seed);
@@ -903,7 +899,7 @@ impl FieldMenu {
             }
             Screen::Items(state) => self.items_frame(state, &mut frame, world, tables),
             Screen::Equip(state) => equip::equip_frame(state, &mut frame, world, tables),
-            Screen::Status { member } => status_frame(&mut frame, world, tables, *member),
+            Screen::Status(state) => status::status_frame(state, &mut frame, world, tables),
             Screen::Abilities(state) => ability_frame(state, &mut frame, world, tables),
             Screen::Order(state) => state.frame(&mut frame, world),
             Screen::Config(state) => state.frame(&mut frame, world),
@@ -1205,72 +1201,6 @@ pub(crate) fn main_party(world: &FieldWorld, tables: &MenuTables) -> (MenuWindow
     )
 }
 
-fn status_frame(frame: &mut MenuFrame, world: &FieldWorld, tables: &MenuTables, member: i32) {
-    let character = tables.character(world, member);
-    let exp = world.character_exp.get(&member).copied().unwrap_or(0);
-    let level = tables.level(exp);
-    let next = tables
-        .exp
-        .get(level)
-        .map_or(0, |start| u64::from(*start).saturating_sub(exp));
-    let (hp, max_hp, mp, max_mp) = world
-        .character_stats
-        .get(&member)
-        .map_or((0, 0, 0, 0), |s| {
-            (s.current_hp, s.max_hp, s.current_mp, s.max_mp)
-        });
-    let all = stats(&tables.db, character.basis, &character.equip);
-    let all = tantalus_legacy::menu::equip::stat_array(&all);
-    let mut texts = vec![
-        text(
-            8.0,
-            0.0,
-            crate::name_menu::display_name(world, member),
-            Tint::Yellow,
-        ),
-        text(8.0, 1.0, "Level", Tint::Yellow),
-        right(140.0, 1.0, level.to_string(), Tint::White),
-        text(8.0, 2.0, "EXP", Tint::Yellow),
-        right(140.0, 2.0, exp.to_string(), Tint::White),
-        text(8.0, 3.0, "Next", Tint::Yellow),
-        right(140.0, 3.0, next.to_string(), Tint::White),
-        text(8.0, 4.0, "HP", Tint::Yellow),
-        right(140.0, 4.0, format!("{hp}/{max_hp}"), Tint::White),
-        text(8.0, 5.0, "MP", Tint::Yellow),
-        right(140.0, 5.0, format!("{mp}/{max_mp}"), Tint::White),
-    ];
-    for row in 0..4 {
-        texts.push(text(8.0, 6.0 + row as f32, STAT_NAMES[row], Tint::Yellow));
-        texts.push(right(
-            140.0,
-            6.0 + row as f32,
-            all[row].to_string(),
-            Tint::White,
-        ));
-    }
-    for row in 4..9 {
-        let at = (row - 4) as f32;
-        texts.push(text(160.0, at, STAT_NAMES[row], Tint::Yellow));
-        texts.push(right(296.0, at, all[row].to_string(), Tint::White));
-    }
-    for (row, name) in SLOT_NAMES.iter().enumerate() {
-        let item = character.equip[row];
-        let label = if item == NO_ITEM {
-            "-".to_string()
-        } else {
-            tables.item_name(item)
-        };
-        texts.push(text(
-            160.0,
-            6.0 + row as f32,
-            name.to_string(),
-            Tint::Yellow,
-        ));
-        texts.push(text(222.0, 6.0 + row as f32, label, Tint::White));
-    }
-    frame.windows.push(window(8.0, 8.0, 304.0, 11.0, texts));
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1491,7 +1421,7 @@ mod tests {
             .iter()
             .map(|image| match image.art {
                 MenuArt::Face { character, .. } => character,
-                MenuArt::Icon { .. } => -1,
+                MenuArt::Icon { .. } | MenuArt::Bar { .. } => -1,
             })
             .collect();
         assert_eq!(faces, vec![0, 5, 1, 2]);

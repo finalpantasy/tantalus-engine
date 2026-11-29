@@ -230,6 +230,36 @@ fn spawn_frame(
                     ChildOf(root),
                 ));
             }
+            MenuArt::Bar { fill, tint } => {
+                // A dark trough with the fill over it (`UISlider` background and foreground).
+                let z = over + index as f32 * 0.01;
+                let fill = fill.clamp(0.0, 1.0);
+                world.spawn((
+                    Sprite::from_color(
+                        Color::srgba(0.0, 0.0, 0.0, 0.85),
+                        Vec2::new(image.w, image.h),
+                    ),
+                    Anchor::TOP_LEFT,
+                    Transform::from_translation(local(image.x, image.y) + Vec3::Z * z),
+                    layers.clone(),
+                    ChildOf(root),
+                ));
+                if fill > 0.0 {
+                    let [r, g, b, _] = color(tint);
+                    world.spawn((
+                        Sprite::from_color(
+                            Color::srgb(r, g, b),
+                            Vec2::new((image.w - 2.0) * fill, image.h - 2.0),
+                        ),
+                        Anchor::TOP_LEFT,
+                        Transform::from_translation(
+                            local(image.x + 1.0, image.y + 1.0) + Vec3::Z * (z + 0.005),
+                        ),
+                        layers.clone(),
+                        ChildOf(root),
+                    ));
+                }
+            }
             MenuArt::Icon { shape, color, dim } => {
                 let Some((handle, size)) = art.icons.and_then(|icons| icons.get(&(shape, color)))
                 else {

@@ -17,7 +17,7 @@ use super::*;
 use crate::ability_menu::menu_character;
 use tantalus_game::field::shop::apply_inventory_to_world;
 use tantalus_legacy::menu::MenuConfig;
-use tantalus_legacy::menu::ability::{ap_bar, has_ap};
+use tantalus_legacy::menu::ability::{ApBar, ap_bar, has_ap};
 use tantalus_legacy::menu::equip::{
     equip_for_ability_learning, equip_from_list, equip_strongest, unequip_slot,
 };
@@ -35,23 +35,23 @@ const CAPTION_X: f32 = 230.0;
 /// `ArmorCaption`, `AccessoryCaption`).
 const CAPTIONS: [&str; 5] = ["Weapon", "Head", "Wrist", "Armor", "Accessory"];
 
-const LEFT_X: f32 = 6.0;
-const FULL_W: f32 = 308.0;
-const HEAD_Y: f32 = 3.0;
-const BODY_Y: f32 = 53.0;
-const LEFT_W: f32 = 168.0;
-const STATS_X: f32 = 178.0;
-const STATS_W: f32 = 136.0;
+pub(super) const LEFT_X: f32 = 6.0;
+pub(super) const FULL_W: f32 = 308.0;
+pub(super) const HEAD_Y: f32 = 3.0;
+pub(super) const BODY_Y: f32 = 53.0;
+pub(super) const LEFT_W: f32 = 168.0;
+pub(super) const STATS_X: f32 = 178.0;
+pub(super) const STATS_W: f32 = 136.0;
 const ABILITY_Y: f32 = 132.0;
 const ABILITY_ROWS: usize = 3;
-const HELP_Y: f32 = 188.0;
+pub(super) const HELP_Y: f32 = 188.0;
 const HELP_LINES: usize = 2;
 const HELP_CHARS: usize = 40;
 /// Rows of the slot list and of the candidate list.
 const LIST_ROWS: usize = 5;
 const CELL_HAND: f32 = 8.0;
-const CELL_ICON: f32 = 16.0;
-const CELL_NAME: f32 = 34.0;
+pub(super) const CELL_ICON: f32 = 16.0;
+pub(super) const CELL_NAME: f32 = 34.0;
 const CELL_COUNT: f32 = 162.0;
 const ICON_SIZE: f32 = 14.0;
 /// Letters of an item name that fit beside the icon.
@@ -231,7 +231,7 @@ pub(super) fn optimize(
 }
 
 /// The neighbor in the party (`ff9play.FF9Play_GetPrev` / `FF9Play_GetNext`), wrapping.
-fn neighbor(world: &FieldWorld, member: i32, forward: bool) -> i32 {
+pub(super) fn neighbor(world: &FieldWorld, member: i32, forward: bool) -> i32 {
     let party: Vec<i32> = world.party.iter().take(4).copied().collect();
     let Some(at) = party.iter().position(|id| *id == member) else {
         return member;
@@ -386,6 +386,38 @@ fn stats_window(st: &EquipState, world: &FieldWorld, tables: &MenuTables) -> Men
 /// Name, level, HP and MP beside the portrait, and the command row.
 fn header(st: &EquipState, world: &FieldWorld, tables: &MenuTables, frame: &mut MenuFrame) {
     let member = st.member;
+    let mut texts = header_texts(world, tables, member);
+    for (index, label) in COMMANDS.iter().enumerate() {
+        let label = if index == 1 && st.learn {
+            LEARN_LABEL
+        } else {
+            label
+        };
+        let tint = if index == st.command {
+            Tint::Yellow
+        } else {
+            Tint::White
+        };
+        let tint = if st.focus == Focus::Command || index == st.command {
+            tint
+        } else {
+            Tint::Dim
+        };
+        texts.push(at(COMMAND_X, index as f32 * ROW, label, tint, false));
+    }
+    if st.focus != Focus::Command {
+        // `selectedCaption`: the part the cursor is on.
+        texts.push(at(CAPTION_X, 0.0, CAPTIONS[st.slot], Tint::Yellow, false));
+    }
+    frame
+        .windows
+        .push(window(LEFT_X, HEAD_Y, FULL_W, 3.0, texts));
+    frame.images.push(header_face(world, member));
+}
+
+/// The header's name, `LV`, HP and MP (`FF9UIDataTool.DisplayCharacterDetail`), shared by the
+/// Equip and Status screens; positions are in the header window.
+pub(super) fn header_texts(world: &FieldWorld, tables: &MenuTables, member: i32) -> Vec<MenuText> {
     let level = tables.level(world.character_exp.get(&member).copied().unwrap_or(0));
     let (hp, max_hp, mp, max_mp) = world
         .character_stats
@@ -413,32 +445,16 @@ fn header(st: &EquipState, world: &FieldWorld, tables: &MenuTables, frame: &mut 
         texts.push(at(116.0, y, "/", Tint::White, false));
         texts.push(at(148.0, y, max.to_string(), Tint::White, true));
     }
-    for (index, label) in COMMANDS.iter().enumerate() {
-        let label = if index == 1 && st.learn {
-            LEARN_LABEL
-        } else {
-            label
-        };
-        let tint = if index == st.command {
-            Tint::Yellow
-        } else {
-            Tint::White
-        };
-        let tint = if st.focus == Focus::Command || index == st.command {
-            tint
-        } else {
-            Tint::Dim
-        };
-        texts.push(at(COMMAND_X, index as f32 * ROW, label, tint, false));
-    }
-    if st.focus != Focus::Command {
-        // `selectedCaption`: the part the cursor is on.
-        texts.push(at(CAPTION_X, 0.0, CAPTIONS[st.slot], Tint::Yellow, false));
-    }
-    frame
-        .windows
-        .push(window(LEFT_X, HEAD_Y, FULL_W, 3.0, texts));
-    frame.images.push(MenuImage {
+    texts
+}
+
+/// The portrait in the header window, half transparent at 0 HP.
+pub(super) fn header_face(world: &FieldWorld, member: i32) -> MenuImage {
+    let hp = world
+        .character_stats
+        .get(&member)
+        .map_or(0, |s| s.current_hp);
+    MenuImage {
         x: LEFT_X + 4.0,
         y: HEAD_Y + 3.0,
         w: FACE_SIZE,
@@ -447,13 +463,14 @@ fn header(st: &EquipState, world: &FieldWorld, tables: &MenuTables, frame: &mut 
             character: member,
             dim: hp == 0,
         },
-    });
+    }
 }
 
-fn icon(frame: &mut MenuFrame, tables: &MenuTables, id: u16, y: f32) {
+/// An item icon in the left column at `y`, shared with the Status screen.
+pub(super) fn icon_at(frame: &mut MenuFrame, tables: &MenuTables, id: u16, x: f32, y: f32) {
     let (shape, color) = tables.item_icons.get(&id).copied().unwrap_or((0, 0));
     frame.images.push(MenuImage {
-        x: LEFT_X + CELL_ICON,
+        x,
         y,
         w: ICON_SIZE,
         h: ICON_SIZE,
@@ -465,7 +482,11 @@ fn icon(frame: &mut MenuFrame, tables: &MenuTables, id: u16, y: f32) {
     });
 }
 
-fn short(name: String) -> String {
+fn icon(frame: &mut MenuFrame, tables: &MenuTables, id: u16, y: f32) {
+    icon_at(frame, tables, id, LEFT_X + CELL_ICON, y);
+}
+
+pub(super) fn short(name: String) -> String {
     name.chars().take(NAME_LETTERS).collect()
 }
 
@@ -571,20 +592,19 @@ fn ability_window(
             false,
         ));
         if let Some(bar) = bar {
-            if bar.complete {
-                texts.push(at(160.0, y, "Master", Tint::Green, true));
-            } else {
-                texts.push(at(
-                    160.0,
-                    y,
-                    format!("{}/{}", bar.cur, bar.max),
-                    Tint::Yellow,
-                    true,
-                ));
-            }
+            texts.push(ap_label(&bar, 160.0, y));
         }
     }
     window(LEFT_X, ABILITY_Y, LEFT_W, ABILITY_ROWS as f32, texts)
+}
+
+/// The AP progress of an ability (`DisplayAPBar`): `cur/max`, or `Master` once learned.
+pub(super) fn ap_label(bar: &ApBar, x: f32, y: f32) -> MenuText {
+    if bar.complete {
+        at(x, y, "Master", Tint::Green, true)
+    } else {
+        at(x, y, format!("{}/{}", bar.cur, bar.max), Tint::Yellow, true)
+    }
 }
 
 /// The command help while no item is hovered; wording by eye, the game reads it from its
