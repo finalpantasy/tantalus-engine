@@ -222,3 +222,77 @@ fn a_world_map_save_keeps_the_position_and_the_vehicle() {
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// The moogle the script spawns is drawn from the script's own actor: hidden until Square
+/// (entry 6 function 0 sets flags 14), shown at flags 7 once it is placed, walking in with its
+/// walk clip (`WalkActor`, `SetWalkAnimation` 6155) and nearer the player each step, standing
+/// on its idle clip (6149) during the Save/Tent/Cancel choice, and hidden again after Cancel
+/// (`SetObjectFlags` 14).
+#[test]
+fn the_moogle_walks_in_stands_for_the_choice_and_leaves() {
+    let Some((mut game, dir)) = on_the_world_map("draw") else {
+        return;
+    };
+    let moogle = |game: &PlayGame| game.world_play.as_ref().expect("walking").moogle();
+    assert!(moogle(&game).is_none(), "no moogle before Square");
+    let player = game.world_play.as_ref().expect("walking").walker.pos;
+    let from_player =
+        |at: [f32; 3]| ((at[0] - player.x).powi(2) + (at[2] - player.z).powi(2)).sqrt();
+
+    press(&mut game, pad::SQUARE, 0);
+    let (mut first, mut last, mut walked) = (None, None, 0);
+    for _ in 0..200 {
+        if !texts(&game).is_empty() {
+            break;
+        }
+        game.tick(0).expect("tick");
+        if let Some(seen) = moogle(&game) {
+            first.get_or_insert(seen);
+            if seen.animation == Some(6155) {
+                walked += 1;
+            }
+            last = Some(seen);
+        }
+    }
+    let (first, last) = (
+        first.expect("the moogle appeared"),
+        last.expect("and stayed"),
+    );
+    assert!(
+        walked > 5,
+        "it plays the walk clip while it walks in ({walked})"
+    );
+    assert!(
+        from_player(last.pos) < from_player(first.pos) - 1.0,
+        "it came toward the player: {} then {}",
+        from_player(first.pos),
+        from_player(last.pos)
+    );
+    assert!((last.scale - 76.0 / 64.0).abs() < 1e-3, "{}", last.scale);
+
+    until_text(&mut game, "Can I help you, kupo?", 200);
+    for _ in 0..5 {
+        game.tick(0).expect("tick");
+    }
+    let standing = moogle(&game).expect("it waits for the choice");
+    assert_eq!(standing.animation, Some(6149), "idle during the choice");
+    let again = {
+        game.tick(0).expect("tick");
+        moogle(&game).expect("still there")
+    };
+    assert_eq!(standing.pos, again.pos, "it stands still");
+
+    // Cancel, the goodbye, and the script takes it off the map.
+    press(&mut game, pad::DOWN, 1);
+    press(&mut game, pad::DOWN, 1);
+    press(&mut game, pad::CONFIRM, 1);
+    for tick in 0..400 {
+        if moogle(&game).is_none() && texts(&game).is_empty() {
+            break;
+        }
+        game.tick(if tick % 20 == 10 { pad::CONFIRM } else { 0 })
+            .expect("tick");
+    }
+    assert!(moogle(&game).is_none(), "it is gone after Cancel");
+    let _ = std::fs::remove_dir_all(dir);
+}

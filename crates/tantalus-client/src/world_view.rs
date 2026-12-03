@@ -74,6 +74,11 @@ const HILDA_SCALE: [f32; 3] = [
 const INVINCIBLE_MODEL: u16 = 317;
 const INVINCIBLE_IDLE: u16 = 5127;
 const INVINCIBLE_SCALE: [f32; 3] = [1.0 / 256.0; 3];
+/// The moogle the world script walks in (`EVT_WORLD_WORLD00` entry 6: `SetActorModel` 307,
+/// `SetIdleAnimation` 6149, `SetWalkAnimation` 6155, `PlayAnimation` 6151 when it turns to the
+/// player). The script's `SetObjectScale` (76) sets its size.
+const MOOGLE_MODEL: u16 = tantalus_tools::world_script::MOOGLE_MODEL;
+const MOOGLE_CLIPS: [u16; 3] = [6149, 6151, 6155];
 /// `WMActor.SetScale(67, 67, 67)`: 67 / 64 of 1/256.
 const MODEL_SCALE: [f32; 3] = [67.0 / 64.0 / 256.0; 3];
 /// Hue turn in degrees and brightness that stand in for the other chocobo
@@ -118,6 +123,9 @@ impl WorldRenderer {
             (NARCISS_MODEL, NARCISS_IDLE),
             (HILDA_MODEL, HILDA_IDLE),
             (INVINCIBLE_MODEL, INVINCIBLE_IDLE),
+            (MOOGLE_MODEL, MOOGLE_CLIPS[0]),
+            (MOOGLE_MODEL, MOOGLE_CLIPS[1]),
+            (MOOGLE_MODEL, MOOGLE_CLIPS[2]),
         ]
         .map(|(model, animation)| ActorPose {
             model: Some(model),
@@ -432,6 +440,27 @@ impl WorldRenderer {
                     tint: plain,
                 },
                 time,
+            );
+        }
+        // The moogle the script called (`WMActor` of entry 6): its walk, its turn to the
+        // player and its idle come from the script's own animation calls.
+        if let Some(moogle) = play.moogle() {
+            // A `PlayAnimation` clip runs from its first frame; the loops follow the world clock.
+            let clip_time = moogle
+                .played_frames
+                .map_or(time, |frames| f32::from(frames) / 30.0);
+            draw_character(
+                &mut frame,
+                &camera,
+                &self.models,
+                (MOOGLE_MODEL, moogle.animation.unwrap_or(MOOGLE_CLIPS[0])),
+                &Placement {
+                    at: moogle.pos,
+                    yaw: f32::from(moogle.facing) * 360.0 / 256.0,
+                    scale: [moogle.scale / 256.0; 3],
+                    tint: plain,
+                },
+                clip_time,
             );
         }
         crate::live::bench::record("w_chars", chars_start.elapsed().as_secs_f64() * 1000.0);

@@ -113,6 +113,10 @@ pub const ZIDANE_ENTRY: u32 = 11;
 pub const NARCISS_ENTRY: u32 = 8;
 /// Script entry of the chocobo object (model 308).
 pub const CHOCOBO_ENTRY: u32 = 5;
+/// Script entry 6 of `EVT_WORLD_WORLD00`: the moogle (model 307) Square calls.
+pub const MOOGLE_ENTRY: u32 = 6;
+/// `GEO_NPC_F0_MOG`'s world id: the model `SetActorModel` gives entry 6.
+pub const MOOGLE_MODEL: u16 = 307;
 /// `WMActor.Initialize` (`WMActor.cs`): where the Blue Narciss stands when
 /// the world loads, in fixed point (the script's entry 8 gives it no
 /// position of its own; its place function 36 moves it to the player when
@@ -160,6 +164,24 @@ pub struct ParkedShip {
     pub pos: [f32; 3],
     /// The script's facing byte.
     pub facing: u8,
+}
+
+/// The world script's moogle as the renderer draws it (`WMActor` of the object whose
+/// `SetActorModel` is 307): where the script put it and what it plays.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MoogleView {
+    /// World units `[x, height, z]` as the script keeps them (`SetActorPositionXzy`, moved by
+    /// `WalkActor`); the renderer stands it on the ground.
+    pub pos: [f32; 3],
+    /// The script's facing byte.
+    pub facing: u8,
+    /// The clip to draw: the one `PlayAnimation` started while it runs, else the walk clip
+    /// while `WalkActor` moves it, else its idle clip (`ActorLook::current`).
+    pub animation: Option<u16>,
+    /// Frames into the clip a `PlayAnimation` started (`None` for a looping idle or walk).
+    pub played_frames: Option<u16>,
+    /// `SetObjectScale` as a multiple of the world's model unit (ratio 64 is 1.0).
+    pub scale: f32,
 }
 
 /// Frames the script runs before its objects have their start positions.
@@ -411,6 +433,34 @@ impl WorldScript {
             ],
             (actor.facing & 0xFF) as u8,
         ))
+    }
+
+    /// The moogle while the script shows it: `EventEngine.updateModelsToBeAdded` adds the
+    /// object's `WMActor` and `SetObjectFlags` bit 0 draws it (entry 6 function 0 sets 14, hidden;
+    /// function 25 sets 7 when it has walked in and 14 again when it walks off). `None` before the
+    /// script gave it a position, with its model not 307, or while hidden or deleted.
+    pub fn moogle(&self) -> Option<MoogleView> {
+        use tantalus_contracts::EntityId;
+        let id = EntityId::new(u64::from(MOOGLE_ENTRY));
+        let world = self.world();
+        let actor = world.actors.get(&id)?;
+        if actor.look.model != Some(MOOGLE_MODEL) || actor.flags & 1 == 0 {
+            return None;
+        }
+        let (pos, facing) = self.object_start(MOOGLE_ENTRY)?;
+        let animating = actor.animation_frames > 0;
+        let scale = world
+            .actor_presentation
+            .get(&id)
+            .map_or(1.0, |look| look.scale[0] as f32 / 4096.0);
+        Some(MoogleView {
+            pos,
+            facing,
+            animation: actor.look.current(animating, actor.movement.is_some()),
+            played_frames: animating
+                .then(|| actor.anim_span.saturating_sub(actor.animation_frames)),
+            scale,
+        })
     }
 
     /// Where the script put the chocobo object (entry 5, created when the
