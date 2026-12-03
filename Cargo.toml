@@ -52,3 +52,18 @@ opt-level = 3
 # The rasterizer is the hot code; the debug-only checks cost it 10-20%.
 debug-assertions = false
 overflow-checks = false
+
+# Real play: the fast build (`cargo build --release`). Whole-program LTO and
+# one codegen unit let the translated effect plugin's small load and store
+# helpers inline across crates. `panic` stays "unwind": the battle view
+# catches an effect that faults (`tantalus_sfx::player`).
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+
+# Opt-in: release tuned for the CPU it is built on (`cargo build-native`,
+# `cargo test-native`, see `.cargo/config.toml`). Never for binaries that go
+# to other machines: they may lack the instructions it uses.
+[profile.release-native]
+inherits = "release"

@@ -1,0 +1,6 @@
+[alias]
+# `-C target-cpu=native` (the Rust `-march=native`) on the release-native
+# profile: for this machine only; shared binaries use plain `--release`.
+build-native = ["build", "--profile", "release-native", "--config", "build.rustflags=['-C', 'target-cpu=native']"]
+test-native = ["test", "--profile", "release-native", "--config", "build.rustflags=['-C', 'target-cpu=native']"]
+run-native = ["run", "--profile", "release-native", "--config", "build.rustflags=['-C', 'target-cpu=native']"]

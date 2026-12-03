@@ -11,6 +11,10 @@ publish.workspace = true
 # Test-only: runs the player's own FF9SpecialEffectPlugin.dll to compare
 # against. Never a runtime fallback (STATE.md); CI never enables it.
 dll-oracle = ["dep:libloading"]
+# Test-only: per-function time and call counts for every translated function,
+# and coverage counts of opcodes, native calls, GTE commands and host
+# callbacks (`plugin::instrument`; `tests/coverage.rs`, `tests/profile.rs`).
+instrument = []
 
 [dependencies]
 libloading = { version = "0.8", optional = true }

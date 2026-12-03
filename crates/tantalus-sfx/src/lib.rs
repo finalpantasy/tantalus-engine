@@ -36,6 +36,8 @@ pub const REQUEST_SIZE: usize = 72;
 pub struct SfxRuntime {
     image: image::PluginImage,
     vram: vram::Vram,
+    /// The hand overrides effects run with (`plugin::overrides::bit`); all by default.
+    pub overrides: u64,
 }
 
 impl SfxRuntime {
@@ -45,12 +47,13 @@ impl SfxRuntime {
         Some(Self {
             image,
             vram: vram::Vram::default(),
+            overrides: plugin::overrides::ALL,
         })
     }
 
     /// Starts effect `id` (`ef<id>` package `bytes`) on a fresh plugin.
     pub fn play(&self, id: i32, bytes: &[u8], setup: &player::Setup) -> Option<player::EffectRun> {
-        player::EffectRun::start(&self.image, id, bytes, setup)
+        player::EffectRun::start_with(&self.image, id, bytes, setup, self.overrides)
     }
 
     /// Plays effect `id` to its end (at most `MAX_LOAD_FRAMES`) with one

@@ -137,7 +137,19 @@ pub struct Events {
     /// channel tag, `arg3` the `sce` flag `SFX.AdjustSoundIndex` reads). Callback 125
     /// (`SFX.soundFPS`, the sound pitch) is kept here as mode 125 with the value in `arg1`.
     pub sounds: Vec<(u32, [i32; 4])>,
+    /// Host commands that change the scene and answer 0 (`SFX.BattleCallback`), which the
+    /// view does not apply yet: (frame, command, `btl_id`, args). See [`SCENE_COMMANDS`].
+    pub commands: Vec<(u32, u8, u16, [i32; 4])>,
 }
+
+/// The `SFX.BattleCallback` commands kept in [`Events::commands`]: they act on
+/// the Unity scene and return 0. 11 sets the animation frame, 16 resets the
+/// stand animation, 19 shows or hides the weapon, 20 (modes 2 and 3) removes
+/// or resets statuses, 28 plays or stops the eye texture animation, 29 to 31
+/// play the jump and weapon sounds, 33 sets Freya's Dragon casting motion, 112
+/// sets an event flag (`gEventGlobal[199] |= 16`), 113 shows the ability
+/// title, 114 shows or hides the command cursor and 119 drives the vibration.
+pub const SCENE_COMMANDS: &[u8] = &[11, 16, 19, 20, 28, 29, 30, 31, 33, 112, 113, 114, 119];
 
 /// What the effect has done to a unit's model since it began: the
 /// plugin's `Set Position` (2), `Set Angles` (4), `Set Size` (6), `Set
@@ -228,6 +240,9 @@ pub struct BattleHost {
     pub intensity: u8,
     /// Every `LoadImage`.
     pub uploads: Vec<crate::loader::Upload>,
+    /// Commands that fell to the default answer (0), with their count
+    /// (`tests/coverage.rs` checks them against `SFX.BattleCallback`).
+    pub unanswered: std::collections::BTreeMap<u8, u32>,
 }
 
 /// The memory a callback's pointer is into: the translated plugin's, or
@@ -272,6 +287,19 @@ impl BattleHost {
     }
 
     /// `SFX.BattleCallback`.
+    /// A command answered with 0: counted, and kept for the view when it
+    /// changes the scene ([`SCENE_COMMANDS`]; status queries, modes 0 and 1 of
+    /// command 20, are not kept).
+    fn default_answer(&mut self, command: u8, code: i32, args: [i32; 4]) {
+        *self.unanswered.entry(command).or_default() += 1;
+        if SCENE_COMMANDS.contains(&command) && !(command == 20 && matches!(args[0], 0 | 1)) {
+            let btl_id = (code as u32 & 0xFF) as u16;
+            self.events
+                .commands
+                .push((self.frame, command, btl_id, args));
+        }
+    }
+
     pub fn answer(&mut self, memory: &mut impl Access, code: i32, args: [i32; 4], p: u64) -> i32 {
         let command = (code as u32 >> 24) as u8;
         let [a0, a1, a2, a3] = args;
@@ -344,7 +372,10 @@ impl BattleHost {
                     .fold(0, |flags, unit| flags | i32::from(unit.btl_id));
             }
             123 => return self.units.iter().filter(|unit| unit.player).count() as i32,
-            100..=125 => return 0,
+            100..=125 => {
+                self.default_answer(command, code, args);
+                return 0;
+            }
             _ => {}
         }
         let btl_id = code as u32 & 0xFF;
@@ -600,7 +631,10 @@ impl BattleHost {
                 self.events.figure_points.push((self.frame, unit.btl_id));
                 0
             }
-            _ => 0,
+            _ => {
+                self.default_answer(command, code, args);
+                0
+            }
         }
     }
 }
@@ -725,6 +759,18 @@ impl EffectRun {
     /// `SFX_InitSystem`, `SFX_InitBattle` and `SFX_Play` on a fresh plugin.
     /// `None` when the image does not load or the plugin faults.
     pub fn start(image: &PluginImage, effect: i32, bytes: &[u8], setup: &Setup) -> Option<Self> {
+        Self::start_with(image, effect, bytes, setup, crate::plugin::overrides::ALL)
+    }
+
+    /// [`EffectRun::start`] with the hand overrides in `overrides` on
+    /// (`plugin::overrides::bit`).
+    pub fn start_with(
+        image: &PluginImage,
+        effect: i32,
+        bytes: &[u8],
+        setup: &Setup,
+        overrides: u64,
+    ) -> Option<Self> {
         let host = Arc::new(Mutex::new(BattleHost {
             units: setup.units.clone(),
             effect,
@@ -732,6 +778,7 @@ impl EffectRun {
             ..Default::default()
         }));
         let mut plugin = Plugin::load(image, Box::new(Shared(host.clone())))?;
+        plugin.overrides = overrides;
         let param = init_param(setup);
         let request = request(setup);
         guarded(|| {
@@ -845,6 +892,20 @@ impl EffectRun {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .frame = self.frame;
         Some(prims)
+    }
+
+    /// The plugin this effect runs on.
+    pub fn plugin(&self) -> &Plugin {
+        &self.plugin
+    }
+
+    /// Host commands answered with the default 0 so far, with their count.
+    pub fn unanswered(&self) -> std::collections::BTreeMap<u8, u32> {
+        self.host
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .unanswered
+            .clone()
     }
 
     /// Every `LoadImage` so far.

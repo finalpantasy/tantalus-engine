@@ -43,6 +43,18 @@ static class P
         // 409-412, so the rewrite's condition is inverted.
         ("u0159_SfxOpCtx16BlendNearObj.cs", "flagIndex) + 16) == 0)", "flagIndex) + 16) != 0)"),
     };
+    /// <summary>Functions with a hand override in `overrides.rs`.</summary>
+    public static readonly HashSet<string> Overrides = new();
+    /// <summary>
+    /// Edits to the Rust output, for state the C# cannot name. Each must match once.
+    /// </summary>
+    static readonly (string From, string To)[] OutputPatches =
+    {
+        // Photon (299): the stack garbage the DLL's `SfxUpdateParticles` reads before any
+        // particle writes `Pos` (`Plugin::particle_pos`, `sfx-photon-particle-pos`).
+        ("        let frame: u64 = self.salloc(56);\n",
+         "        let frame: u64 = self.salloc(56);\n        self.st::<i64>(frame, self.particle_pos);\n"),
+    };
     static readonly HashSet<(string, string)> applied = new();
     static string Patch(string path, string text)
     {
@@ -61,6 +73,12 @@ static class P
     {
         Root = args[0];
         var output = args[1];
+        // Hand overrides (`overrides.rs` next to the output): every `fn X__override`
+        // turns the translated `X` into `X__generated` behind a switch (see that file).
+        var overrides = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(output)), "overrides.rs");
+        if (File.Exists(overrides))
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(overrides), @"fn (\w+)__override\b"))
+                Overrides.Add(m.Groups[1].Value);
         var files = Directory.GetFiles(Root, "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains("\\obj\\") && !f.Contains("\\bin\\") && !f.Contains("/obj/") && !f.Contains("/bin/")).ToList();
         var opts = new CSharpParseOptions(LanguageVersion.Preview);
@@ -79,7 +97,15 @@ static class P
         foreach (var t in rewritten) g.Collect(t);
         foreach (var t in rewritten) g.Emit(t);
         g.EmitTail();
-        File.WriteAllText(output, g.Out.ToString().Replace("\r\n", "\n"));
+        var text = g.Out.ToString().Replace("\r\n", "\n");
+        foreach (var (from, to) in OutputPatches)
+        {
+            int at = text.IndexOf(from, StringComparison.Ordinal);
+            if (at < 0 || text.IndexOf(from, at + 1, StringComparison.Ordinal) >= 0)
+                throw new Exception($"output patch must match once: {from}");
+            text = text.Remove(at, from.Length).Insert(at, to);
+        }
+        File.WriteAllText(output, text);
         Console.WriteLine($"{g.Methods} methods, {g.Failures.Count} failures");
         foreach (var f in g.Failures.Take(60)) Console.WriteLine("  " + f);
     }
@@ -539,12 +565,21 @@ class Gen
             var file2 = file;
             sb.Append($"    // {file2}\n");
             var sigs = string.Join(", ", sig);
+            var argNames = string.Join(", ", sig.Select(s => s.Replace("mut ", "").Split(':')[0]));
+            // `sfx_fn!` (rt.rs): tracing, and the `instrument` feature's profile and coverage.
+            var hook = $"        sfx_fn!(self, \"{name}\"{(argNames.Length > 0 ? ", " : "")}{argNames});\n";
+            var pubName = name;
+            if (P.Overrides.Contains(name))
+            {
+                pubName = name + "__generated";
+                sb.Append($"    pub fn {name}(&mut self{(sigs.Length > 0 ? ", " : "")}{sigs}) -> {rt} {{\n        if self.overrides & super::overrides::bit::{name} != 0 {{\n            return self.{name}__override({argNames});\n        }}\n        self.{pubName}({argNames})\n    }}\n");
+            }
             if (M.UsesStack)
             {
-                sb.Append($"    pub fn {name}(&mut self{(sigs.Length > 0 ? ", " : "")}{sigs}) -> {rt} {{\n        let __sp = self.sp;\n        let __r = self.{name}__body({string.Join(", ", sig.Select(s => s.Replace("mut ", "").Split(':')[0]))});\n        self.sp = __sp;\n        __r\n    }}\n");
-                sb.Append($"    fn {name}__body(&mut self{(sigs.Length > 0 ? ", " : "")}{sigs}) -> {rt} {{\n        if self.tracing {{ self.trace(\"{name}\"); }}\n{prologue}{inner}    }}\n\n");
+                sb.Append($"    pub fn {pubName}(&mut self{(sigs.Length > 0 ? ", " : "")}{sigs}) -> {rt} {{\n        let __sp = self.sp;\n        let __r = self.{name}__body({argNames});\n        self.sp = __sp;\n        __r\n    }}\n");
+                sb.Append($"    fn {name}__body(&mut self{(sigs.Length > 0 ? ", " : "")}{sigs}) -> {rt} {{\n{hook}{prologue}{inner}    }}\n\n");
             }
-            else sb.Append($"    pub fn {name}(&mut self{(sigs.Length > 0 ? ", " : "")}{sigs}) -> {rt} {{\n        if self.tracing {{ self.trace(\"{name}\"); }}\n{prologue}{inner}    }}\n\n");
+            else sb.Append($"    pub fn {pubName}(&mut self{(sigs.Length > 0 ? ", " : "")}{sigs}) -> {rt} {{\n{hook}{prologue}{inner}    }}\n\n");
             Out.Append(sb);
         }
         catch (Unsupported ex)

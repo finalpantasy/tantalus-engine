@@ -5,7 +5,11 @@
 
 #[rustfmt::skip]
 pub mod generated;
+pub mod blocks;
 pub mod debug_host;
+#[cfg(feature = "instrument")]
+pub mod instrument;
+pub mod overrides;
 pub mod rt;
 
 pub use rt::{HOST_CALLBACK, Host, Plugin};

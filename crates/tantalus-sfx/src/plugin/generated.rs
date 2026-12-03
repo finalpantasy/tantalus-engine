@@ -48,7 +48,7 @@ pub struct Statics {
 impl Plugin {
     // BattleCallback.cs
     pub fn InvokeBattleCallback(&mut self, mut callback: i64, mut code: u64, mut arg0: u64, mut arg1: u64, mut arg2: u64, mut arg3: u64, mut payload: u64) -> i64 {
-        if self.tracing { self.trace("InvokeBattleCallback"); }
+        sfx_fn!(self, "InvokeBattleCallback", callback, code, arg0, arg1, arg2, arg3, payload);
         let mut method: u64 = ((callback) as u64);
         return (((((({ let __f: u64 = method; let __t0: i64 = (((code) as i32)) as i64; let __t1: i64 = (((arg0) as i32)) as i64; let __t2: i64 = (((arg1) as i32)) as i64; let __t3: i64 = (((arg2) as i32)) as i64; let __t4: i64 = (((arg3) as i32)) as i64; let __t5: i64 = (payload) as i64; (self.call_ptr(__f, &[__t0, __t1, __t2, __t3, __t4, __t5])) as i32 }) as u32)) as i64)) as i64);
         #[allow(unreachable_code)]
@@ -57,7 +57,7 @@ impl Plugin {
 
     // BsqRead32.cs
     pub fn BsqRead32(&mut self, mut address: u32) -> u32 {
-        if self.tracing { self.trace("BsqRead32"); }
+        sfx_fn!(self, "BsqRead32", address);
         return { let __a: u64 = self.ResolveGlobalPsxAddress(address); self.ld::<u32>(__a) };
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -65,7 +65,7 @@ impl Plugin {
 
     // IntplSatS16.cs
     pub fn IntplSatS16(&mut self, mut value: i32) -> i16 {
-        if self.tracing { self.trace("IntplSatS16"); }
+        sfx_fn!(self, "IntplSatS16", value);
         return (if ((value > 0x7fffi32)) { 0x7fffi16 } else { (if ((value < (-32768i32))) { i16::MIN } else { ((value) as i16) }) });
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -73,7 +73,7 @@ impl Plugin {
 
     // IntplSatU8.cs
     pub fn IntplSatU8(&mut self, mut value: i32) -> u8 {
-        if self.tracing { self.trace("IntplSatU8"); }
+        sfx_fn!(self, "IntplSatU8", value);
         return (if ((value > 0xffi32)) { 0xffu8 } else { (if ((value < 0i32)) { 0u8 } else { ((value) as u8) }) });
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -81,7 +81,7 @@ impl Plugin {
 
     // ObjCommand.cs
     pub fn ObjCommand(&mut self, mut obj: i64, mut command: u32) -> u64 {
-        if self.tracing { self.trace("ObjCommand"); }
+        sfx_fn!(self, "ObjCommand", obj, command);
         return (((if ((obj != 0i64)) { (((self.ld::<u16>(((((obj).wrapping_add(0x18i64))) as u64))) as u32) | command) } else { command })) as u64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -89,7 +89,7 @@ impl Plugin {
 
     // PsxField.cs
     pub fn PsxField(&mut self, mut address: u32, mut offset: u32) -> u64 {
-        if self.tracing { self.trace("PsxField"); }
+        sfx_fn!(self, "PsxField", address, offset);
         return self.ResolveGlobalPsxAddress((address).wrapping_add(offset));
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -97,7 +97,7 @@ impl Plugin {
 
     // ResolveGlobalPsxAddress.cs
     pub fn ResolveGlobalPsxAddress(&mut self, mut address: u32) -> u64 {
-        if self.tracing { self.trace("ResolveGlobalPsxAddress"); }
+        sfx_fn!(self, "ResolveGlobalPsxAddress", address);
         return ((self.PsxAddrToPtr(((0x180576a10u64) as i64), address)) as u64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -105,7 +105,7 @@ impl Plugin {
 
     // SfxUpdateKeyframeTracksFc.cs
     pub fn SfxUpdateKeyframeTracksFc(&mut self, mut rfc: i32, mut gfc: i32, mut bfc: i32) -> () {
-        if self.tracing { self.trace("SfxUpdateKeyframeTracksFc"); }
+        sfx_fn!(self, "SfxUpdateKeyframeTracksFc", rfc, gfc, bfc);
         {  let __t0: i32 = rfc; { let __a = 0x180211f94u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i32 = gfc; { let __a = 0x180211f98u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
         {  let __t2: i32 = bfc; { let __a = 0x180211f9cu64; let __v = __t2; self.st::<i32>(__a, __v); };  };
@@ -113,7 +113,7 @@ impl Plugin {
 
     // u0001_HostCallbackSend.cs
     pub fn HostCallbackSend(&mut self, mut obj: i64, mut statusMask: u32) -> u8 {
-        if self.tracing { self.trace("HostCallbackSend"); }
+        sfx_fn!(self, "HostCallbackSend", obj, statusMask);
         let mut hostObject: u64 = ((obj) as u64);
         let mut callback: u64 = self.ld::<u64>(0x1801c1de8u64);
         if ((callback == 0u64)) {
@@ -129,7 +129,7 @@ impl Plugin {
 
     // u0001_HostCallbackSend.cs
     pub fn PsxAddrToPtr(&mut self, mut a1: i64, mut a2: u32) -> i64 {
-        if self.tracing { self.trace("PsxAddrToPtr"); }
+        sfx_fn!(self, "PsxAddrToPtr", a1, a2);
         let mut psxAddrMapper: u64 = ((a1) as u64);
         if ((a2 == 0u32)) {
                 return 0i64;
@@ -154,7 +154,13 @@ impl Plugin {
 
     // u0002_PsxClearOTagR.cs
     pub fn PsxClearOTagR(&mut self, mut a1: u64) -> u64 {
-        if self.tracing { self.trace("PsxClearOTagR"); }
+        if self.overrides & super::overrides::bit::PsxClearOTagR != 0 {
+            return self.PsxClearOTagR__override(a1);
+        }
+        self.PsxClearOTagR__generated(a1)
+    }
+    pub fn PsxClearOTagR__generated(&mut self, mut a1: u64) -> u64 {
+        sfx_fn!(self, "PsxClearOTagR", a1);
         let mut mapper: u64 = 0x180576a10u64;
         {
         let mut i: i32 = 0xffei32;
@@ -176,7 +182,7 @@ impl Plugin {
 
     // u0002_PsxClearOTagR.cs
     pub fn PsxAddrMapperRegister(&mut self, mut a1: i64, mut a2: u64) -> i64 {
-        if self.tracing { self.trace("PsxAddrMapperRegister"); }
+        sfx_fn!(self, "PsxAddrMapperRegister", a1, a2);
         return ((self.PsxAddrMapperMap(((a1) as u64), a2, true)) as i64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -184,7 +190,13 @@ impl Plugin {
 
     // u0002_PsxClearOTagR.cs
     pub fn PsxAddrMapperMap(&mut self, mut mapper: u64, mut address: u64, mut unsignedCountGrow: bool) -> u32 {
-        if self.tracing { self.trace("PsxAddrMapperMap"); }
+        if self.overrides & super::overrides::bit::PsxAddrMapperMap != 0 {
+            return self.PsxAddrMapperMap__override(mapper, address, unsignedCountGrow);
+        }
+        self.PsxAddrMapperMap__generated(mapper, address, unsignedCountGrow)
+    }
+    pub fn PsxAddrMapperMap__generated(&mut self, mut mapper: u64, mut address: u64, mut unsignedCountGrow: bool) -> u32 {
+        sfx_fn!(self, "PsxAddrMapperMap", mapper, address, unsignedCountGrow);
         if ((address == 0u64)) {
                 { let __s = String::from("*********************************************************\n"); self.console(__s) };
                 { let __s = String::from("Registering NULL address in PsxVirtualAddrMapper64.\n"); self.console(__s) };
@@ -252,7 +264,7 @@ impl Plugin {
 
     // u0002_PsxClearOTagR.cs
     pub fn Encode(&mut self, mut mapper: u64, mut entries: u64, mut index: i32, mut address: u64) -> u32 {
-        if self.tracing { self.trace("Encode"); }
+        sfx_fn!(self, "Encode", mapper, entries, index, address);
         if ((index == 0x80i32)) {
                 return (((((address) as u32)).wrapping_sub(((self.ld::<u64>((mapper).wrapping_add(8144))) as u32))) | 0x80000000u32);
         }
@@ -263,7 +275,7 @@ impl Plugin {
 
     // u0003_SfxSelectBlockVariant.cs
     pub fn PsxRandStep(&mut self) -> u32 {
-        if self.tracing { self.trace("PsxRandStep"); }
+        sfx_fn!(self, "PsxRandStep");
         {  let __t0: i32 = ((0x41c64e6di32).wrapping_mul(self.ld::<i32>(0x1803231dcu64))).wrapping_add(0x3039i32); { let __a = 0x1803231dcu64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         return ((self.ld::<i32>(0x1803231dcu64)) as u32);
         #[allow(unreachable_code)]
@@ -278,7 +290,7 @@ impl Plugin {
         __r
     }
     fn HostQueryObjectVector__body(&mut self, mut a1: i64, mut a2: u64) -> i64 {
-        if self.tracing { self.trace("HostQueryObjectVector"); }
+        sfx_fn!(self, "HostQueryObjectVector", a1, a2);
         if ((a1 == 0i64)) {
                 self.PsxCompatibilityAssert();
         }
@@ -320,7 +332,7 @@ let __t0: u64 = self.salloc(((8i32 as i64) * 2) as usize);
 
     // u0003_SfxSelectBlockVariant.cs
     pub fn SfxStateReset(&mut self) -> i64 {
-        if self.tracing { self.trace("SfxStateReset"); }
+        sfx_fn!(self, "SfxStateReset");
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         {  let __t0: i32 = 0i32; { let __a = 0x180211e4cu64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         { let __s = Sp(0x18021ff00u64, 0x68i32); self.m.fill(__s.0, 0, __s.1 as usize * 1); };
@@ -347,7 +359,7 @@ let __t0: u64 = self.salloc(((8i32 as i64) * 2) as usize);
         __r
     }
     fn SfxSelectBlockVariant__body(&mut self, mut a1: u64) -> i64 {
-        if self.tracing { self.trace("SfxSelectBlockVariant"); }
+        sfx_fn!(self, "SfxSelectBlockVariant", a1);
         {  let __t0: i32 = 1i32; { let __a = 0x18021ff08u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         let mut header: i32 = ((self.ld::<i16>(a1)) as i32);
         let mut cursor: u64 = (pa(a1, (1i32) as i64, 2));
@@ -402,7 +414,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0003_SfxSelectBlockVariant.cs
     pub fn SelectVariantIndex(&mut self, mut selector: u64, mut variants: u64) -> u32 {
-        if self.tracing { self.trace("SelectVariantIndex"); }
+        sfx_fn!(self, "SelectVariantIndex", selector, variants);
         if ((selector == 0u64)) {
                 return ((self.ld::<i32>(0x180220108u64)) as u32);
         }
@@ -454,7 +466,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0003_SfxSelectBlockVariant.cs
     pub fn SelectByHost(&mut self, mut submode: u32, mut variants: u64) -> u32 {
-        if self.tracing { self.trace("SelectByHost"); }
+        sfx_fn!(self, "SelectByHost", submode, variants);
         's0: {
             let __t1: u32 = submode;
             if (__t1 == 0u32) {
@@ -495,7 +507,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0003_SfxSelectBlockVariant.cs
     pub fn SelectByOwner(&mut self, mut variants: u64) -> u32 {
-        if self.tracing { self.trace("SelectByOwner"); }
+        sfx_fn!(self, "SelectByOwner", variants);
         let mut owner: i64 = self.ld::<i64>(0x180220130u64);
         if ((owner == 0i64)) {
                 return 0u32;
@@ -534,7 +546,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0003_SfxSelectBlockVariant.cs
     pub fn SfxBeginBlock(&mut self) -> u64 {
-        if self.tracing { self.trace("SfxBeginBlock"); }
+        sfx_fn!(self, "SfxBeginBlock");
         let mut result: u64 = self.ld::<u64>(0x180211e60u64);
         {  let __t0: i32 = 0i32; { let __a = 0x180211e4cu64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         if ((self.ld::<u64>(0x180211e60u64) != 0u64)) {
@@ -558,7 +570,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0003_SfxSelectBlockVariant.cs
     pub fn SfxPoolsReset(&mut self) -> i64 {
-        if self.tracing { self.trace("SfxPoolsReset"); }
+        sfx_fn!(self, "SfxPoolsReset");
         {  let __t0: i64 = ((0x180578e10u64) as i64); { let __a = 0x180211e78u64; let __v = __t0; self.st::<i64>(__a, __v); };  };
         {  let __t1: i64 = 0x400i64; { let __a = 0x180211e68u64; let __v = __t1; self.st::<i64>(__a, __v); };  };
         {  let __t2: i32 = 0i32; { let __a = 0x180211e70u64; let __v = __t2; self.st::<i32>(__a, __v); };  };
@@ -596,7 +608,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0003_SfxSelectBlockVariant.cs
     pub fn FindPairSlot(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("FindPairSlot"); }
+        sfx_fn!(self, "FindPairSlot", a1);
         let mut slots: u64 = 0x18032321cu64;
         let mut index: i32 = 0i32;
         'l0: loop {
@@ -618,7 +630,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0003_SfxSelectBlockVariant.cs
     pub fn SfxVramPagesUploadOrRestore(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("SfxVramPagesUploadOrRestore"); }
+        sfx_fn!(self, "SfxVramPagesUploadOrRestore", a1);
         let mut pages: u64 = 0x1802208d0u64;
         if ((a1 != 0i32)) {
                 {
@@ -647,19 +659,19 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0003_SfxSelectBlockVariant.cs
     pub fn prop__HostCallback6(&mut self) -> u64 {
-        if self.tracing { self.trace("prop__HostCallback6"); }
+        sfx_fn!(self, "prop__HostCallback6");
 self.ld::<u64>(0x1801c1de8u64)
     }
 
     // u0004_sub_1800488C0.cs
     pub fn PsxCompatibilityAssert(&mut self) -> () {
-        if self.tracing { self.trace("PsxCompatibilityAssert"); }
+        sfx_fn!(self, "PsxCompatibilityAssert");
         { let __s = format!("{}{}", String::from("Assertion failed: 0, file ..\\..\\SpecialEffectCode\\psx\\source\\psx_compatibility.cpp, line "), format!("{}", 0x312i32)); self.fail_fast(__s) };
     }
 
     // u0004_sub_1800488C0.cs
     pub fn AlignUp4(&mut self, mut size: i32) -> i32 {
-        if self.tracing { self.trace("AlignUp4"); }
+        sfx_fn!(self, "AlignUp4", size);
         let mut aligned: i32 = (size & (-4i32));
         if ((((size & 3i32)) != 0i32)) {
                 {  let __t0: i32 = (aligned).wrapping_add(4i32); aligned = __t0;  };
@@ -671,7 +683,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0004_sub_1800488C0.cs
     pub fn PsxFindTableRecord(&mut self, mut a1: i32) -> u64 {
-        if self.tracing { self.trace("PsxFindTableRecord"); }
+        sfx_fn!(self, "PsxFindTableRecord", a1);
         let mut index: i32 = 0i32;
         let mut record: u64 = 0x1802208d0u64;
         'l0: loop {
@@ -697,7 +709,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0004_sub_1800488C0.cs
     pub fn PsxInitEntryBlock(&mut self, mut a1: u32, mut a2: i64, mut a3: i32, mut a4: i32, mut a5: i32) -> u64 {
-        if self.tracing { self.trace("PsxInitEntryBlock"); }
+        sfx_fn!(self, "PsxInitEntryBlock", a1, a2, a3, a4, a5);
         let mut entrySize: i32 = self.AlignUp4(a3);
         let mut header: u64 = self.ResolveGlobalPsxAddress(a1);
         let mut header2: u64 = header;
@@ -725,7 +737,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0004_sub_1800488C0.cs
     pub fn PsxArenaAlloc(&mut self, mut a1: i64, mut a2: i32) -> u64 {
-        if self.tracing { self.trace("PsxArenaAlloc"); }
+        sfx_fn!(self, "PsxArenaAlloc", a1, a2);
         let mut arena: u64 = ((a1) as u64);
         let mut size: i32 = self.AlignUp4(a2);
         if ((self.ld::<u32>((arena).wrapping_add(12)) < ((size) as u32))) {
@@ -746,7 +758,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0004_sub_1800488C0.cs
     pub fn PsxObjectAlloc(&mut self, mut a1: i64, mut a2: i32) -> u64 {
-        if self.tracing { self.trace("PsxObjectAlloc"); }
+        sfx_fn!(self, "PsxObjectAlloc", a1, a2);
         let mut slot: i16 = self.ld::<i16>(((((a1).wrapping_add(8i64))) as u64));
         let mut size: i32 = (a2).wrapping_add(4i32);
         let mut objectArena: u64 = 0u64;
@@ -800,7 +812,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0004_sub_1800488C0.cs
     pub fn FinishArenaBlock(&mut self, mut block: u64, mut size: i32) -> u64 {
-        if self.tracing { self.trace("FinishArenaBlock"); }
+        sfx_fn!(self, "FinishArenaBlock", block, size);
         let mut words: i32 = (size).wrapping_div(4i32);
         if ((words > 0i32)) {
                 let mut checkedWords: i32 = 0i32;
@@ -841,7 +853,7 @@ self.ld::<u64>(0x1801c1de8u64)
         __r
     }
     fn StartPsxTask__body(&mut self, mut a1: i32, mut a2: i16, mut a3: i32, mut a4: i32) -> i64 {
-        if self.tracing { self.trace("StartPsxTask"); }
+        sfx_fn!(self, "StartPsxTask", a1, a2, a3, a4);
         let mut slot: u64 = 0x180323278u64;
         let mut i: i32 = 0i32;
         {
@@ -927,7 +939,7 @@ let __t24: u64 = self.salloc(((2i32 as i64) * 4) as usize);
 
     // u0005_sub_180048B10.cs
     pub fn FillPsxBlockFree(&mut self, mut data: u64, mut result: i64) -> i64 {
-        if self.tracing { self.trace("FillPsxBlockFree"); }
+        sfx_fn!(self, "FillPsxBlockFree", data, result);
         let mut cursor: u64 = (pa(data, ((4i32) as i64).wrapping_neg(), 1));
         {  let __t0: i64 = (((self.ld::<u32>((pa(data, ((1i32) as i64).wrapping_neg(), 4)))).wrapping_div(4u32)) as i64); result = __t0;  };
         if ((((result) as i32) > 0i32)) {
@@ -947,7 +959,7 @@ let __t24: u64 = self.salloc(((2i32 as i64) * 4) as usize);
 
     // u0005_sub_180048B10.cs
     pub fn StartPsxTask7(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("StartPsxTask7"); }
+        sfx_fn!(self, "StartPsxTask7", a1);
         let mut address: u32 = { let __a: u64 = pa((((self.ld::<i64>(0x180066c68u64)) as u64)), (3i32) as i64, 4); self.ld::<u32>(__a) };
         let mut block: u64 = self.ResolveGlobalPsxAddress(address);
         let mut value: i32 = 0xffi32;
@@ -961,7 +973,7 @@ let __t24: u64 = self.salloc(((2i32 as i64) * 4) as usize);
 
     // u0006_sub_18003D800.cs
     pub fn ContextAddress(&mut self, mut index: i32) -> u32 {
-        if self.tracing { self.trace("ContextAddress"); }
+        sfx_fn!(self, "ContextAddress", index);
         return { let __a: u64 = pa((((self.ld::<i64>(0x180066c68u64)) as u64)), (index) as i64, 4); self.ld::<u32>(__a) };
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -969,7 +981,7 @@ let __t24: u64 = self.salloc(((2i32 as i64) * 4) as usize);
 
     // u0006_sub_18003D800.cs
     pub fn OffsetTableEntry(&mut self, mut table: u64, mut index: i32) -> u64 {
-        if self.tracing { self.trace("OffsetTableEntry"); }
+        sfx_fn!(self, "OffsetTableEntry", table, index);
         return pa(table, (self.ld::<i32>((pa(table, ((4i32).wrapping_mul(index)) as i64, 1)))) as i64, 1);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -977,7 +989,7 @@ let __t24: u64 = self.salloc(((2i32 as i64) * 4) as usize);
 
     // u0006_sub_18003D800.cs
     pub fn PsxGetTableEntry(&mut self, mut a1: i32, mut a2: i32) -> u64 {
-        if self.tracing { self.trace("PsxGetTableEntry"); }
+        sfx_fn!(self, "PsxGetTableEntry", a1, a2);
         if ((a2 >= 0x40i32)) {
                 if ((a2 < 0x80i32)) {
                         return self.OffsetTableEntry(0x18022a8d0u64, (a2).wrapping_sub(0x40i32));
@@ -999,7 +1011,7 @@ let __t24: u64 = self.salloc(((2i32 as i64) * 4) as usize);
 
     // u0006_sub_18003D800.cs
     pub fn PsxChannelReset(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("PsxChannelReset"); }
+        sfx_fn!(self, "PsxChannelReset", a1);
         if ((((((self.ld::<i32>(0x1803231fcu64)) as u16)) as i32) != 0i32)) {
                 return 0xffffffffi64;
         }
@@ -1021,7 +1033,7 @@ let __t24: u64 = self.salloc(((2i32 as i64) * 4) as usize);
 
     // u0006_sub_18003D800.cs
     pub fn PsxChannelFlip(&mut self) -> i64 {
-        if self.tracing { self.trace("PsxChannelFlip"); }
+        sfx_fn!(self, "PsxChannelFlip");
         if ((((((self.ld::<i32>(0x1803231fcu64)) as u16)) as i32) != 0i32)) {
                 return 0xffffffffi64;
         }
@@ -1039,7 +1051,7 @@ let __t24: u64 = self.salloc(((2i32 as i64) * 4) as usize);
 
     // u0006_sub_18003D800.cs
     pub fn PsxGetContextQword(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("PsxGetContextQword"); }
+        sfx_fn!(self, "PsxGetContextQword", a1);
         let mut index: i64 = ((a1) as i64);
         if ((a1 == 0x10i32)) {
                 return { let __a: u64 = (pa({ let __t0 = self.ContextAddress(3i32); self.ResolveGlobalPsxAddress(__t0) }, (0x50i32) as i64, 1)); self.ld::<i64>(__a) };
@@ -1071,7 +1083,7 @@ let __t24: u64 = self.salloc(((2i32 as i64) * 4) as usize);
 
     // u0006_sub_18003D800.cs
     pub fn HostResetScaleIfFlag1000(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("HostResetScaleIfFlag1000"); }
+        sfx_fn!(self, "HostResetScaleIfFlag1000", a1);
         return self.HostQueryThenSend(a1, 0x1000u64, 0x6000000u32, 0x81u64, 0x800u64, 0x800u64, 0x800u32);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -1079,7 +1091,7 @@ let __t24: u64 = self.salloc(((2i32 as i64) * 4) as usize);
 
     // u0006_sub_18003D800.cs
     pub fn HostFadeMeshIfFlag400(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("HostFadeMeshIfFlag400"); }
+        sfx_fn!(self, "HostFadeMeshIfFlag400", a1);
         return self.HostQueryThenSend(a1, 0x400u64, 0x19000000u32, 1u64, 0u64, 0u64, 0u32);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -1087,7 +1099,7 @@ let __t24: u64 = self.salloc(((2i32 as i64) * 4) as usize);
 
     // u0006_sub_18003D800.cs
     pub fn HostQueryThenSend(&mut self, mut a1: i64, mut queryMask: u64, mut command: u32, mut p2: u64, mut p3: u64, mut p4: u64, mut p5: u32) -> i64 {
-        if self.tracing { self.trace("HostQueryThenSend"); }
+        sfx_fn!(self, "HostQueryThenSend", a1, queryMask, command, p2, p3, p4, p5);
         let mut callback: u64 = self.prop__HostCallback();
         if ((callback == 0u64)) {
                 return 0i64;
@@ -1109,13 +1121,13 @@ let __t24: u64 = self.salloc(((2i32 as i64) * 4) as usize);
 
     // u0006_sub_18003D800.cs
     pub fn prop__HostCallback(&mut self) -> u64 {
-        if self.tracing { self.trace("prop__HostCallback"); }
+        sfx_fn!(self, "prop__HostCallback");
 self.ld::<u64>(0x1801c1de8u64)
     }
 
     // u0007_sub_180004930.cs
     pub fn GteGpf(&mut self) -> i64 {
-        if self.tracing { self.trace("GteGpf"); }
+        sfx_fn!(self, "GteGpf");
         let mut ir0: i16 = ((self.ld::<i32>(0x180211fe0u64)) as i16);
         let mut ir23: u64 = 0x180211fe8u64;
         let mut mac1: i32 = (((((ir0) as i32)).wrapping_mul(((((self.ld::<i32>(0x180211fe4u64)) as i16)) as i32)))).wrapping_shr((0xci32) as u32);
@@ -1131,7 +1143,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0007_sub_180004930.cs
     pub fn GteGpl(&mut self) -> i64 {
-        if self.tracing { self.trace("GteGpl"); }
+        sfx_fn!(self, "GteGpl");
         let mut ir0: i16 = ((self.ld::<i32>(0x180211fe0u64)) as i16);
         let mut ir23: u64 = 0x180211fe8u64;
         let mut mac1: i32 = (((((((ir0) as i32)).wrapping_mul(((((self.ld::<i32>(0x180211fe4u64)) as i16)) as i32)))).wrapping_shr((0xci32) as u32))).wrapping_add(self.ld::<i32>(0x180212024u64));
@@ -1147,7 +1159,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0007_sub_180004930.cs
     pub fn GteIntpl(&mut self) -> i64 {
-        if self.tracing { self.trace("GteIntpl"); }
+        sfx_fn!(self, "GteIntpl");
         let mut ir0: i16 = ((self.ld::<i32>(0x180211fe0u64)) as i16);
         let mut ir23: u64 = 0x180211fe8u64;
         let mut farColor: u64 = 0x180211f94u64;
@@ -1167,7 +1179,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0007_sub_180004930.cs
     pub fn GteLoadAverageShort12(&mut self, mut a1: u64, mut a2: u64, mut a3: i32, mut a4: i32, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("GteLoadAverageShort12"); }
+        sfx_fn!(self, "GteLoadAverageShort12", a1, a2, a3, a4, a5);
         let mut ir23: u64 = 0x180211fe8u64;
         let mut v0y: i32 = ((self.ld::<i16>(pa(a1, (1i32) as i64, 2))) as i32);
         let mut v0z: i32 = ((self.ld::<i16>(pa(a1, (2i32) as i64, 2))) as i32);
@@ -1199,7 +1211,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0007_sub_180004930.cs
     pub fn HostNotifyActiveObjects(&mut self) -> i64 {
-        if self.tracing { self.trace("HostNotifyActiveObjects"); }
+        sfx_fn!(self, "HostNotifyActiveObjects");
         {
         let mut i: i64 = self.ld::<i64>(0x1800694f0u64);
         'l0: loop {
@@ -1239,7 +1251,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0007_sub_180004930.cs
     pub fn RecomputeGate323268(&mut self) -> () {
-        if self.tracing { self.trace("RecomputeGate323268"); }
+        sfx_fn!(self, "RecomputeGate323268");
         let mut context: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
         let mut header: u64 = { let __t0 = self.ld::<u32>(pa(context, (0i32) as i64, 4)); self.ResolveGlobalPsxAddress(__t0) };
         if ((((((self.ld::<u8>(pa(header, (0x1ci32) as i64, 1))) as i32) & 8i32)) != 0i32)) {
@@ -1262,7 +1274,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0007_sub_180004930.cs
     pub fn GteStoreMacResult(&mut self, mut mac1: i32, mut mac2: i32, mut mac3: i32) -> i64 {
-        if self.tracing { self.trace("GteStoreMacResult"); }
+        sfx_fn!(self, "GteStoreMacResult", mac1, mac2, mac3);
         let mut ir1: u64 = 0x180211fe4u64;
         let mut ir23: u64 = 0x180211fe8u64;
         { let __t0: u64 = pa(ir1, (0i32) as i64, 2); let __t1: i16 = self.IntplSatS16(mac1); { let __a = __t0; let __v = __t1; self.st::<i16>(__a, __v); };  };
@@ -1283,7 +1295,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0007_sub_180004930.cs
     pub fn GetBattleCallback(&mut self, mut address: i64) -> u64 {
-        if self.tracing { self.trace("GetBattleCallback"); }
+        sfx_fn!(self, "GetBattleCallback", address);
         return ((address) as u64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -1291,7 +1303,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0008_sub_1800148F0.cs
     pub fn GetAnchorTransform(&mut self, mut a1: i8, mut a2: i64, mut a3: i64, mut a4: u64) -> () {
-        if self.tracing { self.trace("GetAnchorTransform"); }
+        sfx_fn!(self, "GetAnchorTransform", a1, a2, a3, a4);
         let mut shape_GetAnchorTransform_a2: u64 = ((a2) as u64);
         let mut shape_GetAnchorTransform_a3: u64 = ((a3) as u64);
         let mut pos: u64 = ((a2) as u64);
@@ -1425,7 +1437,7 @@ self.ld::<u64>(0x1801c1de8u64)
         __r
     }
     fn ComputeOrbitPosition__body(&mut self, mut a1: i64, mut a2: i8, mut a3: u64, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("ComputeOrbitPosition"); }
+        sfx_fn!(self, "ComputeOrbitPosition", a1, a2, a3, a4);
         let mut Scale: f64 = f64::from_bits(0x40b000cccccccccdu64);
         let mut Pi: f64 = f64::from_bits(0x400921fb54442d18u64);
         let mut anchor: i8 = ((a1) as i8);
@@ -1497,7 +1509,7 @@ let __t3: u64 = self.salloc(((8i32 as i64) * 1) as usize);
 
     // u0008_sub_1800148F0.cs
     pub fn prop__HostCallbackPtr(&mut self) -> u64 {
-        if self.tracing { self.trace("prop__HostCallbackPtr"); }
+        sfx_fn!(self, "prop__HostCallbackPtr");
 self.ld::<u64>(0x1801c1de8u64)
     }
 
@@ -1509,7 +1521,7 @@ self.ld::<u64>(0x1801c1de8u64)
         __r
     }
     fn EvalOrbitTrack__body(&mut self, mut a1: i32, mut a2: i64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("EvalOrbitTrack"); }
+        sfx_fn!(self, "EvalOrbitTrack", a1, a2, a3);
         let mut track: u64 = ((a2) as u64);
 let __t0: u64 = self.salloc(((2i32 as i64) * 4) as usize);
         let mut weights: Sp = Sp(__t0, (2i32 as i64) as i32);
@@ -1628,7 +1640,7 @@ let __t40: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0009_EvalOrbitTrack.cs
     pub fn EvalOrbitTrackWrapAngles(&mut self, mut v: u64, mut modes: i32) -> () {
-        if self.tracing { self.trace("EvalOrbitTrackWrapAngles"); }
+        sfx_fn!(self, "EvalOrbitTrackWrapAngles", v, modes);
         {
         let mut k: i32 = 0i32;
         'l0: loop {
@@ -1680,7 +1692,7 @@ let __t40: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn EvalOrbitTrackBlend__body(&mut self, mut a1: i32, mut track: u64, mut a3: u64, mut v: u64, mut avg: Sp, mut p: i32, mut q: i32) -> i64 {
-        if self.tracing { self.trace("EvalOrbitTrackBlend"); }
+        sfx_fn!(self, "EvalOrbitTrackBlend", a1, track, a3, v, avg, p, q);
 let __t0: u64 = self.salloc(((8i32 as i64) * 2) as usize);
         let mut orbit: Sp = Sp(__t0, (8i32 as i64) as i32);
         let mut orbitAddress: u64 = (orbit).0;
@@ -1755,7 +1767,7 @@ let __t13: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn EvalOrbitTrackBezier__body(&mut self, mut a3: u64, mut avg: Sp, mut p: i32, mut q: i32) -> i64 {
-        if self.tracing { self.trace("EvalOrbitTrackBezier"); }
+        sfx_fn!(self, "EvalOrbitTrackBezier", a3, avg, p, q);
         let mut s: i32 = (p).wrapping_shr((4i32) as u32);
         let mut t: i32 = (q).wrapping_shr((4i32) as u32);
         {  let __t0: u32 = 0u32; { let __a = a3; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -1795,7 +1807,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0009_EvalOrbitTrack.cs
     pub fn SfxStartTrackBlock(&mut self, mut a1: i64, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("SfxStartTrackBlock"); }
+        sfx_fn!(self, "SfxStartTrackBlock", a1, a2);
         {  let __t0: i32 = a2; { let __a = 0x180211e4cu64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         let mut flags: u8 = self.ld::<u8>(0x1802200bcu64);
         if ((((((flags) as i32) & 2i32)) != 0i32)) {
@@ -1829,7 +1841,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0009_EvalOrbitTrack.cs
     pub fn PsxGetContextQword8Or0(&mut self) -> i64 {
-        if self.tracing { self.trace("PsxGetContextQword8Or0"); }
+        sfx_fn!(self, "PsxGetContextQword8Or0");
         let mut context: u64 = { let __t0 = self.ContextAddress(3i32); self.ResolveGlobalPsxAddress(__t0) };
         if ((((((self.ld::<u8>(pa(context, (0x27i32) as i64, 1))) as i8)) as i32) <= 0i32)) {
                 return self.PsxGetContextQword(0i32);
@@ -1844,7 +1856,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0009_EvalOrbitTrack.cs
     pub fn SfxTriggerReaction(&mut self, mut a1: i32) -> () {
-        if self.tracing { self.trace("SfxTriggerReaction"); }
+        sfx_fn!(self, "SfxTriggerReaction", a1);
         if (((a1 == 0xffffi32) || (self.ld::<i32>(0x180323268u64) == 0i32))) {
                 return;
         }
@@ -1891,7 +1903,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0010_SeqStateUpdate.cs
     pub fn SeqStateUpdate(&mut self) -> () {
-        if self.tracing { self.trace("SeqStateUpdate"); }
+        sfx_fn!(self, "SeqStateUpdate");
         if ((self.ld::<i32>(0x18058751cu64) > 0i32)) {
                 {  let __t0: i32 = self.ld::<i32>(0x18058751cu64); let __t1: i32 = __t0.wrapping_sub(1); { let __a = 0x18058751cu64; let __v = __t1; self.st::<i32>(__a, __v); }; };
         }
@@ -1952,7 +1964,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0010_SeqStateUpdate.cs
     pub fn SeqStateUpdateStart(&mut self) -> () {
-        if self.tracing { self.trace("SeqStateUpdateStart"); }
+        sfx_fn!(self, "SeqStateUpdateStart");
         let mut flags: i32 = (((({ let __a: u64 = pa((0x1802208d0u64), (((self.ld::<i16>(0x180323172u64)) as i32)) as i64, 2); self.ld::<i16>(__a) }) as u16)) as i32);
         {  let __t0: i32 = (flags & (-2i32)); { let __a = 0x18032318cu64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         { let __t2: u64 = (((({ let __t1 = { let __a: u64 = pa((((self.ld::<i64>(0x180066c68u64)) as u64)), (3i32) as i64, 4); self.ld::<u32>(__a) }; self.PsxAddrToPtr(((0x180576a10u64) as i64), __t1) }).wrapping_add(0x40i64))) as u64); let __t3: u16 = (((((self.ld::<u16>(__t2)) as i32) & 0xfff7i32)) as u16); { let __a = __t2; let __v = __t3; self.st::<u16>(__a, __v); };  };
@@ -1985,7 +1997,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0010_SeqStateUpdate.cs
     pub fn SeqStateUpdateRun(&mut self) -> () {
-        if self.tracing { self.trace("SeqStateUpdateRun"); }
+        sfx_fn!(self, "SeqStateUpdateRun");
         let mut wait: u64 = 0x180323174u64;
         let mut flags: u64 = 0x180323180u64;
         'l0: loop {
@@ -2160,7 +2172,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0010_SeqStateUpdate.cs
     pub fn SeqStateUpdateEnd(&mut self) -> () {
-        if self.tracing { self.trace("SeqStateUpdateEnd"); }
+        sfx_fn!(self, "SeqStateUpdateEnd");
         {  let __t0: i64 = (self.ld::<i64>(0x180323198u64)).wrapping_sub(3i64); { let __a = 0x180323198u64; let __v = __t0; self.st::<i64>(__a, __v); };  };
         if ((((self.ld::<u64>(0x1801c1de8u64) != 0u64) && (((self.SeqStateUpdateHost(0x73000000u64, 0u64, 0u64, 0u64, 0u32, 0u64)) as u32) == 0u32)) && (self.ld::<u64>(0x1801c1de8u64) != 0u64))) {
                 let _ = self.SeqStateUpdateHost(0x72000000u64, 1u64, 0u64, 0u64, 0u32, 0u64);
@@ -2202,7 +2214,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0010_SeqStateUpdate.cs
     pub fn SeqStateUpdateClearSlots(&mut self) -> () {
-        if self.tracing { self.trace("SeqStateUpdateClearSlots"); }
+        sfx_fn!(self, "SeqStateUpdateClearSlots");
         {  let __t0: i32 = 0i32; { let __a = 0x1803231a0u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i16 = 0i16; { let __a = 0x1803231a4u64; let __v = __t1; self.st::<i16>(__a, __v); };  };
         {  let __t2: i16 = 0i16; { let __a = 0x1803231acu64; let __v = __t2; self.st::<i16>(__a, __v); };  };
@@ -2214,7 +2226,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0010_SeqStateUpdate.cs
     pub fn SeqStateUpdateUploadPages(&mut self, mut b: i16) -> () {
-        if self.tracing { self.trace("SeqStateUpdateUploadPages"); }
+        sfx_fn!(self, "SeqStateUpdateUploadPages", b);
         let mut page: u64 = self.PsxGetTableEntry((-1i32), ((b) as i32));
         let mut mask: i32 = (1i32).wrapping_shl((self.ld::<i32>((pa(page, (0x7ffci32) as i64, 1)))) as u32);
         let mut bit: i32 = 1i32;
@@ -2242,7 +2254,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0010_SeqStateUpdate.cs
     pub fn SeqStateUpdateSendTable(&mut self, mut a: i16) -> () {
-        if self.tracing { self.trace("SeqStateUpdateSendTable"); }
+        sfx_fn!(self, "SeqStateUpdateSendTable", a);
         let mut slot: i32 = ((self.ld::<i16>(0x180323178u64)) as i32);
         let mut source: u64 = self.PsxGetTableEntry(slot, ((a) as i32));
         let mut target: u64 = 0x180586e10u64;
@@ -2267,20 +2279,20 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0010_SeqStateUpdate.cs
     pub fn SeqStateUpdateBlock(&mut self) -> () {
-        if self.tracing { self.trace("SeqStateUpdateBlock"); }
+        sfx_fn!(self, "SeqStateUpdateBlock");
         {  let __t0: u8 = 1u8; { let __a = 0x180323190u64; let __v = __t0; self.st::<u8>(__a, __v); };  };
         {  let __t1: i64 = (self.ld::<i64>(0x180323198u64)).wrapping_sub(3i64); { let __a = 0x180323198u64; let __v = __t1; self.st::<i64>(__a, __v); };  };
     }
 
     // u0010_SeqStateUpdate.cs
     pub fn SeqStateUpdateAssert(&mut self) -> () {
-        if self.tracing { self.trace("SeqStateUpdateAssert"); }
+        sfx_fn!(self, "SeqStateUpdateAssert");
         self.GeoWassert(String::from("0"), String::from("..\\..\\SpecialEffectCode\\psx\\source\\psx_compatibility.cpp"), 0x312u32);
     }
 
     // u0010_SeqStateUpdate.cs
     pub fn SeqStateUpdateHost(&mut self, mut message: u64, mut a: u64, mut b: u64, mut c: u64, mut d: u32, mut e: u64) -> i64 {
-        if self.tracing { self.trace("SeqStateUpdateHost"); }
+        sfx_fn!(self, "SeqStateUpdateHost", message, a, b, c, d, e);
         return { let __t0 = ((self.ld::<u64>(0x1801c1de8u64)) as i64); self.InvokeBattleCallback(__t0, message, a, b, c, ((d) as u64), e) };
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -2288,7 +2300,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0011_GteRtps.cs
     pub fn GteSqr(&mut self) -> i64 {
-        if self.tracing { self.trace("GteSqr"); }
+        sfx_fn!(self, "GteSqr");
         let mut ir23: u64 = self.GteRegs__S16__2(0x180211fe8u64);
         let mut ir1: i16 = { let __a: u64 = self.GteRegs__S16(0x180211fe4u64); self.ld::<i16>(__a) };
         let mut mac1: i32 = (((ir1) as i32)).wrapping_mul(((ir1) as i32));
@@ -2308,7 +2320,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0011_GteRtps.cs
     pub fn PsxCallParseArgs(&mut self, mut a1: i64, mut a2: i64, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("PsxCallParseArgs"); }
+        sfx_fn!(self, "PsxCallParseArgs", a1, a2, a3);
         let mut signature: u64 = ((a2) as u64);
         let mut length: i64 = (-1i64);
         'l0: loop {
@@ -2358,7 +2370,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0011_GteRtps.cs
     pub fn GteReadData(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("GteReadData"); }
+        sfx_fn!(self, "GteReadData", a1);
         let mut data: u64 = 0x180211fc0u64;
         if (((((((((a1).wrapping_sub(1i32)) & (-7i32))) == 0i32) && (a1 != 7i32))) || (((((a1).wrapping_sub(8i32))) as u32) <= 3u32))) {
                 { let __t0: u64 = pa(data, (a1) as i64, 4); let __t1: i32 = ((self.ld::<i16>(pa((data), ((2i32).wrapping_mul(a1)) as i64, 2))) as i32); { let __a = __t0; let __v = __t1; self.st::<i32>(__a, __v); };  };
@@ -2370,7 +2382,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0011_GteRtps.cs
     pub fn GteRtV0Tr(&mut self) -> i64 {
-        if self.tracing { self.trace("GteRtV0Tr"); }
+        sfx_fn!(self, "GteRtV0Tr");
         let mut rt: u64 = 0x180211f40u64;
         let mut rt33: i16 = ((self.ld::<i32>(0x180211f50u64)) as i16);
         let mut v: u64 = self.GteRegs__S16__2(0x180211fc0u64);
@@ -2391,7 +2403,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0011_GteRtps.cs
     pub fn GteRtps(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("GteRtps"); }
+        sfx_fn!(self, "GteRtps", a1);
         let mut rt: u64 = 0x180211f40u64;
         let mut rt33: i16 = ((self.ld::<i32>(0x180211f50u64)) as i16);
         let mut v: u64 = (pa(0x180211fc0u64, (a1) as i64, 8));
@@ -2438,7 +2450,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0011_GteRtps.cs
     pub fn GteAvsz3(&mut self) -> i64 {
-        if self.tracing { self.trace("GteAvsz3"); }
+        sfx_fn!(self, "GteAvsz3");
         let mut mac0: i32 = ((((((((((self.ld::<i32>(0x180212008u64)) as u16)) as i32)).wrapping_add(((((self.ld::<i32>(0x180212004u64)) as u16)) as i32))).wrapping_add(((((self.ld::<i32>(0x180212000u64)) as u16)) as i32)))).wrapping_shl((0xci32) as u32))).wrapping_div(3i32);
         {  let __t0: i32 = mac0; { let __a = 0x180212020u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         let mut result: i64 = (((mac0).wrapping_shr((0xei32) as u32)) as i64);
@@ -2458,7 +2470,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0011_GteRtps.cs
     pub fn GteDpcs(&mut self) -> i64 {
-        if self.tracing { self.trace("GteDpcs"); }
+        sfx_fn!(self, "GteDpcs");
         let mut rgbc: u64 = 0x180211fd8u64;
         let mut r: i32 = ((self.ld::<u8>(pa(rgbc, (0i32) as i64, 1))) as i32);
         let mut g: i32 = ((self.ld::<u8>(pa(rgbc, (1i32) as i64, 1))) as i32);
@@ -2488,7 +2500,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0011_GteRtps.cs
     pub fn HostSendRect64(&mut self, mut a1: u64, mut a2: i64) -> i64 {
-        if self.tracing { self.trace("HostSendRect64"); }
+        sfx_fn!(self, "HostSendRect64", a1, a2);
         let mut w: i16 = self.ld::<i16>(pa(a1, (2i32) as i64, 2));
         if ((((w) as i32) != 0i32)) {
                 let mut h: i16 = self.ld::<i16>(pa(a1, (3i32) as i64, 2));
@@ -2503,7 +2515,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0011_GteRtps.cs
     pub fn HostSendRect65(&mut self, mut a1: u64, mut a2: i64) -> i64 {
-        if self.tracing { self.trace("HostSendRect65"); }
+        sfx_fn!(self, "HostSendRect65", a1, a2);
         if ((self.ld::<u64>(0x1801c1de8u64) != 0u64)) {
                 { let __t3 = { let __t0 = self.ld::<i16>(pa(a1, (0i32) as i64, 2)); self.GteRegs__Arg(__t0) }; let __t4 = { let __t1 = self.ld::<i16>(pa(a1, (1i32) as i64, 2)); self.GteRegs__Arg(__t1) }; let __t5 = { let __t2 = self.ld::<i16>(pa(a1, (2i32) as i64, 2)); self.GteRegs__Arg(__t2) }; let __t6 = ((((self.ld::<i16>(pa(a1, (3i32) as i64, 2))) as i64)) as u64); self.GteRegs__Callback(0x65000000u64, __t3, __t4, __t5, __t6, a2) };
         }
@@ -2514,7 +2526,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0011_GteRtps.cs
     pub fn sub_180002FD0(&mut self) -> i64 {
-        if self.tracing { self.trace("sub_180002FD0"); }
+        sfx_fn!(self, "sub_180002FD0");
         return 0i64;
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -2528,7 +2540,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 4) as usize);
         __r
     }
     fn HostSendVramRect66__body(&mut self, mut a1: u64, mut a2: u32, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("HostSendVramRect66"); }
+        sfx_fn!(self, "HostSendVramRect66", a1, a2, a3);
 let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         let mut rect: Sp = Sp(__t0, (4i32 as i64) as i32);
         let mut rectAddress: u64 = (rect).0;
@@ -2566,62 +2578,62 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0011_GteRtps.cs
     pub fn GteRegs__S16(&mut self, mut global: u64) -> u64 {
-        if self.tracing { self.trace("GteRegs__S16"); }
+        sfx_fn!(self, "GteRegs__S16", global);
 global
     }
 
     // u0011_GteRtps.cs
     pub fn GteRegs__S16__2(&mut self, mut global: u64) -> u64 {
-        if self.tracing { self.trace("GteRegs__S16__2"); }
+        sfx_fn!(self, "GteRegs__S16__2", global);
 global
     }
 
     // u0011_GteRtps.cs
     pub fn GteRegs__ClampS16(&mut self, mut value: i32) -> i16 {
-        if self.tracing { self.trace("GteRegs__ClampS16"); }
+        sfx_fn!(self, "GteRegs__ClampS16", value);
 (if ((value > 0x7fffi32)) { 0x7fffi16 } else { (if ((value < (-32768i32))) { i16::MIN } else { ((value) as i16) }) })
     }
 
     // u0011_GteRtps.cs
     pub fn GteRegs__ClampU15(&mut self, mut value: i32) -> i16 {
-        if self.tracing { self.trace("GteRegs__ClampU15"); }
+        sfx_fn!(self, "GteRegs__ClampU15", value);
 (if ((value > 0x7fffi32)) { 0x7fffi16 } else { (if ((value < 0i32)) { 0i16 } else { ((value) as i16) }) })
     }
 
     // u0011_GteRtps.cs
     pub fn GteRegs__ClampU8(&mut self, mut value: i32) -> u8 {
-        if self.tracing { self.trace("GteRegs__ClampU8"); }
+        sfx_fn!(self, "GteRegs__ClampU8", value);
 (if ((value > 0xffi32)) { 0xffu8 } else { (if ((value < 0i32)) { 0u8 } else { ((value) as u8) }) })
     }
 
     // u0011_GteRtps.cs
     pub fn GteRegs__Arg(&mut self, mut value: i16) -> u64 {
-        if self.tracing { self.trace("GteRegs__Arg"); }
+        sfx_fn!(self, "GteRegs__Arg", value);
 ((((((value) as u32)) as u64)) as u64)
     }
 
     // u0011_GteRtps.cs
     pub fn GteRegs__Callback(&mut self, mut code: u64, mut a: u64, mut b: u64, mut c: u64, mut d: u64, mut e: i64) -> () {
-        if self.tracing { self.trace("GteRegs__Callback"); }
+        sfx_fn!(self, "GteRegs__Callback", code, a, b, c, d, e);
         let mut callback: u64 = self.ld::<u64>(0x1801c1de8u64);
         let _ = self.InvokeBattleCallback(((callback) as i64), code, a, b, c, d, ((e) as u64));
     }
 
     // u0011_GteRtps.cs
     pub fn prop__GteRegs__TrX(&mut self) -> i32 {
-        if self.tracing { self.trace("prop__GteRegs__TrX"); }
+        sfx_fn!(self, "prop__GteRegs__TrX");
 self.ld::<i32>(0x180211f54u64)
     }
 
     // u0011_GteRtps.cs
     pub fn prop__GteRegs__TrY(&mut self) -> i32 {
-        if self.tracing { self.trace("prop__GteRegs__TrY"); }
+        sfx_fn!(self, "prop__GteRegs__TrY");
 self.ld::<i32>(0x180211f58u64)
     }
 
     // u0012_sub_1800032C0.cs
     pub fn FloatMatrixToFixed(&mut self, mut a1: u64, mut a2: u64) -> i64 {
-        if self.tracing { self.trace("FloatMatrixToFixed"); }
+        sfx_fn!(self, "FloatMatrixToFixed", a1, a2);
         {
         let mut i: i32 = 0i32;
         'l0: loop {
@@ -2664,7 +2676,7 @@ self.ld::<i32>(0x180211f58u64)
         __r
     }
     fn MulMatrix0__body(&mut self, mut a1: u64, mut a2: u64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("MulMatrix0"); }
+        sfx_fn!(self, "MulMatrix0", a1, a2, a3);
         let mut Scale: f32 = f32::from_bits(0x45800666u32);
 let __t0: u64 = self.salloc(((9i32 as i64) * 4) as usize);
         let mut m0: Sp = Sp(__t0, (9i32 as i64) as i32);
@@ -2717,7 +2729,7 @@ let __t10: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
         __r
     }
     fn RotMatrixX__body(&mut self, mut a1: i16, mut a2: u64) -> i64 {
-        if self.tracing { self.trace("RotMatrixX"); }
+        sfx_fn!(self, "RotMatrixX", a1, a2);
 let c: u64 = self.salloc(2);
 let s: u64 = self.salloc(2);
         self.RotationTerms(a1, c, s);
@@ -2744,7 +2756,7 @@ let s: u64 = self.salloc(2);
         __r
     }
     fn RotMatrixY__body(&mut self, mut a1: i16, mut a2: u64) -> i64 {
-        if self.tracing { self.trace("RotMatrixY"); }
+        sfx_fn!(self, "RotMatrixY", a1, a2);
 let c: u64 = self.salloc(2);
 let s: u64 = self.salloc(2);
         self.RotationTerms(a1, c, s);
@@ -2771,7 +2783,7 @@ let s: u64 = self.salloc(2);
         __r
     }
     fn RotMatrixZ__body(&mut self, mut a1: i16, mut a2: u64) -> i64 {
-        if self.tracing { self.trace("RotMatrixZ"); }
+        sfx_fn!(self, "RotMatrixZ", a1, a2);
 let c: u64 = self.salloc(2);
 let s: u64 = self.salloc(2);
         self.RotationTerms(a1, c, s);
@@ -2792,7 +2804,7 @@ let s: u64 = self.salloc(2);
 
     // u0012_sub_1800032C0.cs
     pub fn RotMatrixYXZ(&mut self, mut a1: u64, mut a2: i64) -> i64 {
-        if self.tracing { self.trace("RotMatrixYXZ"); }
+        sfx_fn!(self, "RotMatrixYXZ", a1, a2);
         { let __t0: u64 = ((((a2).wrapping_add(0xei64))) as u64); let __t1: u32 = 0x10000000u32; { let __a = __t0; let __v = __t1; self.st::<u32>(__a, __v); };  };
         { let __t2: u64 = ((((a2).wrapping_add(6i64))) as u64); let __t3: u32 = 0x10000000u32; { let __a = __t2; let __v = __t3; self.st::<u32>(__a, __v); };  };
         { let __t4: u64 = ((a2) as u64); let __t5: u32 = 0x1000u32; { let __a = __t4; let __v = __t5; self.st::<u32>(__a, __v); };  };
@@ -2807,7 +2819,7 @@ let s: u64 = self.salloc(2);
 
     // u0012_sub_1800032C0.cs
     pub fn ScaleMatrix(&mut self, mut a1: u64, mut a2: u64) -> u64 {
-        if self.tracing { self.trace("ScaleMatrix"); }
+        sfx_fn!(self, "ScaleMatrix", a1, a2);
         {
         let mut i: i32 = 0i32;
         'l0: loop {
@@ -2831,7 +2843,7 @@ let s: u64 = self.salloc(2);
         __r
     }
     fn MulRotMatrix__body(&mut self, mut a1: u64) -> i64 {
-        if self.tracing { self.trace("MulRotMatrix"); }
+        sfx_fn!(self, "MulRotMatrix", a1);
 let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
         let mut rt: u64 = __t0;
         { let __s = 0x180211f40u64; let __d = rt; let __n = (0x20i64) as usize; self.m.copy(__d, __s, __n); };
@@ -2842,7 +2854,7 @@ let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0012_sub_1800032C0.cs
     pub fn GteRtIr(&mut self) -> i64 {
-        if self.tracing { self.trace("GteRtIr"); }
+        sfx_fn!(self, "GteRtIr");
         let mut rt: u64 = 0x180211f40u64;
         let mut rt33: i16 = ((self.ld::<i32>(0x180211f50u64)) as i16);
         let mut ir1: u64 = 0x180211fe4u64;
@@ -2866,7 +2878,7 @@ let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0012_sub_1800032C0.cs
     pub fn GteMulMatrix0(&mut self, mut a1: i64, mut a2: u64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("GteMulMatrix0"); }
+        sfx_fn!(self, "GteMulMatrix0", a1, a2, a3);
         {  let __t0: u64 = self.ld::<u64>(((a1) as u64)); { let __a = 0x180211f40u64; let __v = __t0; self.st::<u64>(__a, __v); };  };
         { let __t1: u64 = (pa(0x180211f40u64, (8i32) as i64, 1)); let __t2: u64 = self.ld::<u64>(((((a1).wrapping_add(8i64))) as u64)); { let __a = __t1; let __v = __t2; self.st::<u64>(__a, __v); };  };
         {  let __t3: i32 = ((self.ld::<u16>(((((a1).wrapping_add(0x10i64))) as u64))) as i32); { let __a = 0x180211f50u64; let __v = __t3; self.st::<i32>(__a, __v); };  };
@@ -2899,7 +2911,7 @@ let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0012_sub_1800032C0.cs
     pub fn CompMatrix(&mut self, mut a1: i64, mut a2: u64, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("CompMatrix"); }
+        sfx_fn!(self, "CompMatrix", a1, a2, a3);
         let _ = self.GteMulMatrix0(a1, a2, ((a3) as u64));
         {  let __t0: u32 = self.ld::<u32>(((((a1).wrapping_add(0x14i64))) as u64)); { let __a = 0x180211f54u64; let __v = __t0; self.st::<u32>(__a, __v); };  };
         {  let __t1: u64 = self.ld::<u64>(((((a1).wrapping_add(0x18i64))) as u64)); { let __a = 0x180211f58u64; let __v = __t1; self.st::<u64>(__a, __v); };  };
@@ -2919,7 +2931,7 @@ let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0012_sub_1800032C0.cs
     pub fn PsxSetGpr(&mut self, mut a1: i64, mut a2: i32, mut a3: i32) -> i64 {
-        if self.tracing { self.trace("PsxSetGpr"); }
+        sfx_fn!(self, "PsxSetGpr", a1, a2, a3);
         if ((a2 != 0i32)) {
                 { let __t0: u64 = ((((a1).wrapping_add((4i64).wrapping_mul(((a2) as i64))))) as u64); let __t1: i32 = a3; { let __a = __t0; let __v = __t1; self.st::<i32>(__a, __v); };  };
         }
@@ -2930,7 +2942,7 @@ let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0012_sub_1800032C0.cs
     pub fn PsxGetCallArg(&mut self, mut a1: i64, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("PsxGetCallArg"); }
+        sfx_fn!(self, "PsxGetCallArg", a1, a2);
         let mut context: u64 = ((a1) as u64);
         let mut gpr: u64 = self.CurrentGprBank(context);
         if ((((a2) as u32) <= 3u32)) {
@@ -2943,7 +2955,7 @@ let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0012_sub_1800032C0.cs
     pub fn PsxGetCallArgPtr(&mut self, mut a1: i64, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("PsxGetCallArgPtr"); }
+        sfx_fn!(self, "PsxGetCallArgPtr", a1, a2);
         let mut context: u64 = ((a1) as u64);
         let mut gpr: u64 = self.CurrentGprBank(context);
         let mut address: u32 = (if ((((a2) as u32) <= 3u32)) { self.ld::<u32>(pa(gpr, ((4i32).wrapping_add(a2)) as i64, 4)) } else { { let __a: u64 = (((({ let __t0 = ((self.ld::<u64>((context).wrapping_add(3480))) as i64); let __t1 = self.ld::<u32>(pa(gpr, (0x1di32) as i64, 4)); self.PsxAddrToPtr(__t0, __t1) }).wrapping_add(((((((4i32).wrapping_mul(a2))) as u32)) as i64)))) as u64); self.ld::<u32>(__a) } });
@@ -2954,7 +2966,7 @@ let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0012_sub_1800032C0.cs
     pub fn CurrentGprBank(&mut self, mut context: u64) -> u64 {
-        if self.tracing { self.trace("CurrentGprBank"); }
+        sfx_fn!(self, "CurrentGprBank", context);
         return (pa(((context).wrapping_add(3224)), (((((self.ld::<i32>((context).wrapping_add(3488))) as i64)).wrapping_shl((7i32) as u32))) as i64, 1));
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -2962,7 +2974,7 @@ let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0012_sub_1800032C0.cs
     pub fn RotationTerms(&mut self, mut angle: i16, mut c: u64, mut s: u64) -> () {
-        if self.tracing { self.trace("RotationTerms"); }
+        sfx_fn!(self, "RotationTerms", angle, c, s);
         let mut radians: f64 = ((((((angle) as f64) * f64::from_bits(0x3f30000000000000u64)) * f64::from_bits(0x4076800000000000u64)) * f64::from_bits(0x400921fb54442d18u64)) / f64::from_bits(0x4066800000000000u64));
         {  let __t0: i16 = (((((((radians).cos() * f64::from_bits(0x40b000cccccccccdu64)))) as i32)) as i16); { let __a = c; let __v = __t0; self.st::<i16>(__a, __v); };  };
         {  let __t1: i16 = (((((((radians).sin() * f64::from_bits(0x40b000cccccccccdu64)))) as i32)) as i16); { let __a = s; let __v = __t1; self.st::<i16>(__a, __v); };  };
@@ -2970,7 +2982,7 @@ let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0013_sub_1800151A0.cs
     pub fn HiraishiFatalHang(&mut self) -> () {
-        if self.tracing { self.trace("HiraishiFatalHang"); }
+        sfx_fn!(self, "HiraishiFatalHang");
         'l0: loop {
             if !(true) { break; }
         };
@@ -2984,7 +2996,7 @@ let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
         __r
     }
     fn AccumulatePsgUvBounds__body(&mut self, mut a1: i64, mut a2: u8, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("AccumulatePsgUvBounds"); }
+        sfx_fn!(self, "AccumulatePsgUvBounds", a1, a2, a3);
         let mut shape_PsgBuildBoneMatrices_a1: u64 = ((a1) as u64);
         let mut ctx: i64 = ((0x180576a10u64) as i64);
         let mut model: u64 = (({ let __t0 = self.ld::<u32>((shape_PsgBuildBoneMatrices_a1).wrapping_add(8)); self.PsxAddrToPtr(ctx, __t0) }) as u64);
@@ -3087,7 +3099,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 4) as usize);
         __r
     }
     fn WidenUvBounds__body(&mut self, mut bounds: u64, mut uvs: u64, mut indices: Sp, mut count: i32, mut group: u8, mut result: u64) -> () {
-        if self.tracing { self.trace("WidenUvBounds"); }
+        sfx_fn!(self, "WidenUvBounds", bounds, uvs, indices, count, group, result);
         let mut minU: u64 = ((bounds).wrapping_add(4));
         let mut minV: u64 = ((bounds).wrapping_add(20));
         let mut maxU: u64 = ((bounds).wrapping_add(36));
@@ -3137,7 +3149,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0014_sub_180015370.cs
     pub fn ResolveTracked(&mut self, mut address: u32, mut result: u64) -> i64 {
-        if self.tracing { self.trace("ResolveTracked"); }
+        sfx_fn!(self, "ResolveTracked", address, result);
         if ((address != 0u32)) {
                 if (((address).wrapping_shr((0x18i32) as u32) == 0x80u32)) {
                         {  let __t0: i64 = (((address & 0xfffffffu32)) as i64); { let __a = result; let __v = __t0; self.st::<i64>(__a, __v); };  };
@@ -3161,7 +3173,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 4) as usize);
         __r
     }
     fn HiDebugPsgData__body(&mut self, mut a1: i32, mut a2: i8) -> i64 {
-        if self.tracing { self.trace("HiDebugPsgData"); }
+        sfx_fn!(self, "HiDebugPsgData", a1, a2);
         let mut slot: u64 = pa(0x180220230u64, ((0x30i32).wrapping_mul(a1)) as i64, 1);
         let mut model: i64 = 0i64;
         if (((((self.ld::<u8>(pa(slot, (0x20i32) as i64, 1))) as i32) == 0i32) || (({  let __t0: i64 = self.ld::<i64>(slot); model = __t0; __t0 }) == 0i64))) {
@@ -3208,7 +3220,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0015_sub_180015200.cs
     pub fn ResolvePsgHeader(&mut self, mut address: u32, mut rax: u64) -> u64 {
-        if self.tracing { self.trace("ResolvePsgHeader"); }
+        sfx_fn!(self, "ResolvePsgHeader", address, rax);
         {  let __t0: i64 = 0i64; { let __a = rax; let __v = __t0; self.st::<i64>(__a, __v); };  };
         if ((address == 0u32)) {
                 return 0u64;
@@ -3238,7 +3250,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0015_sub_180015200.cs
     pub fn WriteAsciiZ(&mut self, mut destination: u64, mut text: String) -> () {
-        if self.tracing { self.trace("WriteAsciiZ"); }
+        sfx_fn!(self, "WriteAsciiZ", destination, text);
         {
         let mut i: i32 = 0i32;
         'l0: loop {
@@ -3254,7 +3266,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0016_InitEffModelSlots.cs
     pub fn InitEffModelSlots(&mut self, mut a1: i64, mut a2: i64) -> u64 {
-        if self.tracing { self.trace("InitEffModelSlots"); }
+        sfx_fn!(self, "InitEffModelSlots", a1, a2);
         let mut slots: u64 = 0x180220230u64;
         {
         let mut i: i32 = 0i32;
@@ -3294,7 +3306,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0017_FreeEffModelSlot.cs
     pub fn FreeEffModelSlot(&mut self, mut a1: i32) -> u64 {
-        if self.tracing { self.trace("FreeEffModelSlot"); }
+        sfx_fn!(self, "FreeEffModelSlot", a1);
         let mut slot: u64 = pa(0x180220230u64, (a1) as i64, 48);
         if (((((self.ld::<u8>((slot).wrapping_add(32))) as i32) == 0i32) || (self.ld::<u64>(slot) == 0u64))) {
                 self.WriteAnsi(0x180220890u64, String::new());
@@ -3308,7 +3320,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0017_FreeEffModelSlot.cs
     pub fn WriteAnsi(&mut self, mut destination: u64, mut text: String) -> () {
-        if self.tracing { self.trace("WriteAnsi"); }
+        sfx_fn!(self, "WriteAnsi", destination, text);
         {
         let mut i: i32 = 0i32;
         'l0: loop {
@@ -3324,7 +3336,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0018_PsxPtrToAddr.cs
     pub fn ResetEffModelSlots(&mut self) -> u64 {
-        if self.tracing { self.trace("ResetEffModelSlots"); }
+        sfx_fn!(self, "ResetEffModelSlots");
         let mut slots: u64 = (pa(0x180220252u64, ((0x22i32) as i64).wrapping_neg(), 1));
         {
         let mut i: i32 = 0i32;
@@ -3345,7 +3357,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0018_PsxPtrToAddr.cs
     pub fn InitModelTable88(&mut self, mut a1: i64, mut a2: i64) -> u64 {
-        if self.tracing { self.trace("InitModelTable88"); }
+        sfx_fn!(self, "InitModelTable88", a1, a2);
         {  let __t0: u64 = 0u64; { let __a = 0x18022087cu64; let __v = __t0; self.st::<u64>(__a, __v); };  };
         {  let __t1: i64 = 0i64; { let __a = 0x180220830u64; let __v = __t1; self.st::<i64>(__a, __v); };  };
         {  let __t2: i64 = 0i64; { let __a = 0x180220838u64; let __v = __t2; self.st::<i64>(__a, __v); };  };
@@ -3379,7 +3391,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0018_PsxPtrToAddr.cs
     pub fn PsxPtrToAddr(&mut self, mut a1: i64, mut a2: u64) -> i64 {
-        if self.tracing { self.trace("PsxPtrToAddr"); }
+        sfx_fn!(self, "PsxPtrToAddr", a1, a2);
         let mut mapper: u64 = ((a1) as u64);
         let mut count: i32 = self.ld::<i32>((mapper).wrapping_add(8128));
         if ((count <= 0i32)) {
@@ -3424,7 +3436,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 4) as usize);
         __r
     }
     fn PsgModelHandleInit__body(&mut self, mut a1: i64, mut a2: i64, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("PsgModelHandleInit"); }
+        sfx_fn!(self, "PsgModelHandleInit", a1, a2, a3);
         let mut ctx: i64 = ((0x180576a10u64) as i64);
         let mut handle: u64 = ((a1) as u64);
         let mut model: u64 = (({ let __t0 = self.ld::<u32>((handle).wrapping_add(8)); self.PsxAddrToPtr(ctx, __t0) }) as u64);
@@ -3506,7 +3518,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0019_PsgModelHandleInit.cs
     pub fn PsgShiftUvs(&mut self, mut prims: u64, mut count: i32, mut stride: i32, mut textureOffset: i32, mut indexOffset: i32, mut corners: i32, mut uv: u64, mut offsets: i64, mut visited: u64, mut assertLine: u32) -> u64 {
-        if self.tracing { self.trace("PsgShiftUvs"); }
+        sfx_fn!(self, "PsgShiftUvs", prims, count, stride, textureOffset, indexOffset, corners, uv, offsets, visited, assertLine);
         {
         let mut n: i32 = 0i32;
         'l0: loop {
@@ -3546,13 +3558,13 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0019_PsgModelHandleInit.cs
     pub fn GeoWassert(&mut self, mut expression: String, mut file: String, mut line: u32) -> () {
-        if self.tracing { self.trace("GeoWassert"); }
+        sfx_fn!(self, "GeoWassert", expression, file, line);
         { let __s = format!("{}{}", format!("{}{}", format!("{}{}", format!("{}{}", format!("{}{}", String::from("Assertion failed: "), expression.clone()), String::from(", file ")), file.clone()), String::from(", line ")), format!("{:?}", line)); self.fail_fast(__s) };
     }
 
     // u0019_PsgModelHandleInit.cs
     pub fn RegisterSolidEffModel(&mut self, mut a1: u64) -> i64 {
-        if self.tracing { self.trace("RegisterSolidEffModel"); }
+        sfx_fn!(self, "RegisterSolidEffModel", a1);
         let mut slot: u64 = 0x180220230u64;
         let mut n: i32 = 0i32;
         'l0: loop {
@@ -3582,7 +3594,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 4) as usize);
 
     // u0020_RegisterSummonModel.cs
     pub fn RegisterGouEffModel(&mut self, mut a1: u64) -> i64 {
-        if self.tracing { self.trace("RegisterGouEffModel"); }
+        sfx_fn!(self, "RegisterGouEffModel", a1);
         let mut slot: u64 = self.RegisterSummonModelClaimEffSlot(String::from("Hi_RegisterGouEffModel()\nmemory not enough!"), 1u32, a1);
         let _ = { let __t0 = ((self.ld::<u64>(slot)) as i64); self.PsgModelHandleInit(__t0, 0i64, 0i64) };
         return ((self.ld::<u16>((slot).wrapping_add(34))) as i64);
@@ -3598,7 +3610,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 4) as usize);
         __r
     }
     fn RegisterTexEffModel__body(&mut self, mut a1: u64, mut a2: i16, mut a3: i16, mut a4: i16, mut a5: i16) -> i64 {
-        if self.tracing { self.trace("RegisterTexEffModel"); }
+        sfx_fn!(self, "RegisterTexEffModel", a1, a2, a3, a4, a5);
         let mut slot: u64 = self.RegisterSummonModelClaimEffSlot(String::from("Hi_RegisterTexEffModel()\nmemory not enough!"), 2u32, a1);
 let __t0: u64 = self.salloc(((0x200i32 as i64) * 2) as usize);
         let mut offsets: Sp = Sp(__t0, (0x200i32 as i64) as i32);
@@ -3616,7 +3628,7 @@ let __t0: u64 = self.salloc(((0x200i32 as i64) * 2) as usize);
 
     // u0020_RegisterSummonModel.cs
     pub fn RegisterTexListModel(&mut self, mut a1: u64, mut a2: i64, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("RegisterTexListModel"); }
+        sfx_fn!(self, "RegisterTexListModel", a1, a2, a3);
         let mut slot: u64 = self.RegisterSummonModelClaimEffSlot(String::from("Hi_RegisterTexListModel()\nmemory not enough!"), 2u32, a1);
         let mut model: i64 = ((self.ld::<u64>(slot)) as i64);
         { let __s = ((a2) as u64); let __d = pa(slot, (8i32) as i64, 1); let __n = (0x18i64) as usize; self.m.copy(__d, __s, __n); };
@@ -3628,7 +3640,7 @@ let __t0: u64 = self.salloc(((0x200i32 as i64) * 2) as usize);
 
     // u0020_RegisterSummonModel.cs
     pub fn RegisterTexPtrModel(&mut self, mut a1: u64, mut a2: i64, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("RegisterTexPtrModel"); }
+        sfx_fn!(self, "RegisterTexPtrModel", a1, a2, a3);
         let mut slot: u64 = self.RegisterSummonModelClaimEffSlot(String::from("Hi_RegisterTexPtrModel()\nmemory not enough!"), 2u32, a1);
         let _ = { let __t0 = ((self.ld::<u64>(slot)) as i64); self.PsgModelHandleInit(__t0, a2, a3) };
         return ((self.ld::<u16>((slot).wrapping_add(34))) as i64);
@@ -3644,7 +3656,7 @@ let __t0: u64 = self.salloc(((0x200i32 as i64) * 2) as usize);
         __r
     }
     fn RegisterSummonModel__body(&mut self, mut a1: i64, mut a2: i64, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("RegisterSummonModel"); }
+        sfx_fn!(self, "RegisterSummonModel", a1, a2, a3);
         let mut slot: u64 = 0x180220830u64;
         let mut n: i32 = 0i32;
         'l0: loop {
@@ -3701,7 +3713,7 @@ let __t16: u64 = self.salloc(((0x200i32 as i64) * 2) as usize);
 
     // u0020_RegisterSummonModel.cs
     pub fn RegisterSummonModelClaimEffSlot(&mut self, mut message: String, mut kind: u32, mut model: u64) -> u64 {
-        if self.tracing { self.trace("RegisterSummonModelClaimEffSlot"); }
+        sfx_fn!(self, "RegisterSummonModelClaimEffSlot", message, kind, model);
         let mut slot: u64 = 0x180220230u64;
         let mut n: i32 = 0i32;
         'l0: loop {
@@ -3736,7 +3748,7 @@ let __t16: u64 = self.salloc(((0x200i32 as i64) * 2) as usize);
         __r
     }
     fn GeoTransformPart__body(&mut self, mut a1: i64, mut a2: u8) -> i64 {
-        if self.tracing { self.trace("GeoTransformPart"); }
+        sfx_fn!(self, "GeoTransformPart", a1, a2);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut handle: u64 = ((a1) as u64);
         let mut model: u64 = (({ let __t0 = self.ld::<u32>((handle).wrapping_add(8)); self.PsxAddrToPtr(mapper, __t0) }) as u64);
@@ -3808,7 +3820,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0021_GeoTransformPart.cs
     pub fn GeoTransformPartLoadVertices(&mut self, mut vertex: u64) -> () {
-        if self.tracing { self.trace("GeoTransformPartLoadVertices"); }
+        sfx_fn!(self, "GeoTransformPartLoadVertices", vertex);
         {  let __t0: i64 = self.ld::<i64>(vertex); { let __a = 0x180211fc0u64; let __v = __t0; self.st::<i64>(__a, __v); };  };
         {  let __t1: i32 = self.ld::<i32>(pa(vertex, (2i32) as i64, 4)); { let __a = 0x180211fc8u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
         {  let __t2: i32 = self.ld::<i32>(pa(vertex, (3i32) as i64, 4)); { let __a = 0x180211fccu64; let __v = __t2; self.st::<i32>(__a, __v); };  };
@@ -3818,7 +3830,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0022_PsgDrawMeshPart.cs
     pub fn PsgDrawMeshPart(&mut self, mut a1: i64, mut a2: u8, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("PsgDrawMeshPart"); }
+        sfx_fn!(self, "PsgDrawMeshPart", a1, a2, a3);
         let mut shape_PsgBuildBoneMatrices_a1: u64 = ((a1) as u64);
         let mut table: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
         let mut matrix: u64 = { let __t0 = self.ld::<u32>(pa(table, (5i32) as i64, 4)); self.ResolveGlobalPsxAddress(__t0) };
@@ -3942,7 +3954,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0022_PsgDrawMeshPart.cs
     pub fn PsgTexturedQuad(&mut self, mut r: u64, mut a3: i64, mut xy: u64, mut z: u64, mut uvs: u64, mut pages: u64, mut ot: u64) -> i64 {
-        if self.tracing { self.trace("PsgTexturedQuad"); }
+        sfx_fn!(self, "PsgTexturedQuad", r, a3, xy, z, uvs, pages, ot);
         let mut w0: u32 = self.ld::<u32>(r);
         let mut w1: u32 = self.ld::<u32>((pa(r, (4i32) as i64, 1)));
         let mut i0: u32 = ((((w0) as u16)) as u32);
@@ -3990,7 +4002,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0022_PsgDrawMeshPart.cs
     pub fn PsgTexturedTri(&mut self, mut r: u64, mut a3: i64, mut xy: u64, mut z: u64, mut uvs: u64, mut pages: u64, mut ot: u64) -> i64 {
-        if self.tracing { self.trace("PsgTexturedTri"); }
+        sfx_fn!(self, "PsgTexturedTri", r, a3, xy, z, uvs, pages, ot);
         let mut w0: u32 = self.ld::<u32>(r);
         let mut i0: u32 = ((((w0) as u16)) as u32);
         let mut i1: u32 = (w0).wrapping_shr((0x10i32) as u32);
@@ -4032,7 +4044,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0022_PsgDrawMeshPart.cs
     pub fn PsgGouraudTexturedQuad(&mut self, mut r: u64, mut a3: i64, mut xy: u64, mut z: u64, mut uvs: u64, mut colors: u64, mut pages: u64, mut ot: u64) -> i64 {
-        if self.tracing { self.trace("PsgGouraudTexturedQuad"); }
+        sfx_fn!(self, "PsgGouraudTexturedQuad", r, a3, xy, z, uvs, colors, pages, ot);
         let mut w0: u32 = self.ld::<u32>(r);
         let mut w1: u32 = self.ld::<u32>((pa(r, (4i32) as i64, 1)));
         let mut i0: u32 = ((((w0) as u16)) as u32);
@@ -4079,7 +4091,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0022_PsgDrawMeshPart.cs
     pub fn PsgGouraudTexturedTri(&mut self, mut r: u64, mut a3: i64, mut xy: u64, mut z: u64, mut uvs: u64, mut colors: u64, mut pages: u64, mut ot: u64) -> i64 {
-        if self.tracing { self.trace("PsgGouraudTexturedTri"); }
+        sfx_fn!(self, "PsgGouraudTexturedTri", r, a3, xy, z, uvs, colors, pages, ot);
         let mut w0: u32 = self.ld::<u32>(r);
         let mut i0: u32 = ((((w0) as u16)) as u32);
         let mut i1: u32 = (w0).wrapping_shr((0x10i32) as u32);
@@ -4123,7 +4135,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0022_PsgDrawMeshPart.cs
     pub fn PsgGouraudQuad(&mut self, mut r: u64, mut a3: i64, mut xy: u64, mut z: u64, mut colors: u64, mut ot: u64) -> i64 {
-        if self.tracing { self.trace("PsgGouraudQuad"); }
+        sfx_fn!(self, "PsgGouraudQuad", r, a3, xy, z, colors, ot);
         let mut w0: u32 = self.ld::<u32>(r);
         let mut w1: u32 = self.ld::<u32>((pa(r, (4i32) as i64, 1)));
         let mut i0: u32 = ((((w0) as u16)) as u32);
@@ -4162,7 +4174,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0022_PsgDrawMeshPart.cs
     pub fn PsgGouraudTri(&mut self, mut r: u64, mut a3: i64, mut xy: u64, mut z: u64, mut colors: u64, mut ot: u64) -> i64 {
-        if self.tracing { self.trace("PsgGouraudTri"); }
+        sfx_fn!(self, "PsgGouraudTri", r, a3, xy, z, colors, ot);
         let mut w0: u32 = self.ld::<u32>(r);
         let mut i0: u32 = ((((w0) as u16)) as u32);
         let mut i1: u32 = (w0).wrapping_shr((0x10i32) as u32);
@@ -4199,7 +4211,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0022_PsgDrawMeshPart.cs
     pub fn PsgFlatQuad(&mut self, mut r: u64, mut a3: i64, mut xy: u64, mut z: u64, mut ot: u64) -> i64 {
-        if self.tracing { self.trace("PsgFlatQuad"); }
+        sfx_fn!(self, "PsgFlatQuad", r, a3, xy, z, ot);
         let mut w0: u32 = self.ld::<u32>(r);
         let mut w1: u32 = self.ld::<u32>((pa(r, (4i32) as i64, 1)));
         let mut i0: u32 = ((((w0) as u16)) as u32);
@@ -4232,7 +4244,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0022_PsgDrawMeshPart.cs
     pub fn PsgFlatTri(&mut self, mut r: u64, mut a3: i64, mut xy: u64, mut z: u64, mut ot: u64) -> i64 {
-        if self.tracing { self.trace("PsgFlatTri"); }
+        sfx_fn!(self, "PsgFlatTri", r, a3, xy, z, ot);
         let mut w0: u32 = self.ld::<u32>(r);
         let mut i0: u32 = ((((w0) as u16)) as u32);
         let mut i1: u32 = (w0).wrapping_shr((0x10i32) as u32);
@@ -4265,7 +4277,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0022_PsgDrawMeshPart.cs
     pub fn PsgFrontFacing(&mut self, mut a: i32, mut b: i32, mut c: i32) -> bool {
-        if self.tracing { self.trace("PsgFrontFacing"); }
+        sfx_fn!(self, "PsgFrontFacing", a, b, c);
         {  let __t0: i32 = a; { let __a = 0x180211ff0u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i32 = b; { let __a = 0x180211ff4u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
         {  let __t2: i32 = c; { let __a = 0x180211ff8u64; let __v = __t2; self.st::<i32>(__a, __v); };  };
@@ -4283,7 +4295,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0022_PsgDrawMeshPart.cs
     pub fn PsgAverageDepth3(&mut self, mut z0: i32, mut z1: i32, mut z2: i32) -> () {
-        if self.tracing { self.trace("PsgAverageDepth3"); }
+        sfx_fn!(self, "PsgAverageDepth3", z0, z1, z2);
         {  let __t0: i32 = z0; { let __a = 0x180212000u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i32 = z1; { let __a = 0x180212004u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
         {  let __t2: i32 = z2; { let __a = 0x180212008u64; let __v = __t2; self.st::<i32>(__a, __v); };  };
@@ -4296,7 +4308,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0022_PsgDrawMeshPart.cs
     pub fn PsgApplySemiTransparency(&mut self, mut flags: u8, mut a3: i64, mut offset: i32, mut codeFirst: bool) -> () {
-        if self.tracing { self.trace("PsgApplySemiTransparency"); }
+        sfx_fn!(self, "PsgApplySemiTransparency", flags, a3, offset, codeFirst);
         if ((((((flags) as i32) & 1i32)) == 0i32)) {
                 return;
         }
@@ -4311,7 +4323,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0022_PsgDrawMeshPart.cs
     pub fn PsgLinkPrimitive(&mut self, mut ot: u64, mut depth: i32, mut a3: i64) -> () {
-        if self.tracing { self.trace("PsgLinkPrimitive"); }
+        sfx_fn!(self, "PsgLinkPrimitive", ot, depth, a3);
         let mut index: i32 = (if ((depth < 0i32)) { 0i32 } else { (if ((depth >= 0x1000i32)) { 0xfffi32 } else { depth }) });
         let mut entry: u64 = pa(ot, (index) as i64, 4);
         { let __t0: u64 = ((a3) as u64); let __t1: u32 = (self.ld::<u32>(__t0) ^ (((self.ld::<u32>(((a3) as u64)) ^ self.ld::<u32>(entry))) & 0xffffffu32)); { let __a = __t0; let __v = __t1; self.st::<u32>(__a, __v); };  };
@@ -4320,7 +4332,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0022_PsgDrawMeshPart.cs
     pub fn PsgCheckVertex(&mut self, mut index: u32, mut which: i32, mut line: i32) -> () {
-        if self.tracing { self.trace("PsgCheckVertex"); }
+        sfx_fn!(self, "PsgCheckVertex", index, which, line);
         if ((index >= 0x1b58u32)) {
                 { let __s = format!("{}{}", format!("{}{}", format!("{}{}", String::from("Assertion failed: index"), format!("{:?}", which)), String::from(" < GEO_MAX_VERTICES, file ..\\..\\SpecialEffectCode\\sonoda\\Geo\\geo.cpp, line ")), format!("{:?}", line)); self.fail_fast(__s) };
         }
@@ -4328,7 +4340,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0023_GteRtV0.cs
     pub fn GteRtV0(&mut self) -> i64 {
-        if self.tracing { self.trace("GteRtV0"); }
+        sfx_fn!(self, "GteRtV0");
         let mut rt: u64 = 0x180211f40u64;
         let mut rt33: i16 = ((self.ld::<i32>(0x180211f50u64)) as i16);
         let mut v: u64 = 0x180211fc0u64;
@@ -4349,13 +4361,13 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0023_GteRtV0.cs
     pub fn GteRtV0__Saturate(&mut self, mut value: i32) -> i16 {
-        if self.tracing { self.trace("GteRtV0__Saturate"); }
+        sfx_fn!(self, "GteRtV0__Saturate", value);
 (if ((value > 0x7fffi32)) { 0x7fffi16 } else { (if ((value < (-32768i32))) { i16::MIN } else { ((value) as i16) }) })
     }
 
     // u0024_PsgBuildBoneMatrices.cs
     pub fn PsgBuildBoneMatrices(&mut self, mut a1: i64, mut a2: u16, mut a3: u64) -> u64 {
-        if self.tracing { self.trace("PsgBuildBoneMatrices"); }
+        sfx_fn!(self, "PsgBuildBoneMatrices", a1, a2, a3);
         let mut handle: u64 = ((a1) as u64);
         let mut anim: u64 = self.ld::<u64>((handle).wrapping_add(16));
         { let __t0: u64 = (handle).wrapping_add(56); let __t1: u64 = a3; { let __a = __t0; let __v = __t1; self.st::<u64>(__a, __v); };  };
@@ -4478,7 +4490,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0024_PsgBuildBoneMatrices.cs
     pub fn PsgBuildBoneMatricesAttach(&mut self, mut handle: u64, mut root: u64) -> () {
-        if self.tracing { self.trace("PsgBuildBoneMatricesAttach"); }
+        sfx_fn!(self, "PsgBuildBoneMatricesAttach", handle, root);
         let mut parent: u64 = self.ld::<u64>((handle).wrapping_add(48));
         let mut source: u64 = ((self.ld::<u64>((parent).wrapping_add(56))).wrapping_add((0x20u64).wrapping_mul(((self.ld::<u8>((handle).wrapping_add(4))) as u64))));
         let mut rotation: u128 = self.ld::<u128>(source);
@@ -4502,7 +4514,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0024_PsgBuildBoneMatrices.cs
     pub fn PsgBuildBoneMatricesNibble(&mut self, mut track: u64, mut frame: u16) -> i32 {
-        if self.tracing { self.trace("PsgBuildBoneMatricesNibble"); }
+        sfx_fn!(self, "PsgBuildBoneMatricesNibble", track, frame);
         let mut value: i32 = ((self.ld::<u8>(track)) as i32);
         if ((((((frame) as i32) & 1i32)) != 0i32)) {
                 {  let __t0: i32 = (value).wrapping_shr((4i32) as u32); value = __t0;  };
@@ -4520,7 +4532,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
         __r
     }
     fn GeoSfxRenderPart__body(&mut self, mut a1: i64, mut a2: u8, mut a3: u64, mut a4: i16) -> u64 {
-        if self.tracing { self.trace("GeoSfxRenderPart"); }
+        sfx_fn!(self, "GeoSfxRenderPart", a1, a2, a3, a4);
         let mut shape_PsgBuildBoneMatrices_a1: u64 = ((a1) as u64);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut table: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
@@ -4645,7 +4657,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0025_GeoSfxRenderPart.cs
     pub fn GsrVisible(&mut self, mut flags: u8, mut s0: i32, mut s1: i32, mut s2: i32) -> bool {
-        if self.tracing { self.trace("GsrVisible"); }
+        sfx_fn!(self, "GsrVisible", flags, s0, s1, s2);
         if ((((((flags) as i32) & 2i32)) != 0i32)) {
                 return true;
         }
@@ -4666,7 +4678,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0025_GeoSfxRenderPart.cs
     pub fn GsrCheck(&mut self, mut index: i32, mut expression: String, mut line: u32) -> () {
-        if self.tracing { self.trace("GsrCheck"); }
+        sfx_fn!(self, "GsrCheck", index, expression, line);
         if ((index >= 0x1b58i32)) {
                 self.GeoWassert(expression.clone(), String::from("..\\..\\SpecialEffectCode\\sonoda\\Geo\\geosfxrender.cpp"), line);
         }
@@ -4674,7 +4686,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0025_GeoSfxRenderPart.cs
     pub fn GsrAverageDepth3(&mut self, mut sz: u64, mut i0: i32, mut i1: i32, mut i2: i32) -> i32 {
-        if self.tracing { self.trace("GsrAverageDepth3"); }
+        sfx_fn!(self, "GsrAverageDepth3", sz, i0, i1, i2);
         {  let __t0: i32 = self.ld::<i32>(pa(sz, (i0) as i64, 4)); { let __a = 0x180212000u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i32 = self.ld::<i32>(pa(sz, (i1) as i64, 4)); { let __a = 0x180212004u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
         {  let __t2: i32 = self.ld::<i32>(pa(sz, (i2) as i64, 4)); { let __a = 0x180212008u64; let __v = __t2; self.st::<i32>(__a, __v); };  };
@@ -4690,7 +4702,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0025_GeoSfxRenderPart.cs
     pub fn GsrOtSlot(&mut self, mut bias: i16, mut depth: i32) -> i32 {
-        if self.tracing { self.trace("GsrOtSlot"); }
+        sfx_fn!(self, "GsrOtSlot", bias, depth);
         let mut slot: i32 = (((bias) as i32)).wrapping_add(depth);
         if ((slot >= 0i32)) {
                 return (if ((slot >= 0x1000i32)) { 0xfffi32 } else { slot });
@@ -4702,7 +4714,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0025_GeoSfxRenderPart.cs
     pub fn GsrLink(&mut self, mut c: u64, mut packet: u64, mut length: u8, mut slot: i32) -> () {
-        if self.tracing { self.trace("GsrLink"); }
+        sfx_fn!(self, "GsrLink", c, packet, length, slot);
         { let __t0: u64 = pa((packet), (3i32) as i64, 1); let __t1: u8 = length; { let __a = __t0; let __v = __t1; self.st::<u8>(__a, __v); };  };
         let mut entry: u64 = (pa(self.ld::<u64>((c).wrapping_add(40)), ((4i32).wrapping_mul(slot)) as i64, 1));
         {  let __t2: u32 = (self.ld::<u32>(packet) ^ (((self.ld::<u32>(entry) ^ self.ld::<u32>(packet))) & 0xffffffu32)); { let __a = packet; let __v = __t2; self.st::<u32>(__a, __v); };  };
@@ -4711,7 +4723,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0025_GeoSfxRenderPart.cs
     pub fn GsrUv(&mut self, mut c: u64, mut index: u32) -> u16 {
-        if self.tracing { self.trace("GsrUv"); }
+        sfx_fn!(self, "GsrUv", c, index);
         return { let __a: u64 = (pa(self.ld::<u64>((c).wrapping_add(16)), ((2u32).wrapping_mul(index)) as i64, 1)); self.ld::<u16>(__a) };
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -4719,7 +4731,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0025_GeoSfxRenderPart.cs
     pub fn GsrColor(&mut self, mut c: u64, mut index: u32) -> u32 {
-        if self.tracing { self.trace("GsrColor"); }
+        sfx_fn!(self, "GsrColor", c, index);
         return { let __a: u64 = (pa(self.ld::<u64>((c).wrapping_add(24)), ((4u32).wrapping_mul(index)) as i64, 1)); self.ld::<u32>(__a) };
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -4727,7 +4739,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0025_GeoSfxRenderPart.cs
     pub fn GsrPage(&mut self, mut c: u64, mut texture: u8) -> u32 {
-        if self.tracing { self.trace("GsrPage"); }
+        sfx_fn!(self, "GsrPage", c, texture);
         return { let __a: u64 = ((((self.ld::<i64>((c).wrapping_add(32))).wrapping_add((4i64).wrapping_mul(((texture) as i64))))) as u64); self.ld::<u32>(__a) };
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -4735,7 +4747,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0025_GeoSfxRenderPart.cs
     pub fn GsrSemiTransparent(&mut self, mut p: u64, mut flags: u8) -> () {
-        if self.tracing { self.trace("GsrSemiTransparent"); }
+        sfx_fn!(self, "GsrSemiTransparent", p, flags);
         if ((((((flags) as i32) & 1i32)) != 0i32)) {
                 { let __t0: u64 = pa((p), (0xbi32) as i64, 2); let __t1: u16 = (((((self.ld::<u16>(__t0)) as i32) | ((((((((flags) as i32) & 0xe0i32))) as u16)) as i32))) as u16); { let __a = __t0; let __v = __t1; self.st::<u16>(__a, __v); };  };
                 { let __t2: u64 = pa((p), (7i32) as i64, 1); let __t3: u8 = (((((self.ld::<u8>(__t2)) as i32) | 2i32)) as u8); { let __a = __t2; let __v = __t3; self.st::<u8>(__a, __v); };  };
@@ -4744,7 +4756,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0025_GeoSfxRenderPart.cs
     pub fn GsrFt4(&mut self, mut c: u64, mut r: u64, mut p: u64) -> u64 {
-        if self.tracing { self.trace("GsrFt4"); }
+        sfx_fn!(self, "GsrFt4", c, r, p);
         let mut w0: u32 = self.ld::<u32>(r);
         let mut w1: u32 = self.ld::<u32>((pa(r, (4i32) as i64, 1)));
         let mut i0: i32 = ((((w0) as u16)) as i32);
@@ -4784,7 +4796,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0025_GeoSfxRenderPart.cs
     pub fn GsrFt3(&mut self, mut c: u64, mut r: u64, mut p: u64) -> u64 {
-        if self.tracing { self.trace("GsrFt3"); }
+        sfx_fn!(self, "GsrFt3", c, r, p);
         let mut w0: u32 = self.ld::<u32>(r);
         let mut i2: i32 = ((self.ld::<u16>((pa(r, (4i32) as i64, 1)))) as i32);
         let mut i1: i32 = ((((w0).wrapping_shr((0x10i32) as u32))) as i32);
@@ -4819,7 +4831,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0025_GeoSfxRenderPart.cs
     pub fn GsrGt4(&mut self, mut c: u64, mut r: u64, mut p: u64) -> u64 {
-        if self.tracing { self.trace("GsrGt4"); }
+        sfx_fn!(self, "GsrGt4", c, r, p);
         let mut w0: u32 = self.ld::<u32>(r);
         let mut w1: u32 = self.ld::<u32>((pa(r, (4i32) as i64, 1)));
         let mut i1: i32 = ((((w0).wrapping_shr((0x10i32) as u32))) as i32);
@@ -4869,7 +4881,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0025_GeoSfxRenderPart.cs
     pub fn GsrGt3(&mut self, mut c: u64, mut r: u64, mut p: u64) -> u64 {
-        if self.tracing { self.trace("GsrGt3"); }
+        sfx_fn!(self, "GsrGt3", c, r, p);
         let mut w0: u32 = self.ld::<u32>(r);
         let mut i2: i32 = ((self.ld::<u16>((pa(r, (4i32) as i64, 1)))) as i32);
         let mut i1: i32 = ((((w0).wrapping_shr((0x10i32) as u32))) as i32);
@@ -4911,7 +4923,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0025_GeoSfxRenderPart.cs
     pub fn GsrModeG4(&mut self, mut c: u64, mut r: u64, mut p: u64) -> u64 {
-        if self.tracing { self.trace("GsrModeG4"); }
+        sfx_fn!(self, "GsrModeG4", c, r, p);
         let mut w0: u32 = self.ld::<u32>(r);
         let mut w1: u32 = self.ld::<u32>((pa(r, (4i32) as i64, 1)));
         let mut i0: i32 = ((((w0) as u16)) as i32);
@@ -4951,7 +4963,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0025_GeoSfxRenderPart.cs
     pub fn GsrModeG3(&mut self, mut c: u64, mut r: u64, mut p: u64) -> u64 {
-        if self.tracing { self.trace("GsrModeG3"); }
+        sfx_fn!(self, "GsrModeG3", c, r, p);
         let mut w0: u32 = self.ld::<u32>(r);
         let mut i2: i32 = ((self.ld::<u16>((pa(r, (4i32) as i64, 1)))) as i32);
         let mut i1: i32 = ((((w0).wrapping_shr((0x10i32) as u32))) as i32);
@@ -4990,7 +5002,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0025_GeoSfxRenderPart.cs
     pub fn GsrF4(&mut self, mut c: u64, mut r: u64, mut p: u64) -> u64 {
-        if self.tracing { self.trace("GsrF4"); }
+        sfx_fn!(self, "GsrF4", c, r, p);
         let mut w0: u32 = self.ld::<u32>(r);
         let mut w1: u32 = self.ld::<u32>((pa(r, (4i32) as i64, 1)));
         let mut i0: i32 = ((((w0) as u16)) as i32);
@@ -5022,7 +5034,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0025_GeoSfxRenderPart.cs
     pub fn GsrF3(&mut self, mut c: u64, mut r: u64, mut p: u64) -> u64 {
-        if self.tracing { self.trace("GsrF3"); }
+        sfx_fn!(self, "GsrF3", c, r, p);
         let mut w0: u32 = self.ld::<u32>(r);
         let mut i2: i32 = ((self.ld::<u16>((pa(r, (4i32) as i64, 1)))) as i32);
         let mut i1: i32 = ((((w0).wrapping_shr((0x10i32) as u32))) as i32);
@@ -5051,7 +5063,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0026_ObjSetLocalMatrix.cs
     pub fn ObjApplyMatrixScale(&mut self, mut a1: i64) -> () {
-        if self.tracing { self.trace("ObjApplyMatrixScale"); }
+        sfx_fn!(self, "ObjApplyMatrixScale", a1);
         let mut shape_PsgBuildBoneMatrices_a1: u64 = ((a1) as u64);
         if ((((((self.ld::<u8>(shape_PsgBuildBoneMatrices_a1)) as i32) & 2i32)) == 0i32)) {
                 return;
@@ -5095,7 +5107,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
         __r
     }
     fn ObjSetLocalMatrix__body(&mut self, mut a1: i64, mut a2: u64, mut a3: u64, mut a4: u64) -> () {
-        if self.tracing { self.trace("ObjSetLocalMatrix"); }
+        sfx_fn!(self, "ObjSetLocalMatrix", a1, a2, a3, a4);
         let mut shape_PsgBuildBoneMatrices_a1: u64 = ((a1) as u64);
         let mut m: i64 = (a1).wrapping_add(0x40i64);
         { let __t0: u64 = (shape_PsgBuildBoneMatrices_a1).wrapping_add(78); let __t1: u32 = 0x10000000u32; { let __a = __t0; let __v = __t1; self.st::<u32>(__a, __v); };  };
@@ -5141,7 +5153,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0027_DrawEffModel.cs
     pub fn DrawEffModel(&mut self, mut a1: i64, mut a2: i64, mut a3: i64, mut a4: i32) -> i64 {
-        if self.tracing { self.trace("DrawEffModel"); }
+        sfx_fn!(self, "DrawEffModel", a1, a2, a3, a4);
         let mut slot: u64 = self.EffModelSlotOrHang(a4, String::from("Hi_DrawEffModel()\nid:{0} cannot use!"));
         { let __t0 = ((self.ld::<u64>(slot)) as i64); self.ObjSetLocalMatrix(__t0, ((a1) as u64), ((a2) as u64), ((a3) as u64)) };
         let mut table: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
@@ -5189,7 +5201,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0027_DrawEffModel.cs
     pub fn DrawEffModelWorkBuffer(&mut self) -> u64 {
-        if self.tracing { self.trace("DrawEffModelWorkBuffer"); }
+        sfx_fn!(self, "DrawEffModelWorkBuffer");
         return (({ let __t0 = { let __a: u64 = pa((((self.ld::<i64>(0x180066c68u64)) as u64)), (9i32) as i64, 4); self.ld::<u32>(__a) }; self.PsxAddrToPtr(((0x180576a10u64) as i64), __t0) }) as u64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -5197,7 +5209,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0027_DrawEffModel.cs
     pub fn DrawEffModelHeaderRax(&mut self, mut address: u32, mut model: i64) -> i64 {
-        if self.tracing { self.trace("DrawEffModelHeaderRax"); }
+        sfx_fn!(self, "DrawEffModelHeaderRax", address, model);
         if ((address == 0u32)) {
                 return model;
         }
@@ -5213,7 +5225,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0028_GeoSliceTransformPart.cs
     pub fn GeoSliceTransformPart(&mut self, mut a1: i64, mut a2: u8) -> i64 {
-        if self.tracing { self.trace("GeoSliceTransformPart"); }
+        sfx_fn!(self, "GeoSliceTransformPart", a1, a2);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut handle: u64 = ((a1) as u64);
         let mut model: u64 = (({ let __t0 = self.ld::<u32>((handle).wrapping_add(8)); self.PsxAddrToPtr(mapper, __t0) }) as u64);
@@ -5307,7 +5319,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0028_GeoSliceTransformPart.cs
     pub fn GslLoadMatrix(&mut self, mut matrix: u64) -> () {
-        if self.tracing { self.trace("GslLoadMatrix"); }
+        sfx_fn!(self, "GslLoadMatrix", matrix);
         let mut gte: u64 = 0x180211f40u64;
         {  let __t0: u128 = self.ld::<u128>(matrix); { let __a = gte; let __v = __t0; self.st::<u128>(__a, __v); };  };
         {  let __t1: i32 = ((self.ld::<u16>((pa(matrix, (0x10i32) as i64, 1)))) as i32); { let __a = 0x180211f50u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
@@ -5323,7 +5335,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
         __r
     }
     fn GeoSliceEmitPrims__body(&mut self, mut a1: i64, mut a2: u8, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("GeoSliceEmitPrims"); }
+        sfx_fn!(self, "GeoSliceEmitPrims", a1, a2, a3);
         let mut shape_PsgBuildBoneMatrices_a1: u64 = ((a1) as u64);
         if ((((((self.ld::<u8>(shape_PsgBuildBoneMatrices_a1)) as i32) & 0x10i32)) != 0i32)) {
                 return a3;
@@ -5443,7 +5455,7 @@ let __t2: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
         __r
     }
     fn GeoEmitFt4__body(&mut self, mut rec: u64, mut dst: u64, mut t: u64) -> u64 {
-        if self.tracing { self.trace("GeoEmitFt4"); }
+        sfx_fn!(self, "GeoEmitFt4", rec, dst, t);
 let i0: u64 = self.salloc(4);
 let i1: u64 = self.salloc(4);
 let i2: u64 = self.salloc(4);
@@ -5486,7 +5498,7 @@ let i3: u64 = self.salloc(4);
         __r
     }
     fn GeoEmitFt3__body(&mut self, mut rec: u64, mut dst: u64, mut t: u64) -> u64 {
-        if self.tracing { self.trace("GeoEmitFt3"); }
+        sfx_fn!(self, "GeoEmitFt3", rec, dst, t);
 let i0: u64 = self.salloc(4);
 let i1: u64 = self.salloc(4);
 let i2: u64 = self.salloc(4);
@@ -5525,7 +5537,7 @@ let i2: u64 = self.salloc(4);
         __r
     }
     fn GeoEmitGt4__body(&mut self, mut rec: u64, mut dst: u64, mut t: u64) -> u64 {
-        if self.tracing { self.trace("GeoEmitGt4"); }
+        sfx_fn!(self, "GeoEmitGt4", rec, dst, t);
 let i0: u64 = self.salloc(4);
 let i1: u64 = self.salloc(4);
 let i2: u64 = self.salloc(4);
@@ -5573,7 +5585,7 @@ let i3: u64 = self.salloc(4);
         __r
     }
     fn GeoEmitGt3__body(&mut self, mut rec: u64, mut dst: u64, mut t: u64) -> u64 {
-        if self.tracing { self.trace("GeoEmitGt3"); }
+        sfx_fn!(self, "GeoEmitGt3", rec, dst, t);
 let i0: u64 = self.salloc(4);
 let i1: u64 = self.salloc(4);
 let i2: u64 = self.salloc(4);
@@ -5615,7 +5627,7 @@ let i2: u64 = self.salloc(4);
         __r
     }
     fn GeoEmitG4__body(&mut self, mut rec: u64, mut dst: u64, mut t: u64) -> u64 {
-        if self.tracing { self.trace("GeoEmitG4"); }
+        sfx_fn!(self, "GeoEmitG4", rec, dst, t);
 let i0: u64 = self.salloc(4);
 let i1: u64 = self.salloc(4);
 let i2: u64 = self.salloc(4);
@@ -5655,7 +5667,7 @@ let i3: u64 = self.salloc(4);
         __r
     }
     fn GeoEmitG3__body(&mut self, mut rec: u64, mut dst: u64, mut t: u64) -> u64 {
-        if self.tracing { self.trace("GeoEmitG3"); }
+        sfx_fn!(self, "GeoEmitG3", rec, dst, t);
 let i0: u64 = self.salloc(4);
 let i1: u64 = self.salloc(4);
 let i2: u64 = self.salloc(4);
@@ -5691,7 +5703,7 @@ let i2: u64 = self.salloc(4);
         __r
     }
     fn GeoEmitF4__body(&mut self, mut rec: u64, mut dst: u64, mut t: u64) -> u64 {
-        if self.tracing { self.trace("GeoEmitF4"); }
+        sfx_fn!(self, "GeoEmitF4", rec, dst, t);
 let i0: u64 = self.salloc(4);
 let i1: u64 = self.salloc(4);
 let i2: u64 = self.salloc(4);
@@ -5726,7 +5738,7 @@ let i3: u64 = self.salloc(4);
         __r
     }
     fn GeoEmitF3__body(&mut self, mut rec: u64, mut dst: u64, mut t: u64) -> u64 {
-        if self.tracing { self.trace("GeoEmitF3"); }
+        sfx_fn!(self, "GeoEmitF3", rec, dst, t);
 let i0: u64 = self.salloc(4);
 let i1: u64 = self.salloc(4);
 let i2: u64 = self.salloc(4);
@@ -5753,7 +5765,7 @@ let i2: u64 = self.salloc(4);
 
     // u0029_sub_18000B200.cs
     pub fn GeoDepthSum4(&mut self, mut i0: u32, mut i1: u32, mut i2: u32, mut i3: u32) -> i32 {
-        if self.tracing { self.trace("GeoDepthSum4"); }
+        sfx_fn!(self, "GeoDepthSum4", i0, i1, i2, i3);
         let mut sz: u64 = self.prop__GeoSz();
         return (((self.ld::<i32>(pa(sz, (i0) as i64, 4))).wrapping_add(self.ld::<i32>(pa(sz, (i1) as i64, 4)))).wrapping_add(self.ld::<i32>(pa(sz, (i2) as i64, 4)))).wrapping_add(self.ld::<i32>(pa(sz, (i3) as i64, 4)));
         #[allow(unreachable_code)]
@@ -5762,7 +5774,7 @@ let i2: u64 = self.salloc(4);
 
     // u0029_sub_18000B200.cs
     pub fn GeoDepthSum3(&mut self, mut i0: u32, mut i1: u32, mut i2: u32) -> i32 {
-        if self.tracing { self.trace("GeoDepthSum3"); }
+        sfx_fn!(self, "GeoDepthSum3", i0, i1, i2);
         let mut sz: u64 = self.prop__GeoSz();
         return ((self.ld::<i32>(pa(sz, (i0) as i64, 4))).wrapping_add(self.ld::<i32>(pa(sz, (i1) as i64, 4)))).wrapping_add(self.ld::<i32>(pa(sz, (i2) as i64, 4)));
         #[allow(unreachable_code)]
@@ -5771,7 +5783,7 @@ let i2: u64 = self.salloc(4);
 
     // u0029_sub_18000B200.cs
     pub fn GeoUv(&mut self, mut t: u64, mut index: u32) -> u16 {
-        if self.tracing { self.trace("GeoUv"); }
+        sfx_fn!(self, "GeoUv", t, index);
         return { let __a: u64 = (pa(self.ld::<u64>(t), ((2u64).wrapping_mul(((index) as u64))) as i64, 1)); self.ld::<u16>(__a) };
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -5779,7 +5791,7 @@ let i2: u64 = self.salloc(4);
 
     // u0029_sub_18000B200.cs
     pub fn GeoColor(&mut self, mut t: u64, mut index: u32) -> u32 {
-        if self.tracing { self.trace("GeoColor"); }
+        sfx_fn!(self, "GeoColor", t, index);
         return { let __a: u64 = (pa(self.ld::<u64>((t).wrapping_add(8)), ((4u64).wrapping_mul(((index) as u64))) as i64, 1)); self.ld::<u32>(__a) };
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -5787,7 +5799,7 @@ let i2: u64 = self.salloc(4);
 
     // u0029_sub_18000B200.cs
     pub fn GeoTex(&mut self, mut t: u64, mut index: u8) -> u32 {
-        if self.tracing { self.trace("GeoTex"); }
+        sfx_fn!(self, "GeoTex", t, index);
         return { let __a: u64 = (pa(self.ld::<u64>((t).wrapping_add(16)), ((4i32).wrapping_mul(((index) as i32))) as i64, 1)); self.ld::<u32>(__a) };
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -5795,7 +5807,7 @@ let i2: u64 = self.salloc(4);
 
     // u0029_sub_18000B200.cs
     pub fn GeoSemiTrans(&mut self, mut dst: u64, mut flags: u8, mut code: u8, mut tpageOffset: i32) -> () {
-        if self.tracing { self.trace("GeoSemiTrans"); }
+        sfx_fn!(self, "GeoSemiTrans", dst, flags, code, tpageOffset);
         if ((((((flags) as i32) & 1i32)) != 0i32)) {
                 { let __t0: u64 = pa(dst, (7i32) as i64, 1); let __t1: u8 = code; { let __a = __t0; let __v = __t1; self.st::<u8>(__a, __v); };  };
                 { let __t2: u64 = (pa(dst, (tpageOffset) as i64, 1)); let __t3: u16 = (((((self.ld::<u16>(__t2)) as i32) | ((((((((flags) as i32) & 0xe0i32))) as u16)) as i32))) as u16); { let __a = __t2; let __v = __t3; self.st::<u16>(__a, __v); };  };
@@ -5804,7 +5816,7 @@ let i2: u64 = self.salloc(4);
 
     // u0029_sub_18000B200.cs
     pub fn GeoSliceFacing(&mut self, mut flags: u8, mut s0: i32, mut s1: i32, mut s2: i32) -> bool {
-        if self.tracing { self.trace("GeoSliceFacing"); }
+        sfx_fn!(self, "GeoSliceFacing", flags, s0, s1, s2);
         if ((((((flags) as i32) & 2i32)) != 0i32)) {
                 return true;
         }
@@ -5825,7 +5837,7 @@ let i2: u64 = self.salloc(4);
 
     // u0029_sub_18000B200.cs
     pub fn GeoOtzQuad(&mut self, mut depthSum: i32) -> i32 {
-        if self.tracing { self.trace("GeoOtzQuad"); }
+        sfx_fn!(self, "GeoOtzQuad", depthSum);
         let mut otz: i32 = (((depthSum).wrapping_shr((6i32) as u32)) & 0x3fffi32);
         return (if ((otz >= 0x1000i32)) { 0xfffi32 } else { otz });
         #[allow(unreachable_code)]
@@ -5834,7 +5846,7 @@ let i2: u64 = self.salloc(4);
 
     // u0029_sub_18000B200.cs
     pub fn GeoOtzTri(&mut self, mut depthSum: i32) -> i32 {
-        if self.tracing { self.trace("GeoOtzTri"); }
+        sfx_fn!(self, "GeoOtzTri", depthSum);
         let mut otz: i32 = (((((depthSum & 0xfffffi32))).wrapping_div(3i32))).wrapping_shr((4i32) as u32);
         if ((otz < 0i32)) {
                 return 0i32;
@@ -5846,7 +5858,7 @@ let i2: u64 = self.salloc(4);
 
     // u0029_sub_18000B200.cs
     pub fn GeoAddPrim(&mut self, mut prim: u64, mut length: u8, mut ot: u64, mut otz: i32) -> () {
-        if self.tracing { self.trace("GeoAddPrim"); }
+        sfx_fn!(self, "GeoAddPrim", prim, length, ot, otz);
         { let __t0: u64 = pa(prim, (3i32) as i64, 1); let __t1: u8 = length; { let __a = __t0; let __v = __t1; self.st::<u8>(__a, __v); };  };
         let mut entry: u64 = (pa(ot, ((4i32).wrapping_mul(otz)) as i64, 1));
         {  let __t2: u32 = (self.ld::<u32>(prim) ^ (((self.ld::<u32>(prim) ^ self.ld::<u32>(entry))) & 0xffffffu32)); { let __a = prim; let __v = __t2; self.st::<u32>(__a, __v); };  };
@@ -5855,7 +5867,7 @@ let i2: u64 = self.salloc(4);
 
     // u0029_sub_18000B200.cs
     pub fn GeoQuadIndices(&mut self, mut rec: u64, mut line: i32, mut i0: u64, mut i1: u64, mut i2: u64, mut i3: u64) -> () {
-        if self.tracing { self.trace("GeoQuadIndices"); }
+        sfx_fn!(self, "GeoQuadIndices", rec, line, i0, i1, i2, i3);
         let mut d0: u32 = self.ld::<u32>(rec);
         let mut d1: u32 = self.ld::<u32>((pa(rec, (4i32) as i64, 1)));
         {  let __t0: u32 = (d0 & 0xffffu32); { let __a = i0; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -5870,7 +5882,7 @@ let i2: u64 = self.salloc(4);
 
     // u0029_sub_18000B200.cs
     pub fn GeoTriIndices(&mut self, mut rec: u64, mut line: i32, mut i0: u64, mut i1: u64, mut i2: u64) -> () {
-        if self.tracing { self.trace("GeoTriIndices"); }
+        sfx_fn!(self, "GeoTriIndices", rec, line, i0, i1, i2);
         let mut d0: u32 = self.ld::<u32>(rec);
         {  let __t0: u32 = ((self.ld::<u16>((pa(rec, (4i32) as i64, 1)))) as u32); { let __a = i2; let __v = __t0; self.st::<u32>(__a, __v); };  };
         {  let __t1: u32 = (d0 & 0xffffu32); { let __a = i0; let __v = __t1; self.st::<u32>(__a, __v); };  };
@@ -5882,7 +5894,7 @@ let i2: u64 = self.salloc(4);
 
     // u0029_sub_18000B200.cs
     pub fn GeoCheckIndex(&mut self, mut index: u32, mut expression: String, mut line: i32) -> () {
-        if self.tracing { self.trace("GeoCheckIndex"); }
+        sfx_fn!(self, "GeoCheckIndex", index, expression, line);
         if ((index >= 0x1b58u32)) {
                 { let __s = format!("{}{}", format!("{}{}", format!("{}{}", String::from("Assertion failed: "), expression.clone()), String::from(", file ..\\..\\SpecialEffectCode\\sonoda\\Geo\\geoslice.cpp, line ")), String::new()); self.fail_fast(__s) };
         }
@@ -5890,19 +5902,19 @@ let i2: u64 = self.salloc(4);
 
     // u0029_sub_18000B200.cs
     pub fn prop__GeoSxy(&mut self) -> u64 {
-        if self.tracing { self.trace("prop__GeoSxy"); }
+        sfx_fn!(self, "prop__GeoSxy");
 0x1802191a0u64
     }
 
     // u0029_sub_18000B200.cs
     pub fn prop__GeoSz(&mut self) -> u64 {
-        if self.tracing { self.trace("prop__GeoSz"); }
+        sfx_fn!(self, "prop__GeoSz");
 0x180212440u64
     }
 
     // u0030_DrawEffModelByBone.cs
     pub fn DrawSliceEffModel(&mut self, mut a1: i64, mut a2: i64, mut a3: i64, mut a4: i32) -> i64 {
-        if self.tracing { self.trace("DrawSliceEffModel"); }
+        sfx_fn!(self, "DrawSliceEffModel", a1, a2, a3, a4);
         let mut slot: u64 = self.EffModelSlotOrHang(a4, String::from("Hi_DrawSliceEffModel()\nid:{0} cannot use!"));
         { let __t0 = ((self.ld::<u64>(slot)) as i64); self.ObjSetLocalMatrix(__t0, ((a1) as u64), ((a2) as u64), ((a3) as u64)) };
         self.DrawEffModelBuildBones(slot);
@@ -5940,7 +5952,7 @@ let i2: u64 = self.salloc(4);
         __r
     }
     fn DrawEffModelByBone__body(&mut self, mut a1: u64, mut a2: i32, mut a3: i32, mut a4: i32) -> i64 {
-        if self.tracing { self.trace("DrawEffModelByBone"); }
+        sfx_fn!(self, "DrawEffModelByBone", a1, a2, a3, a4);
         let mut slot: u64 = self.EffModelSlotOrHang(a2, String::from("Hi_DrawEffModelByBone()\nid:{0} cannot use!"));
         self.DrawEffModelBuildBones(slot);
         let mut summon: i64 = self.SummonModelOrHang(a3, String::from("Hi_GetSummonBoneMatrix () \n id:{0} can not use!"));
@@ -6003,7 +6015,7 @@ let i2: u64 = self.salloc(4);
 
     // u0030_DrawEffModelByBone.cs
     pub fn DrawEffModelBuildBones(&mut self, mut slot: u64) -> () {
-        if self.tracing { self.trace("DrawEffModelBuildBones"); }
+        sfx_fn!(self, "DrawEffModelBuildBones", slot);
         let mut packet: u64 = { let __t0 = { let __a: u64 = pa((((self.ld::<i64>(0x180066c68u64)) as u64)), (9i32) as i64, 4); self.ld::<u32>(__a) }; self.ResolveGlobalPsxAddress(__t0) };
         let mut end: u64 = { let __t1 = ((self.ld::<u64>(slot)) as i64); self.PsgBuildBoneMatrices(__t1, 0u16, packet) };
         { let __t2: u64 = pa((((self.ld::<i64>(0x180066c68u64)) as u64)), (9i32) as i64, 4); let __t3: u32 = ((self.PsxAddrMapperRegister(((0x180576a10u64) as i64), end)) as u32); { let __a = __t2; let __v = __t3; self.st::<u32>(__a, __v); };  };
@@ -6011,7 +6023,7 @@ let i2: u64 = self.salloc(4);
 
     // u0030_DrawEffModelByBone.cs
     pub fn DrawEffModelMeshRax(&mut self, mut address: u32, mut model: i64) -> i64 {
-        if self.tracing { self.trace("DrawEffModelMeshRax"); }
+        sfx_fn!(self, "DrawEffModelMeshRax", address, model);
         if ((address == 0u32)) {
                 return model;
         }
@@ -6032,7 +6044,7 @@ let i2: u64 = self.salloc(4);
         __r
     }
     fn GeoMorphTransformPart__body(&mut self, mut a1: i64, mut a2: u8, mut a3: u16) -> i64 {
-        if self.tracing { self.trace("GeoMorphTransformPart"); }
+        sfx_fn!(self, "GeoMorphTransformPart", a1, a2, a3);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut handle: u64 = ((a1) as u64);
         let mut model: u64 = (({ let __t0 = self.ld::<u32>((handle).wrapping_add(8)); self.PsxAddrToPtr(mapper, __t0) }) as u64);
@@ -6138,7 +6150,7 @@ let __t3: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0031_GeoMorphTransformPart.cs
     pub fn GeoMorphTransformPartLoad(&mut self, mut xy: u64, mut z: u64) -> () {
-        if self.tracing { self.trace("GeoMorphTransformPartLoad"); }
+        sfx_fn!(self, "GeoMorphTransformPartLoad", xy, z);
         let mut v: u64 = 0x180211fc0u64;
         { let __t0: u64 = pa(v, (0i32) as i64, 4); let __t1: i32 = self.ld::<i32>(pa(xy, (0i32) as i64, 4)); { let __a = __t0; let __v = __t1; self.st::<i32>(__a, __v); };  };
         { let __t2: u64 = pa(v, (1i32) as i64, 4); let __t3: i32 = self.ld::<i32>(pa(z, (0i32) as i64, 4)); { let __a = __t2; let __v = __t3; self.st::<i32>(__a, __v); };  };
@@ -6150,7 +6162,7 @@ let __t3: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0032_DrawMorphEffModel.cs
     pub fn DrawMorphEffModel(&mut self, mut a1: i64, mut a2: i64, mut a3: i64, mut a4: i32, mut a5: i32, mut a6: u16) -> i64 {
-        if self.tracing { self.trace("DrawMorphEffModel"); }
+        sfx_fn!(self, "DrawMorphEffModel", a1, a2, a3, a4, a5, a6);
         let mut format: String = String::from("Hi_DrawMorphEffModel()\nid:{0} cannot use!");
         let mut slot: u64 = self.EffModelSlotOrHang(a4, String::from("Hi_DrawMorphEffModel()\nid:{0} cannot use!"));
         let mut target: u64 = self.EffModelSlotOrHang(a5, String::from("Hi_DrawMorphEffModel()\nid:{0} cannot use!"));
@@ -6207,7 +6219,7 @@ let __t3: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
         __r
     }
     fn DrawMorphModelByBone__body(&mut self, mut a1: u64, mut a2: i32, mut a3: i32, mut a4: u16, mut a5: i32, mut a6: i32) -> i64 {
-        if self.tracing { self.trace("DrawMorphModelByBone"); }
+        sfx_fn!(self, "DrawMorphModelByBone", a1, a2, a3, a4, a5, a6);
         let mut slot: u64 = self.EffModelSlotOrHang(a2, String::from("Hi_DrawMorphModelByBone()\nid:{0} cannot use!"));
         let mut target: u64 = self.EffModelSlotOrHang(a3, String::from("Hi_DrawMorphModelByBone()\nid:{0} cannot use!"));
         let mut targetMesh: u64 = { let __t0 = { let __a: u64 = ((self.ld::<u64>(target))).wrapping_add(8); self.ld::<u32>(__a) }; self.ResolveGlobalPsxAddress(__t0) };
@@ -6273,7 +6285,7 @@ let __t3: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0033_DrawMorphModelByBone.cs
     pub fn DrawSummonModel(&mut self, mut a1: i64, mut a2: i64, mut a3: i64, mut a4: i32, mut a5: i8) -> i64 {
-        if self.tracing { self.trace("DrawSummonModel"); }
+        sfx_fn!(self, "DrawSummonModel", a1, a2, a3, a4, a5);
         let mut slot: u64 = pa(0x180220830u64, (a4) as i64, 88);
         if (((((self.ld::<u8>((slot).wrapping_add(80))) as i32) == 0i32) || (self.ld::<u64>(slot) == 0u64))) {
                 self.WriteAnsi(0x180220890u64, String::new());
@@ -6327,7 +6339,7 @@ let __t3: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0034_sub_18000CA80.cs
     pub fn SetSummonMotion(&mut self, mut a1: i64, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("SetSummonMotion"); }
+        sfx_fn!(self, "SetSummonMotion", a1, a2);
         let mut slot: u64 = pa(0x180220830u64, (a2) as i64, 88);
         let mut result: i64 = 0i64;
         if (((((self.ld::<u8>((slot).wrapping_add(80))) as i32) == 0i32) || (({  let __t0: i64 = ((self.ld::<u64>(slot)) as i64); result = __t0; __t0 }) == 0i64))) {
@@ -6343,7 +6355,7 @@ let __t3: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0034_sub_18000CA80.cs
     pub fn SetSummonMotFrame(&mut self, mut a1: i32, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("SetSummonMotFrame"); }
+        sfx_fn!(self, "SetSummonMotFrame", a1, a2);
         let mut slot: u64 = pa(0x180220830u64, (a1) as i64, 88);
         if (((((self.ld::<u8>((slot).wrapping_add(80))) as i32) == 0i32) || (self.ld::<u64>(slot) == 0u64))) {
                 self.WriteAnsi(0x180220890u64, String::new());
@@ -6362,7 +6374,7 @@ let __t3: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0034_sub_18000CA80.cs
     pub fn SplitMdlVertex(&mut self, mut a1: i32, mut a2: i64, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("SplitMdlVertex"); }
+        sfx_fn!(self, "SplitMdlVertex", a1, a2, a3);
         let mut slot: u64 = pa(0x180220230u64, (a1) as i64, 48);
         let mut model: i64 = 0i64;
         if (((((self.ld::<u8>((slot).wrapping_add(32))) as i32) == 0i32) || (({  let __t0: i64 = ((self.ld::<u64>(slot)) as i64); model = __t0; __t0 }) == 0i64))) {
@@ -6377,7 +6389,7 @@ let __t3: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0034_sub_18000CA80.cs
     pub fn SplitModelParts(&mut self, mut a1: i64, mut a2: i32, mut a3: i64) -> () {
-        if self.tracing { self.trace("SplitModelParts"); }
+        sfx_fn!(self, "SplitModelParts", a1, a2, a3);
         let mut shape_PsgBuildBoneMatrices_a1: u64 = ((a1) as u64);
         let mut model: u64 = { let __t0 = self.ld::<u32>((shape_PsgBuildBoneMatrices_a1).wrapping_add(8)); self.ResolveGlobalPsxAddress(__t0) };
         let mut partCount: i32 = ((self.ld::<u8>((model).wrapping_add(3))) as i32);
@@ -6403,7 +6415,7 @@ let __t3: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0034_sub_18000CA80.cs
     pub fn SplitMeshPartVertices(&mut self, mut a1: i64, mut a2: u16, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("SplitMeshPartVertices"); }
+        sfx_fn!(self, "SplitMeshPartVertices", a1, a2, a3);
         let mut shape_PsgBuildBoneMatrices_a1: u64 = ((a1) as u64);
         let mut model: u64 = { let __t0 = self.ld::<u32>((shape_PsgBuildBoneMatrices_a1).wrapping_add(8)); self.ResolveGlobalPsxAddress(__t0) };
         let mut parts: u64 = { let __t1 = self.ld::<u32>((model).wrapping_add(16)); self.ResolveGlobalPsxAddress(__t1) };
@@ -6461,19 +6473,19 @@ let __t3: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0034_sub_18000CA80.cs
     pub fn prop__PrimitiveStrides(&mut self) -> Sp {
-        if self.tracing { self.trace("prop__PrimitiveStrides"); }
+        sfx_fn!(self, "prop__PrimitiveStrides");
 Sp(self.const_data(0, &[24, 20, 32, 24, 24, 20, 16, 12]), 8)
     }
 
     // u0034_sub_18000CA80.cs
     pub fn prop__PrimitiveCorners(&mut self) -> Sp {
-        if self.tracing { self.trace("prop__PrimitiveCorners"); }
+        sfx_fn!(self, "prop__PrimitiveCorners");
 Sp(self.const_data(1, &[4, 3, 4, 3, 4, 3, 4, 3]), 8)
     }
 
     // u0035_sub_180017DD0.cs
     pub fn ComputePsgVertexBytes(&mut self, mut a1: i64, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("ComputePsgVertexBytes"); }
+        sfx_fn!(self, "ComputePsgVertexBytes", a1, a2);
         let mut shape_ComputePsgVertexBytes_a1: u64 = ((a1) as u64);
         let mut ctx: i64 = ((0x180576a10u64) as i64);
         let mut model: u64 = (({ let __t0 = self.ld::<u32>((shape_ComputePsgVertexBytes_a1).wrapping_add(8)); self.PsxAddrToPtr(ctx, __t0) }) as u64);
@@ -6503,7 +6515,7 @@ Sp(self.const_data(1, &[4, 3, 4, 3, 4, 3, 4, 3]), 8)
 
     // u0036_PsgPartVertexPtr.cs
     pub fn GetSplitMdlVertex(&mut self, mut a1: i32, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("GetSplitMdlVertex"); }
+        sfx_fn!(self, "GetSplitMdlVertex", a1, a2);
         let mut slot: u64 = pa(0x180220230u64, (a1) as i64, 48);
         if (((((self.ld::<u8>((slot).wrapping_add(32))) as i32) == 0i32) || (self.ld::<u64>(slot) == 0u64))) {
                 self.WriteAnsi(0x180220890u64, String::new());
@@ -6516,7 +6528,7 @@ Sp(self.const_data(1, &[4, 3, 4, 3, 4, 3, 4, 3]), 8)
 
     // u0036_PsgPartVertexPtr.cs
     pub fn PsgPartVertexPtr(&mut self, mut a1: i64, mut a2: u16, mut a3: u64, mut a4: u64, mut a5: i32) -> i64 {
-        if self.tracing { self.trace("PsgPartVertexPtr"); }
+        sfx_fn!(self, "PsgPartVertexPtr", a1, a2, a3, a4, a5);
         let mut shape_PsgBuildBoneMatrices_a1: u64 = ((a1) as u64);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut model: u64 = (({ let __t0 = self.ld::<u32>((shape_PsgBuildBoneMatrices_a1).wrapping_add(8)); self.PsxAddrToPtr(mapper, __t0) }) as u64);
@@ -6545,7 +6557,7 @@ Sp(self.const_data(1, &[4, 3, 4, 3, 4, 3, 4, 3]), 8)
 
     // u0036_PsgPartVertexPtr.cs
     pub fn GetMdlVertexPtr(&mut self, mut a1: i32, mut a2: u16, mut a3: u64, mut a4: u64, mut a5: i32) -> i64 {
-        if self.tracing { self.trace("GetMdlVertexPtr"); }
+        sfx_fn!(self, "GetMdlVertexPtr", a1, a2, a3, a4, a5);
         let mut slot: u64 = pa(0x180220230u64, (a1) as i64, 48);
         let mut handle: u64 = self.ld::<u64>(slot);
         if (((((self.ld::<u8>((slot).wrapping_add(32))) as i32) == 0i32) || (handle == 0u64))) {
@@ -6559,7 +6571,7 @@ Sp(self.const_data(1, &[4, 3, 4, 3, 4, 3, 4, 3]), 8)
 
     // u0037_sub_180018340.cs
     pub fn HostSendCommand0EMode0(&mut self, mut a1: i64, mut a2: u32, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("HostSendCommand0EMode0"); }
+        sfx_fn!(self, "HostSendCommand0EMode0", a1, a2, a3);
         return self.HostSendCommand0E(a1, 0u64, a2, a3);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -6567,7 +6579,7 @@ Sp(self.const_data(1, &[4, 3, 4, 3, 4, 3, 4, 3]), 8)
 
     // u0037_sub_180018340.cs
     pub fn HostSendCommand0EMode0FromBlock(&mut self, mut a1: i64, mut a2: i32, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("HostSendCommand0EMode0FromBlock"); }
+        sfx_fn!(self, "HostSendCommand0EMode0FromBlock", a1, a2, a3);
         return self.HostSendCommand0EFromBlock(a1, 0u64, a2, a3);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -6575,7 +6587,7 @@ Sp(self.const_data(1, &[4, 3, 4, 3, 4, 3, 4, 3]), 8)
 
     // u0037_sub_180018340.cs
     pub fn HostSendCommand0EMode2(&mut self, mut a1: i64, mut a2: u32, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("HostSendCommand0EMode2"); }
+        sfx_fn!(self, "HostSendCommand0EMode2", a1, a2, a3);
         return self.HostSendCommand0E(a1, 2u64, a2, a3);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -6583,7 +6595,7 @@ Sp(self.const_data(1, &[4, 3, 4, 3, 4, 3, 4, 3]), 8)
 
     // u0037_sub_180018340.cs
     pub fn HostSendCommand0EMode2FromBlock(&mut self, mut a1: i64, mut a2: i32, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("HostSendCommand0EMode2FromBlock"); }
+        sfx_fn!(self, "HostSendCommand0EMode2FromBlock", a1, a2, a3);
         return self.HostSendCommand0EFromBlock(a1, 2u64, a2, a3);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -6591,7 +6603,7 @@ Sp(self.const_data(1, &[4, 3, 4, 3, 4, 3, 4, 3]), 8)
 
     // u0037_sub_180018340.cs
     pub fn HostSendCommand0E(&mut self, mut a1: i64, mut mode: u64, mut payload: u32, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("HostSendCommand0E"); }
+        sfx_fn!(self, "HostSendCommand0E", a1, mode, payload, a3);
         let mut entry: i64 = self.PsxGetContextQword(((a1) as i32));
         if ((self.ld::<u64>(0x1801c1de8u64) != 0u64)) {
                 return { let __t0 = ((self.prop__HostCallback0E()) as i64); let __t1 = ((self.HostCommand0E(entry)) as u64); self.InvokeBattleCallback(__t0, __t1, mode, ((payload) as u64), 0u64, 0u64, ((a3) as u64)) };
@@ -6603,7 +6615,7 @@ Sp(self.const_data(1, &[4, 3, 4, 3, 4, 3, 4, 3]), 8)
 
     // u0037_sub_180018340.cs
     pub fn HostSendCommand0EFromBlock(&mut self, mut a1: i64, mut mode: u64, mut a2: i32, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("HostSendCommand0EFromBlock"); }
+        sfx_fn!(self, "HostSendCommand0EFromBlock", a1, mode, a2, a3);
         let mut entry: i64 = self.PsxGetContextQword(((a1) as i32));
         let mut block: u64 = { let __t0 = { let __a: u64 = pa((((self.ld::<i64>(0x180066c68u64)) as u64)), (3i32) as i64, 4); self.ld::<u32>(__a) }; self.ResolveGlobalPsxAddress(__t0) };
         let mut result: i64 = ((self.ld::<u64>(0x1801c1de8u64)) as i64);
@@ -6618,7 +6630,7 @@ Sp(self.const_data(1, &[4, 3, 4, 3, 4, 3, 4, 3]), 8)
 
     // u0037_sub_180018340.cs
     pub fn HostCommand0E(&mut self, mut entry: i64) -> u32 {
-        if self.tracing { self.trace("HostCommand0E"); }
+        sfx_fn!(self, "HostCommand0E", entry);
         return (if ((entry != 0i64)) { (((self.ld::<u16>(((((entry).wrapping_add(0x18i64))) as u64))) as u32) | 0xe000000u32) } else { 0xe000000u32 });
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -6626,13 +6638,13 @@ Sp(self.const_data(1, &[4, 3, 4, 3, 4, 3, 4, 3]), 8)
 
     // u0037_sub_180018340.cs
     pub fn prop__HostCallback0E(&mut self) -> u64 {
-        if self.tracing { self.trace("prop__HostCallback0E"); }
+        sfx_fn!(self, "prop__HostCallback0E");
 self.ld::<u64>(0x1801c1de8u64)
     }
 
     // u0038_sub_1800185B0.cs
     pub fn GetSummonBonePos(&mut self, mut a1: i32, mut a2: i32, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("GetSummonBonePos"); }
+        sfx_fn!(self, "GetSummonBonePos", a1, a2, a3);
         let mut model: i64 = self.SummonModelOrHang(a1, String::from("Hi_GetSummonBonePos () \n id:{0} can not use!"));
         let mut bone: i64 = (0x20i64).wrapping_mul(((a2) as i64));
         { let __t0: u64 = pa(a3, (0i32) as i64, 2); let __t1: u16 = { let __a: u64 = (((((bone).wrapping_add(self.ld::<i64>(((((model).wrapping_add(0x38i64))) as u64)))).wrapping_add(0x14i64))) as u64); self.ld::<u16>(__a) }; { let __a = __t0; let __v = __t1; self.st::<u16>(__a, __v); };  };
@@ -6646,7 +6658,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0038_sub_1800185B0.cs
     pub fn GetSummonBoneMatrix(&mut self, mut a1: i32, mut a2: i32, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("GetSummonBoneMatrix"); }
+        sfx_fn!(self, "GetSummonBoneMatrix", a1, a2, a3);
         let mut model: i64 = self.SummonModelOrHang(a1, String::from("Hi_GetSummonBoneMatrix () \n id:{0} can not use!"));
         let mut result: i64 = self.ld::<i64>(((((model).wrapping_add(0x38i64))) as u64));
         let mut bone: i64 = (0x20i64).wrapping_mul(((a2) as i64));
@@ -6658,7 +6670,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0038_sub_1800185B0.cs
     pub fn ShowSummonModelMesh(&mut self, mut a1: i32, mut a2: i8) -> i64 {
-        if self.tracing { self.trace("ShowSummonModelMesh"); }
+        sfx_fn!(self, "ShowSummonModelMesh", a1, a2);
         let mut model: i64 = self.SummonModelOrHang(a1, String::from("Hi_ShowSummonModelMesh () \n id:{0} can not use!"));
         let mut mask: u32 = (!((1u32).wrapping_shl((((a2) as i32)) as u32)));
         { let __t0: u64 = ((((model).wrapping_add(0x20i64))) as u64); let __t1: u32 = (self.ld::<u32>(__t0) & mask); { let __a = __t0; let __v = __t1; self.st::<u32>(__a, __v); };  };
@@ -6669,7 +6681,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0038_sub_1800185B0.cs
     pub fn HideSummonModelMesh(&mut self, mut a1: i32, mut a2: i8) -> i64 {
-        if self.tracing { self.trace("HideSummonModelMesh"); }
+        sfx_fn!(self, "HideSummonModelMesh", a1, a2);
         let mut model: i64 = self.SummonModelOrHang(a1, String::from("Hi_HideSummonModelMesh () \n id:{0} can not use!"));
         let mut bit: u32 = (1u32).wrapping_shl((((a2) as i32)) as u32);
         { let __t0: u64 = ((((model).wrapping_add(0x20i64))) as u64); let __t1: u32 = (self.ld::<u32>(__t0) | bit); { let __a = __t0; let __v = __t1; self.st::<u32>(__a, __v); };  };
@@ -6680,7 +6692,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0038_sub_1800185B0.cs
     pub fn StartSummonTexAnim(&mut self, mut a1: i32, mut a2: i32, mut a3: i8) -> i64 {
-        if self.tracing { self.trace("StartSummonTexAnim"); }
+        sfx_fn!(self, "StartSummonTexAnim", a1, a2, a3);
         let mut model: i64 = self.SummonModelOrHang(a1, String::from("Hi_StartSummonTexAnim () \n id:{0} can not use!"));
         let mut entry: i64 = (0x18i64).wrapping_mul(((a2) as i64));
         let mut flags: u64 = (((((self.ld::<i64>(((((model).wrapping_add(0x70i64))) as u64))).wrapping_add(entry)).wrapping_add(8i64))) as u64);
@@ -6694,7 +6706,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0038_sub_1800185B0.cs
     pub fn StopSummonTexAnim(&mut self, mut a1: i32, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("StopSummonTexAnim"); }
+        sfx_fn!(self, "StopSummonTexAnim", a1, a2);
         let mut model: i64 = self.SummonModelOrHang(a1, String::from("Hi_StopSummonTexAnim () \n id:{0} can not use!"));
         let mut result: i64 = self.ld::<i64>(((((model).wrapping_add(0x70i64))) as u64));
         { let __t0: u64 = (((((result).wrapping_add((0x18i64).wrapping_mul(((a2) as i64)))).wrapping_add(8i64))) as u64); let __t1: u8 = (((((self.ld::<u8>(__t0)) as i32) & 0xfci32)) as u8); { let __a = __t0; let __v = __t1; self.st::<u8>(__a, __v); };  };
@@ -6705,7 +6717,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0038_sub_1800185B0.cs
     pub fn SummonModelOrHang(&mut self, mut id: i32, mut format: String) -> i64 {
-        if self.tracing { self.trace("SummonModelOrHang"); }
+        sfx_fn!(self, "SummonModelOrHang", id, format);
         let mut slot: u64 = pa(0x180220830u64, (id) as i64, 88);
         let mut model: i64 = 0i64;
         if (((((self.ld::<u8>((slot).wrapping_add(80))) as i32) == 0i32) || (({  let __t0: i64 = ((self.ld::<u64>(slot)) as i64); model = __t0; __t0 }) == 0i64))) {
@@ -6719,7 +6731,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0039_sub_18000C880.cs
     pub fn PsxObjectSetBlendMode(&mut self, mut a1: i64, mut a2: u16) -> () {
-        if self.tracing { self.trace("PsxObjectSetBlendMode"); }
+        sfx_fn!(self, "PsxObjectSetBlendMode", a1, a2);
         let mut shape_PsgBuildBoneMatrices_a1: u64 = ((a1) as u64);
         if ((((((self.ld::<u8>(shape_PsgBuildBoneMatrices_a1)) as i32) & 0x10i32)) != 0i32)) {
                 return;
@@ -6805,7 +6817,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0039_sub_18000C880.cs
     pub fn SetBlendBits(&mut self, mut primitive: i64, mut tpageOffset: i32, mut mode: u16) -> () {
-        if self.tracing { self.trace("SetBlendBits"); }
+        sfx_fn!(self, "SetBlendBits", primitive, tpageOffset, mode);
         { let __t0: u64 = ((((primitive).wrapping_add(((tpageOffset) as i64)))) as u64); let __t1: u16 = (((((self.ld::<u16>(__t0)) as i32) & 0xff9fi32)) as u16); { let __a = __t0; let __v = __t1; self.st::<u16>(__a, __v); };  };
         { let __t2: u64 = ((((primitive).wrapping_add(7i64))) as u64); let __t3: u8 = (((((self.ld::<u8>(__t2)) as i32) | 2i32)) as u8); { let __a = __t2; let __v = __t3; self.st::<u8>(__a, __v); };  };
         { let __t4: u64 = ((((primitive).wrapping_add(((tpageOffset) as i64)))) as u64); let __t5: u16 = (((((self.ld::<u16>(__t4)) as i32) | ((mode) as i32))) as u16); { let __a = __t4; let __v = __t5; self.st::<u16>(__a, __v); };  };
@@ -6813,7 +6825,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0040_sub_180018990.cs
     pub fn HiModifyEffModelAbr(&mut self, mut a1: i32, mut a2: i32) -> () {
-        if self.tracing { self.trace("HiModifyEffModelAbr"); }
+        sfx_fn!(self, "HiModifyEffModelAbr", a1, a2);
         if ((a2 == 0xffi32)) {
                 return;
         }
@@ -6828,7 +6840,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0041_TintObjectPrims.cs
     pub fn ColorAddClamp(&mut self, mut a1: i32, mut a2: i16, mut a3: i16, mut a4: i16) -> i64 {
-        if self.tracing { self.trace("ColorAddClamp"); }
+        sfx_fn!(self, "ColorAddClamp", a1, a2, a3, a4);
         let mut b: i16 = ((((((((((a1).wrapping_shr((0x10i32) as u32))) as u8)) as i32)).wrapping_add(((a4) as i32)))) as i16);
         let mut g: i16 = ((((((((((a1).wrapping_shr((8i32) as u32))) as u8)) as i32)).wrapping_add(((a3) as i32)))) as i16);
         let mut r: i16 = ((((((((a1) as u8)) as i32)).wrapping_add(((a2) as i32)))) as i16);
@@ -6860,7 +6872,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0041_TintObjectPrims.cs
     pub fn TintObjectPrims(&mut self, mut a1: i64, mut a2: u16, mut a3: u16, mut a4: u16) -> () {
-        if self.tracing { self.trace("TintObjectPrims"); }
+        sfx_fn!(self, "TintObjectPrims", a1, a2, a3, a4);
         let mut shape_PsgBuildBoneMatrices_a1: u64 = ((a1) as u64);
         if ((((((self.ld::<u8>(shape_PsgBuildBoneMatrices_a1)) as i32) & 0x10i32)) != 0i32)) {
                 return;
@@ -6961,20 +6973,20 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0041_TintObjectPrims.cs
     pub fn TintObjectPrims__Tint(&mut self, mut prim: u64, mut offset: i32, mut dr: i16, mut dg: i16, mut db: i16) -> () {
-        if self.tracing { self.trace("TintObjectPrims__Tint"); }
+        sfx_fn!(self, "TintObjectPrims__Tint", prim, offset, dr, dg, db);
         { let __t0: u64 = (pa(prim, (offset) as i64, 1)); let __t2: u32 = (({ let __t1 = self.ld::<i32>((pa(prim, (offset) as i64, 1))); self.ColorAddClamp(__t1, dr, dg, db) }) as u32); { let __a = __t0; let __v = __t2; self.st::<u32>(__a, __v); };  };
     }
 
     // u0042_ModifySummonModelRgb.cs
     pub fn ModifyEffModelRgb(&mut self, mut a1: i32, mut a2: u16, mut a3: u16, mut a4: u16) -> () {
-        if self.tracing { self.trace("ModifyEffModelRgb"); }
+        sfx_fn!(self, "ModifyEffModelRgb", a1, a2, a3, a4);
         let mut slot: u64 = self.EffModelSlotOrHang(a1, String::from("Hi_ModifyEffModelRGB () \n id:{0} can not use!"));
         { let __t0 = ((self.ld::<u64>(slot)) as i64); self.TintObjectPrims(__t0, a2, a3, a4) };
     }
 
     // u0042_ModifySummonModelRgb.cs
     pub fn SetEffModelOffset(&mut self, mut a1: i32, mut a2: i16) -> u64 {
-        if self.tracing { self.trace("SetEffModelOffset"); }
+        sfx_fn!(self, "SetEffModelOffset", a1, a2);
         let mut slot: u64 = self.EffModelSlotOrHang(a1, String::from("Hi_SetEffModelOffset () \n id:{0} can not use!"));
         { let __t0: u64 = (pa(slot, (0x26i32) as i64, 1)); let __t1: i16 = a2; { let __a = __t0; let __v = __t1; self.st::<i16>(__a, __v); };  };
         return 0x180220230u64;
@@ -6984,7 +6996,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0042_ModifySummonModelRgb.cs
     pub fn SetEffModelSlice(&mut self, mut a1: i32, mut a2: i16) -> u64 {
-        if self.tracing { self.trace("SetEffModelSlice"); }
+        sfx_fn!(self, "SetEffModelSlice", a1, a2);
         let mut slot: u64 = self.EffModelSlotOrHang(a1, String::from("Hi_SetEffModelSlice () \n id:{0} can not use!"));
         { let __t0: u64 = (slot).wrapping_add(33); let __t1: u8 = 1u8; { let __a = __t0; let __v = __t1; self.st::<u8>(__a, __v); };  };
         { let __t2: u64 = (slot).wrapping_add(40); let __t3: u16 = ((a2) as u16); { let __a = __t2; let __v = __t3; self.st::<u16>(__a, __v); };  };
@@ -6995,7 +7007,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0042_ModifySummonModelRgb.cs
     pub fn ModifySummonModelAbr(&mut self, mut a1: i32, mut a2: i32) -> () {
-        if self.tracing { self.trace("ModifySummonModelAbr"); }
+        sfx_fn!(self, "ModifySummonModelAbr", a1, a2);
         if ((a2 != 0xffi32)) {
                 let mut model: i64 = self.SummonModelOrHang(a1, String::from("Hi_ModifySummonModelAbr () \n id:{0} can not use!"));
                 self.PsxObjectSetBlendMode(model, ((((0x20i32).wrapping_mul(a2))) as u16));
@@ -7004,14 +7016,14 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0042_ModifySummonModelRgb.cs
     pub fn ModifySummonModelRgb(&mut self, mut a1: i32, mut a2: u16, mut a3: u16, mut a4: u16) -> () {
-        if self.tracing { self.trace("ModifySummonModelRgb"); }
+        sfx_fn!(self, "ModifySummonModelRgb", a1, a2, a3, a4);
         let mut model: i64 = self.SummonModelOrHang(a1, String::from("Hi_ModifySummonModelRGB () \n id:{0} can not use!"));
         self.TintObjectPrims(model, a2, a3, a4);
     }
 
     // u0042_ModifySummonModelRgb.cs
     pub fn EffModelSlotOrHang(&mut self, mut id: i32, mut format: String) -> u64 {
-        if self.tracing { self.trace("EffModelSlotOrHang"); }
+        sfx_fn!(self, "EffModelSlotOrHang", id, format);
         let mut slot: u64 = pa(0x180220230u64, (id) as i64, 48);
         if (((((self.ld::<u8>((slot).wrapping_add(32))) as i32) == 0i32) || (self.ld::<u64>(slot) == 0u64))) {
                 self.WriteAnsi(0x180220890u64, String::new());
@@ -7024,7 +7036,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0043_PsgHandlePartCount.cs
     pub fn HostObjCmd1A(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("HostObjCmd1A"); }
+        sfx_fn!(self, "HostObjCmd1A", a1);
         let mut obj: i64 = self.PsxGetContextQword(((a1) as i32));
         let mut callback: u64 = self.ld::<u64>(0x1801c1de8u64);
         if ((callback == 0u64)) {
@@ -7038,7 +7050,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0043_PsgHandlePartCount.cs
     pub fn PsgHandlePartCount(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("PsgHandlePartCount"); }
+        sfx_fn!(self, "PsgHandlePartCount", a1);
         let mut shape_PsgHandlePartCount_a1: u64 = ((a1) as u64);
         let mut model: u64 = (({ let __t0 = self.ld::<u32>((shape_PsgHandlePartCount_a1).wrapping_add(8)); self.PsxAddrToPtr(((0x180576a10u64) as i64), __t0) }) as u64);
         return ((self.ld::<u8>((model).wrapping_add(3))) as i64);
@@ -7048,7 +7060,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0044_EffModelPartCount.cs
     pub fn EffModelPartCount(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("EffModelPartCount"); }
+        sfx_fn!(self, "EffModelPartCount", a1);
         let mut slot: u64 = self.EffModelSlotOrHang(a1, String::from("Hi_SplitMdlVertex () \n id:{0} can not use!"));
         return { let __t0 = ((self.ld::<u64>(slot)) as i64); self.PsgHandlePartCount(__t0) };
         #[allow(unreachable_code)]
@@ -7057,7 +7069,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0045_sub_180044E80.cs
     pub fn FillIdTable435(&mut self, mut a1: u64) -> i64 {
-        if self.tracing { self.trace("FillIdTable435"); }
+        sfx_fn!(self, "FillIdTable435", a1);
         if ((self.ld::<i32>(0x1803678e8u64) == 0x1b3i32)) {
                 { let __t0: u64 = pa(a1, (0i32) as i64, 2); let __t1: u16 = 0x80u16; { let __a = __t0; let __v = __t1; self.st::<u16>(__a, __v); };  };
                 { let __t2: u64 = pa(a1, (2i32) as i64, 2); let __t3: u16 = 0x81u16; { let __a = __t2; let __v = __t3; self.st::<u16>(__a, __v); };  };
@@ -7074,7 +7086,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0045_sub_180044E80.cs
     pub fn HostObjCmd0C(&mut self, mut a1: i64, mut a2: u8) -> i64 {
-        if self.tracing { self.trace("HostObjCmd0C"); }
+        sfx_fn!(self, "HostObjCmd0C", a1, a2);
         return self.HostObjFlaggedCommand(a1, ((a2) as u64));
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -7082,7 +7094,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0045_sub_180044E80.cs
     pub fn HostObjCmd0CIfFlag(&mut self, mut a1: i64, mut a2: u8) -> i64 {
-        if self.tracing { self.trace("HostObjCmd0CIfFlag"); }
+        sfx_fn!(self, "HostObjCmd0CIfFlag", a1, a2);
         let mut index: u32 = ((a1) as u32);
         let mut result: i64 = self.PsxGetContextQword((if ((index == 0xffu32)) { 0i32 } else { ((a1) as i32) }));
         if ((((self.ld::<u8>(((((result).wrapping_add(0x10i64))) as u64))) as i32) != 0i32)) {
@@ -7095,7 +7107,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0045_sub_180044E80.cs
     pub fn HostObjCmd0CReset(&mut self, mut a1: i64, mut a2: i8) -> i64 {
-        if self.tracing { self.trace("HostObjCmd0CReset"); }
+        sfx_fn!(self, "HostObjCmd0CReset", a1, a2);
         let mut index: u32 = ((a1) as u32);
         let mut result: i64 = self.HostObjCmd0C(a1, 0u8);
         if ((((a2) as i32) != 0i32)) {
@@ -7111,7 +7123,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0045_sub_180044E80.cs
     pub fn HostObjCmd0CU32(&mut self, mut a1: i64, mut a2: u32) -> i64 {
-        if self.tracing { self.trace("HostObjCmd0CU32"); }
+        sfx_fn!(self, "HostObjCmd0CU32", a1, a2);
         return self.HostObjFlaggedCommand(a1, ((a2) as u64));
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -7119,7 +7131,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0045_sub_180044E80.cs
     pub fn HostObjCmd0B(&mut self, mut a1: i64, mut a2: u32) -> i64 {
-        if self.tracing { self.trace("HostObjCmd0B"); }
+        sfx_fn!(self, "HostObjCmd0B", a1, a2);
         return self.HostObjSimpleCommand(a1, 0xb000000u32, a2);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -7127,7 +7139,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0045_sub_180044E80.cs
     pub fn HostObjCmd09(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("HostObjCmd09"); }
+        sfx_fn!(self, "HostObjCmd09", a1);
         let mut obj: i64 = self.PsxGetContextQword(((a1) as i32));
         if ((self.ld::<u64>(0x1801c1de8u64) == 0u64)) {
                 return 1i64;
@@ -7139,7 +7151,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0045_sub_180044E80.cs
     pub fn HostObjCmd0A(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("HostObjCmd0A"); }
+        sfx_fn!(self, "HostObjCmd0A", a1);
         let mut obj: i64 = self.PsxGetContextQword(((a1) as i32));
         if ((self.ld::<u64>(0x1801c1de8u64) == 0u64)) {
                 return 0i64;
@@ -7151,7 +7163,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0045_sub_180044E80.cs
     pub fn HostQueryObjPosition(&mut self, mut a1: i64, mut a2: i64) -> i64 {
-        if self.tracing { self.trace("HostQueryObjPosition"); }
+        sfx_fn!(self, "HostQueryObjPosition", a1, a2);
         let mut result: i64 = ((self.ld::<u64>(0x1801c1de8u64)) as i64);
         let mut queryE: bool = false;
         if ((result != 0i64)) {
@@ -7178,7 +7190,7 @@ self.ld::<u64>(0x1801c1de8u64)
 
     // u0045_sub_180044E80.cs
     pub fn HostSetObjRotation(&mut self, mut a1: i32, mut a2: i64) -> i64 {
-        if self.tracing { self.trace("HostSetObjRotation"); }
+        sfx_fn!(self, "HostSetObjRotation", a1, a2);
         let mut obj: i64 = self.PsxGetContextQword(a1);
         let mut result: i64 = ((self.ld::<u64>(0x1801c1de8u64)) as i64);
         if ((result != 0i64)) {
@@ -7203,7 +7215,7 @@ self.ld::<u64>(0x1801c1de8u64)
         __r
     }
     fn HostObjSetFacing__body(&mut self, mut a1: i64, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("HostObjSetFacing"); }
+        sfx_fn!(self, "HostObjSetFacing", a1, a2);
         let mut index: u32 = ((a1) as u32);
         let mut result: i64 = self.PsxGetContextQword(((a1) as i32));
         let mut mode: u64 = 0u64;
@@ -7251,7 +7263,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0045_sub_180044E80.cs
     pub fn HostObjCmd0DOn(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("HostObjCmd0DOn"); }
+        sfx_fn!(self, "HostObjCmd0DOn", a1);
         let mut obj: i64 = self.PsxGetContextQword(((a1) as i32));
         if ((self.ld::<u64>(0x1801c1de8u64) == 0u64)) {
                 return 0i64;
@@ -7263,7 +7275,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0045_sub_180044E80.cs
     pub fn HostObjCmd0D(&mut self, mut a1: i64, mut a2: u32) -> i64 {
-        if self.tracing { self.trace("HostObjCmd0D"); }
+        sfx_fn!(self, "HostObjCmd0D", a1, a2);
         return self.HostObjSimpleCommand(a1, 0xd000000u32, a2);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -7271,7 +7283,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0045_sub_180044E80.cs
     pub fn HostObjCmd12(&mut self, mut a1: i64, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("HostObjCmd12"); }
+        sfx_fn!(self, "HostObjCmd12", a1, a2);
         return self.HostObjSimpleCommand(a1, 0x12000000u32, (if ((a2 == 0i32)) { 1u32 } else { 0u32 }));
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -7279,7 +7291,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0045_sub_180044E80.cs
     pub fn HostObjCmd13(&mut self, mut a1: i64, mut a2: u32) -> i64 {
-        if self.tracing { self.trace("HostObjCmd13"); }
+        sfx_fn!(self, "HostObjCmd13", a1, a2);
         return self.HostObjSimpleCommand(a1, 0x13000000u32, a2);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -7287,7 +7299,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0045_sub_180044E80.cs
     pub fn HostObjQuery14IsZero(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("HostObjQuery14IsZero"); }
+        sfx_fn!(self, "HostObjQuery14IsZero", a1);
         let mut obj: i64 = self.PsxGetContextQword(((a1) as i32));
         if ((self.ld::<u64>(0x1801c1de8u64) == 0u64)) {
                 return 1i64;
@@ -7299,7 +7311,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0045_sub_180044E80.cs
     pub fn VecDistance3(&mut self, mut a1: u64, mut a2: u64) -> i64 {
-        if self.tracing { self.trace("VecDistance3"); }
+        sfx_fn!(self, "VecDistance3", a1, a2);
         let mut dx: i32 = (((self.ld::<i16>(pa(a2, (0i32) as i64, 2))) as i32)).wrapping_sub(((self.ld::<i16>(pa(a1, (0i32) as i64, 2))) as i32));
         let mut dy: i32 = (((self.ld::<i16>(pa(a2, (1i32) as i64, 2))) as i32)).wrapping_sub(((self.ld::<i16>(pa(a1, (1i32) as i64, 2))) as i32));
         let mut dz: i32 = (((self.ld::<i16>(pa(a2, (2i32) as i64, 2))) as i32)).wrapping_sub(((self.ld::<i16>(pa(a1, (2i32) as i64, 2))) as i32));
@@ -7311,7 +7323,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0045_sub_180044E80.cs
     pub fn PsxRandRange(&mut self, mut a1: u32, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("PsxRandRange"); }
+        sfx_fn!(self, "PsxRandRange", a1, a2);
         if ((a1 == ((a2) as u32))) {
                 return ((a1) as i64);
         }
@@ -7324,7 +7336,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0045_sub_180044E80.cs
     pub fn PsxRandScatterVec(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("PsxRandScatterVec"); }
+        sfx_fn!(self, "PsxRandScatterVec", a1);
         let mut product: i32 = (0x41c64e6di32).wrapping_mul(self.ld::<i32>(0x1803231dcu64));
         let mut counter: i32 = (((((self.ld::<i32>(0x1803231e8u64)) as i8)) as i32)).wrapping_add(1i32);
         { let __t0: u64 = ((((a1).wrapping_add(4i64))) as u64); let __t1: u16 = 0u16; { let __a = __t0; let __v = __t1; self.st::<u16>(__a, __v); };  };
@@ -7344,7 +7356,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0045_sub_180044E80.cs
     pub fn HostObjFlaggedCommand(&mut self, mut a1: i64, mut argument: u64) -> i64 {
-        if self.tracing { self.trace("HostObjFlaggedCommand"); }
+        sfx_fn!(self, "HostObjFlaggedCommand", a1, argument);
         let mut index: u32 = ((a1) as u32);
         let mut result: i64 = self.PsxGetContextQword((if ((index == 0xffu32)) { 0i32 } else { ((a1) as i32) }));
         if ((((self.ld::<u8>(((((result).wrapping_add(0x10i64))) as u64))) as i32) != 0i32)) {
@@ -7360,7 +7372,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0045_sub_180044E80.cs
     pub fn HostObjSimpleCommand(&mut self, mut a1: i64, mut command: u32, mut argument: u32) -> i64 {
-        if self.tracing { self.trace("HostObjSimpleCommand"); }
+        sfx_fn!(self, "HostObjSimpleCommand", a1, command, argument);
         let mut result: i64 = self.PsxGetContextQword(((a1) as i32));
         if ((self.ld::<u64>(0x1801c1de8u64) != 0u64)) {
                 return { let __t0 = self.ObjCommand(result, command); self.HostObjCallback(__t0, ((argument) as u64), 0u64, 0u64, 0u32, 0u64) };
@@ -7372,7 +7384,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0045_sub_180044E80.cs
     pub fn HostObjCallback(&mut self, mut code: u64, mut a: u64, mut b: u64, mut c: u64, mut d: u32, mut e: u64) -> i64 {
-        if self.tracing { self.trace("HostObjCallback"); }
+        sfx_fn!(self, "HostObjCallback", code, a, b, c, d, e);
         let mut callback: u64 = self.ld::<u64>(0x1801c1de8u64);
         return self.InvokeBattleCallback(((callback) as i64), code, a, b, c, ((d) as u64), e);
         #[allow(unreachable_code)]
@@ -7381,7 +7393,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0045_sub_180044E80.cs
     pub fn Cvttsd2si(&mut self, mut value: f64) -> i32 {
-        if self.tracing { self.trace("Cvttsd2si"); }
+        sfx_fn!(self, "Cvttsd2si", value);
         return (if ({ let __t0: f64 = value; (__t0 >= f64::from_bits(0xc1e0000000000000u64)) && (__t0 < f64::from_bits(0x41e0000000000000u64)) }) { ((value) as i32) } else { i32::MIN });
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -7389,7 +7401,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0046_GteGplSf0.cs
     pub fn GteGplSf0(&mut self) -> i64 {
-        if self.tracing { self.trace("GteGplSf0"); }
+        sfx_fn!(self, "GteGplSf0");
         let mut ir0: i16 = ((self.ld::<i32>(0x180211fe0u64)) as i16);
         let mut ir23: u64 = 0x180211fe8u64;
         let mut mac1: i32 = ((((ir0) as i32)).wrapping_mul(((((self.ld::<i32>(0x180211fe4u64)) as i16)) as i32))).wrapping_add(self.ld::<i32>(0x180212024u64));
@@ -7405,7 +7417,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0046_GteGplSf0.cs
     pub fn LookAnglesBetween(&mut self, mut a1: u64, mut a2: u64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("LookAnglesBetween"); }
+        sfx_fn!(self, "LookAnglesBetween", a1, a2, a3);
         let mut y1: i32 = ((self.ld::<i16>(pa(a1, (1i32) as i64, 2))) as i32);
         let mut y2: i32 = ((self.ld::<i16>(pa(a2, (1i32) as i64, 2))) as i32);
         let mut dx: i32 = (((self.ld::<i16>(pa(a2, (0i32) as i64, 2))) as i32)).wrapping_sub(((self.ld::<i16>(pa(a1, (0i32) as i64, 2))) as i32));
@@ -7426,7 +7438,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0046_GteGplSf0.cs
     pub fn GteIntplScalar(&mut self, mut a1: i32, mut a2: i32, mut a3: i32) -> i64 {
-        if self.tracing { self.trace("GteIntplScalar"); }
+        sfx_fn!(self, "GteIntplScalar", a1, a2, a3);
         {  let __t0: i32 = a3; { let __a = 0x180211fe0u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i32 = a1; { let __a = 0x180211fe4u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
         {  let __t2: i32 = a2; { let __a = 0x180211f94u64; let __v = __t2; self.st::<i32>(__a, __v); };  };
@@ -7438,7 +7450,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0046_GteGplSf0.cs
     pub fn LerpIntRatio(&mut self, mut a1: i32, mut a2: i32, mut a3: i32, mut a4: i32) -> i64 {
-        if self.tracing { self.trace("LerpIntRatio"); }
+        sfx_fn!(self, "LerpIntRatio", a1, a2, a3, a4);
         let mut t: f64 = (((a3) as f64) / ((a4) as f64));
         return ((((self.Cvttsd2si(((((f64::from_bits(0x3ff0000000000000u64) - t)) * ((a1) as f64)) + (((a2) as f64) * t)))) as u32)) as i64);
         #[allow(unreachable_code)]
@@ -7447,7 +7459,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0046_GteGplSf0.cs
     pub fn GteIntplVector(&mut self, mut a1: u64, mut a2: u64, mut a3: i32, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("GteIntplVector"); }
+        sfx_fn!(self, "GteIntplVector", a1, a2, a3, a4);
         {  let __t0: i32 = a3; { let __a = 0x180211fe0u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i32 = ((self.ld::<i16>(pa(a1, (0i32) as i64, 2))) as i32); { let __a = 0x180211fe4u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
         let mut ir23: u64 = 0x180211fe8u64;
@@ -7469,7 +7481,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0047_ParticleStepMotion.cs
     pub fn ParticleStepMotion(&mut self, mut a1: u64, mut a2: i16, mut a3: u64, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("ParticleStepMotion"); }
+        sfx_fn!(self, "ParticleStepMotion", a1, a2, a3, a4);
         let mut obj: u32 = ((self.PsxAddrMapperRegister(((0x180576a10u64) as i64), a1)) as u32);
         let mut add: u32 = ((self.PsxAddrMapperRegister(((0x180576a10u64) as i64), a3)) as u32);
         let mut output: u32 = ((self.PsxAddrMapperRegister(((0x180576a10u64) as i64), a4)) as u32);
@@ -7522,7 +7534,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxUpdateKeyframeTracks__body(&mut self, mut a1: i64, mut a2: i64) -> i64 {
-        if self.tracing { self.trace("SfxUpdateKeyframeTracks"); }
+        sfx_fn!(self, "SfxUpdateKeyframeTracks", a1, a2);
         let mut track: u64 = self.ld::<u64>(((((a2).wrapping_add(0x10i64))) as u64));
         let blend: u64 = self.salloc(4);
 { let __v = 0i32; self.st::<i32>(blend, __v); }
@@ -7562,7 +7574,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0048_SfxUpdateKeyframeTracks.cs
     pub fn SfxUpdateKeyframeTracksStep(&mut self, mut track: u64, mut index: i32, mut blend: u64) -> () {
-        if self.tracing { self.trace("SfxUpdateKeyframeTracksStep"); }
+        sfx_fn!(self, "SfxUpdateKeyframeTracksStep", track, index, blend);
         let mut key: u64 = { let __t0 = self.ld::<u32>((pa(track, (0x24i32) as i64, 1))); self.ResolveGlobalPsxAddress(__t0) };
         let mut key2: u64 = key;
         let mut frame: i32 = ((self.ld::<i16>((pa(track, (0x38i32) as i64, 1)))) as i32);
@@ -7591,7 +7603,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0048_SfxUpdateKeyframeTracks.cs
     pub fn SfxUpdateKeyframeTracksScale(&mut self, mut track: u64, mut key: u64, mut frame: i32, mut duration: i32, mut t: i32, mut blend: u64) -> () {
-        if self.tracing { self.trace("SfxUpdateKeyframeTracksScale"); }
+        sfx_fn!(self, "SfxUpdateKeyframeTracksScale", track, key, frame, duration, t, blend);
         let mut key2: u64 = key;
         's0: {
             let __t1: i16 = self.ld::<i16>((key2).wrapping_add(4));
@@ -7635,7 +7647,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0048_SfxUpdateKeyframeTracks.cs
     pub fn SfxUpdateKeyframeTracksCursor(&mut self, mut track: u64, mut t: i32, mut blend: u64) -> () {
-        if self.tracing { self.trace("SfxUpdateKeyframeTracksCursor"); }
+        sfx_fn!(self, "SfxUpdateKeyframeTracksCursor", track, t, blend);
         let mut cursor: u64 = { let __t0 = self.ld::<u32>((pa(track, (0x18i32) as i64, 1))); self.ResolveGlobalPsxAddress(__t0) };
         if ((((self.ld::<i16>((pa(cursor, ((6i32) as i64).wrapping_neg(), 1)))) as i32) != 1i32)) {
                 return;
@@ -7659,7 +7671,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0048_SfxUpdateKeyframeTracks.cs
     pub fn SfxUpdateKeyframeTracksTransform(&mut self, mut track: u64, mut key: u64, mut t: i32, mut bfc: i32) -> i16 {
-        if self.tracing { self.trace("SfxUpdateKeyframeTracksTransform"); }
+        sfx_fn!(self, "SfxUpdateKeyframeTracksTransform", track, key, t, bfc);
         let mut key2: u64 = key;
         let mut cursor: u64 = { let __t0 = self.ld::<u32>((pa(track, (0x18i32) as i64, 1))); self.ResolveGlobalPsxAddress(__t0) };
         { let __t1 = ((self.ld::<i16>((pa(cursor, ((0xei32) as i64).wrapping_neg(), 1)))) as i32); let __t2 = ((self.ld::<i16>((pa(cursor, ((0xai32) as i64).wrapping_neg(), 1)))) as i32); let __t3 = ((self.ld::<i16>((key2).wrapping_add(22))) as i32); self.SfxUpdateKeyframeTracksIr(__t1, __t2, __t3) };
@@ -7696,7 +7708,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0048_SfxUpdateKeyframeTracks.cs
     pub fn SfxUpdateKeyframeTracksLink(&mut self, mut track: u64, mut t: i32, mut ir3: i16) -> i16 {
-        if self.tracing { self.trace("SfxUpdateKeyframeTracksLink"); }
+        sfx_fn!(self, "SfxUpdateKeyframeTracksLink", track, t, ir3);
         let mut link: u64 = { let __t0 = self.ld::<u32>((pa(track, (4i32) as i64, 1))); self.ResolveGlobalPsxAddress(__t0) };
         if ((link == 0u64)) {
                 return ir3;
@@ -7714,7 +7726,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0048_SfxUpdateKeyframeTracks.cs
     pub fn SfxUpdateKeyframeTracksColour(&mut self, mut track: u64, mut t: i32, mut bfc: i32, mut ir3: i16) -> () {
-        if self.tracing { self.trace("SfxUpdateKeyframeTracksColour"); }
+        sfx_fn!(self, "SfxUpdateKeyframeTracksColour", track, t, bfc, ir3);
         let mut address: u32 = self.ld::<u32>((pa(track, (0x24i32) as i64, 1)));
         let mut kind: i32 = { let __a: u64 = self.ResolveGlobalPsxAddress(address); self.ld::<i32>(__a) };
         if ((kind == 0i32)) {
@@ -7758,7 +7770,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0048_SfxUpdateKeyframeTracks.cs
     pub fn SfxUpdateKeyframeTracksSource(&mut self, mut track: u64, mut t: i32) -> () {
-        if self.tracing { self.trace("SfxUpdateKeyframeTracksSource"); }
+        sfx_fn!(self, "SfxUpdateKeyframeTracksSource", track, t);
         let mut source: u64 = { let __t0 = self.ld::<u32>(track); self.ResolveGlobalPsxAddress(__t0) };
         let mut source2: u64 = source;
         's1: {
@@ -7781,7 +7793,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0048_SfxUpdateKeyframeTracks.cs
     pub fn SfxUpdateKeyframeTracksIntplVector(&mut self, mut t: i32, mut ir: u64, mut fc: u64) -> i16 {
-        if self.tracing { self.trace("SfxUpdateKeyframeTracksIntplVector"); }
+        sfx_fn!(self, "SfxUpdateKeyframeTracksIntplVector", t, ir, fc);
         {  let __t0: i32 = t; { let __a = 0x180211fe0u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         { let __t1 = ((self.ld::<i16>(ir)) as i32); let __t2 = ((self.ld::<i16>((pa(ir, (2i32) as i64, 1)))) as i32); let __t3 = ((self.ld::<i16>((pa(ir, (4i32) as i64, 1)))) as i32); self.SfxUpdateKeyframeTracksIr(__t1, __t2, __t3) };
         { let __t4 = ((self.ld::<i16>(fc)) as i32); let __t5 = ((self.ld::<i16>((pa(fc, (2i32) as i64, 1)))) as i32); let __t6 = ((self.ld::<i16>((pa(fc, (4i32) as i64, 1)))) as i32); self.SfxUpdateKeyframeTracksFc(__t4, __t5, __t6) };
@@ -7793,7 +7805,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0048_SfxUpdateKeyframeTracks.cs
     pub fn SfxUpdateKeyframeTracksIntpl1(&mut self, mut t: i32, mut ir1: i32, mut rfc: i32) -> i32 {
-        if self.tracing { self.trace("SfxUpdateKeyframeTracksIntpl1"); }
+        sfx_fn!(self, "SfxUpdateKeyframeTracksIntpl1", t, ir1, rfc);
         {  let __t0: i32 = t; { let __a = 0x180211fe0u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i32 = ir1; { let __a = 0x180211fe4u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
         {  let __t2: i32 = rfc; { let __a = 0x180211f94u64; let __v = __t2; self.st::<i32>(__a, __v); };  };
@@ -7805,7 +7817,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0048_SfxUpdateKeyframeTracks.cs
     pub fn SfxUpdateKeyframeTracksIr(&mut self, mut ir1: i32, mut ir2: i32, mut ir3: i32) -> () {
-        if self.tracing { self.trace("SfxUpdateKeyframeTracksIr"); }
+        sfx_fn!(self, "SfxUpdateKeyframeTracksIr", ir1, ir2, ir3);
         {  let __t0: i32 = ir1; { let __a = 0x180211fe4u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i32 = ir2; { let __a = 0x180211fe8u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
         {  let __t2: i32 = ir3; { let __a = 0x180211fecu64; let __v = __t2; self.st::<i32>(__a, __v); };  };
@@ -7813,7 +7825,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0048_SfxUpdateKeyframeTracks.cs
     pub fn SfxUpdateKeyframeTracksPackMac12(&mut self) -> u32 {
-        if self.tracing { self.trace("SfxUpdateKeyframeTracksPackMac12"); }
+        sfx_fn!(self, "SfxUpdateKeyframeTracksPackMac12");
         return (((((self.ld::<i32>(0x180212024u64)) as u16)) as u32) | ((((((self.ld::<i32>(0x180212028u64)) as u16)) as u32)).wrapping_shl((0x10i32) as u32)));
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -7821,7 +7833,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0049_RotationToLookAngles.cs
     pub fn GteGpfSf0(&mut self) -> i64 {
-        if self.tracing { self.trace("GteGpfSf0"); }
+        sfx_fn!(self, "GteGpfSf0");
         let mut ir0: i16 = ((self.ld::<i32>(0x180211fe0u64)) as i16);
         let mut ir23: u64 = 0x180211fe8u64;
         let mut mac1: i32 = (((ir0) as i32)).wrapping_mul(((((self.ld::<i32>(0x180211fe4u64)) as i16)) as i32));
@@ -7837,7 +7849,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0049_RotationToLookAngles.cs
     pub fn SfxIndexedRecordPtr(&mut self, mut a1: i64, mut a2: i64) -> u64 {
-        if self.tracing { self.trace("SfxIndexedRecordPtr"); }
+        sfx_fn!(self, "SfxIndexedRecordPtr", a1, a2);
         let mut address: u32 = self.ld::<u32>(((((a2).wrapping_add(0x14i64))) as u64));
         if ((address == 0u32)) {
                 return 0u64;
@@ -7856,7 +7868,7 @@ let __t4: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn RotateDepthVector__body(&mut self, mut a1: u64, mut a2: i32, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("RotateDepthVector"); }
+        sfx_fn!(self, "RotateDepthVector", a1, a2, a3);
 let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
         let mut matrix: Sp = Sp(__t0, (0x10i32 as i64) as i32);
         let mut matrixAddress: u64 = (matrix).0;
@@ -7880,7 +7892,7 @@ let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
         __r
     }
     fn TransformPointByAngles__body(&mut self, mut a1: u64, mut a2: u64, mut a3: i32, mut a4: u64, mut a5: i32, mut a6: i16) -> i64 {
-        if self.tracing { self.trace("TransformPointByAngles"); }
+        sfx_fn!(self, "TransformPointByAngles", a1, a2, a3, a4, a5, a6);
         let mut angles: i32 = self.ld::<i32>(a4);
 let __t0: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
         let mut matrix: Sp = Sp(__t0, (0xai32 as i64) as i32);
@@ -7908,7 +7920,7 @@ let __t0: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
         __r
     }
     fn RotationToLookAngles__body(&mut self, mut a1: u64, mut a2: u64, mut a3: i16) -> i64 {
-        if self.tracing { self.trace("RotationToLookAngles"); }
+        sfx_fn!(self, "RotationToLookAngles", a1, a2, a3);
         let mut angles: i32 = self.ld::<i32>(a2);
 let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
         let mut matrix: Sp = Sp(__t0, (0x10i32 as i64) as i32);
@@ -7938,7 +7950,7 @@ let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0049_RotationToLookAngles.cs
     pub fn VectorToYawDistance(&mut self, mut a1: i64, mut a2: u64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("VectorToYawDistance"); }
+        sfx_fn!(self, "VectorToYawDistance", a1, a2, a3);
         let mut shape_VectorToYawDistance_a1: u64 = ((a1) as u64);
         let mut v0: u64 = 0x180211fc0u64;
         { let __t0: u64 = pa((v0), (0i32) as i64, 4); let __t1: u32 = self.ld::<u32>(shape_VectorToYawDistance_a1); { let __a = __t0; let __v = __t1; self.st::<u32>(__a, __v); };  };
@@ -7956,7 +7968,7 @@ let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0049_RotationToLookAngles.cs
     pub fn RotationToLookAnglesBuildMatrix(&mut self, mut matrix: Sp, mut z: i16, mut x: i16, mut y: i16) -> () {
-        if self.tracing { self.trace("RotationToLookAnglesBuildMatrix"); }
+        sfx_fn!(self, "RotationToLookAnglesBuildMatrix", matrix, z, x, y);
         let mut matrixAddress: u64 = (matrix).0;
         {
         let mut i: i32 = 0i32;
@@ -7978,14 +7990,14 @@ let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0049_RotationToLookAngles.cs
     pub fn RotationToLookAnglesLoadRotation(&mut self, mut matrix: u64) -> () {
-        if self.tracing { self.trace("RotationToLookAnglesLoadRotation"); }
+        sfx_fn!(self, "RotationToLookAnglesLoadRotation", matrix);
         {  let __t0: u128 = self.ld::<u128>(matrix); { let __a = 0x180211f40u64; let __v = __t0; self.st::<u128>(__a, __v); };  };
         {  let __t1: i32 = ((((self.ld::<i16>(pa(matrix, (8i32) as i64, 2))) as u16)) as i32); { let __a = 0x180211f50u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
     }
 
     // u0049_RotationToLookAngles.cs
     pub fn RotationToLookAnglesStoreMac(&mut self, mut target: u64) -> () {
-        if self.tracing { self.trace("RotationToLookAnglesStoreMac"); }
+        sfx_fn!(self, "RotationToLookAnglesStoreMac", target);
         { let __t0: u64 = pa(target, (0i32) as i64, 2); let __t1: u16 = ((self.ld::<i32>(0x180212024u64)) as u16); { let __a = __t0; let __v = __t1; self.st::<u16>(__a, __v); };  };
         { let __t2: u64 = pa(target, (1i32) as i64, 2); let __t3: u16 = ((self.ld::<i32>(0x180212028u64)) as u16); { let __a = __t2; let __v = __t3; self.st::<u16>(__a, __v); };  };
         { let __t4: u64 = pa(target, (2i32) as i64, 2); let __t5: u16 = ((self.ld::<i32>(0x18021202cu64)) as u16); { let __a = __t4; let __v = __t5; self.st::<u16>(__a, __v); };  };
@@ -7993,7 +8005,7 @@ let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0049_RotationToLookAngles.cs
     pub fn RotationToLookAnglesRestore(&mut self) -> i64 {
-        if self.tracing { self.trace("RotationToLookAnglesRestore"); }
+        sfx_fn!(self, "RotationToLookAnglesRestore");
         let mut matrix: u64 = { let __t0 = self.ContextAddress(5i32); self.ResolveGlobalPsxAddress(__t0) };
         self.GslLoadMatrix(matrix);
         return ((self.ld::<u32>((pa(matrix, (0x1ci32) as i64, 1)))) as i64);
@@ -8009,7 +8021,7 @@ let __t0: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
         __r
     }
     fn ComputeLocalYawDistance__body(&mut self, mut a1: u64, mut a2: u64, mut a3: u64, mut a4: u64, mut a5: u64, mut a6: u64) -> i64 {
-        if self.tracing { self.trace("ComputeLocalYawDistance"); }
+        sfx_fn!(self, "ComputeLocalYawDistance", a1, a2, a3, a4, a5, a6);
 let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         let mut delta: Sp = Sp(__t0, (4i32 as i64) as i32);
         let mut deltaAddress: u64 = (delta).0;
@@ -8056,7 +8068,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0050_ComputeLocalYawDistance.cs
     pub fn GteOp(&mut self) -> i64 {
-        if self.tracing { self.trace("GteOp"); }
+        sfx_fn!(self, "GteOp");
         let mut ir1: u64 = 0x180211fe4u64;
         let mut ir2: u64 = 0x180211fe8u64;
         let mut ir3: u64 = 0x180211fecu64;
@@ -8080,7 +8092,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0051_EmitFacingRibbonStrip.cs
     pub fn EmitFacingRibbonStrip(&mut self, mut a1: i32, mut a2: u64, mut a3: u64, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("EmitFacingRibbonStrip"); }
+        sfx_fn!(self, "EmitFacingRibbonStrip", a1, a2, a3, a4);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut desc: u32 = ((self.PsxAddrMapperRegister(mapper, a2)) as u32);
         let mut packet: u32 = ((self.PsxAddrMapperRegister(mapper, a3)) as u32);
@@ -8223,7 +8235,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0051_EmitFacingRibbonStrip.cs
     pub fn EmitFacingRibbonStripOffset(&mut self, mut desc: u32, mut point: u32, mut nextPoint: u32, mut rt: u64, mut ir: u64) -> () {
-        if self.tracing { self.trace("EmitFacingRibbonStripOffset"); }
+        sfx_fn!(self, "EmitFacingRibbonStripOffset", desc, point, nextPoint, rt, ir);
         let mut nx: i32 = (({ let __a: u64 = self.ResolveGlobalPsxAddress(nextPoint); self.ld::<i16>(__a) }) as i32);
         let mut cx: i32 = (({ let __a: u64 = self.ResolveGlobalPsxAddress(point); self.ld::<i16>(__a) }) as i32);
         { let __t0: u64 = self.ResolveGlobalPsxAddress((desc).wrapping_add(0x50u32)); let __t1: i32 = nx; { let __a = __t0; let __v = __t1; self.st::<i32>(__a, __v); };  };
@@ -8278,7 +8290,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0051_EmitFacingRibbonStrip.cs
     pub fn EmitFacingRibbonStripRestoreRotation(&mut self, mut desc: u32, mut rt: u64) -> () {
-        if self.tracing { self.trace("EmitFacingRibbonStripRestoreRotation"); }
+        sfx_fn!(self, "EmitFacingRibbonStripRestoreRotation", desc, rt);
         let mut rt11: i32 = { let __a: u64 = self.ResolveGlobalPsxAddress((desc).wrapping_add(0x30u32)); self.ld::<i32>(__a) };
         let mut rt22: i32 = { let __a: u64 = self.ResolveGlobalPsxAddress((desc).wrapping_add(0x34u32)); self.ld::<i32>(__a) };
         {  let __t0: i32 = rt11; { let __a = rt; let __v = __t0; self.st::<i32>(__a, __v); };  };
@@ -8295,7 +8307,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn DrawFacingRibbon__body(&mut self, mut a1: u64, mut a2: u64, mut a3: i32, mut a4: i16, mut a5: i16, mut a6: i16, mut a7: i16, mut a8: i32, mut a9: i32, mut a10: i32, mut a11: u64, mut a12: u64, mut a13: i32) -> i64 {
-        if self.tracing { self.trace("DrawFacingRibbon"); }
+        sfx_fn!(self, "DrawFacingRibbon", a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13);
         let mut table: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
         let mut scale: i32 = (if ((a10 < 0i32)) { 0x1000i32 } else { a10 });
         let mut color: u64 = 0x180211fe0u64;
@@ -8360,7 +8372,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0052_DrawFacingRibbon.cs
     pub fn DrawFacingRibbonLeftOverRax(&mut self, mut address: u32, mut lastWord: u32) -> i64 {
-        if self.tracing { self.trace("DrawFacingRibbonLeftOverRax"); }
+        sfx_fn!(self, "DrawFacingRibbonLeftOverRax", address, lastWord);
         if ((address == 0u32)) {
                 return ((lastWord) as i64);
         }
@@ -8387,7 +8399,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn EmitDepthCuedQuadStrip__body(&mut self, mut a1: i32, mut a2: u64, mut a3: u64, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("EmitDepthCuedQuadStrip"); }
+        sfx_fn!(self, "EmitDepthCuedQuadStrip", a1, a2, a3, a4);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut desc: u32 = ((self.PsxAddrMapperRegister(mapper, a2)) as u32);
         let mut packet: u32 = ((self.PsxAddrMapperRegister(mapper, a3)) as u32);
@@ -8526,7 +8538,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0053_EmitDepthCuedQuadStrip.cs
     pub fn EmitDepthCuedQuadStripEdge(&mut self, mut point: u32, mut ir: u64, mut xyPlus: u64, mut zPlus: u64, mut xyMinus: u64, mut zMinus: u64) -> () {
-        if self.tracing { self.trace("EmitDepthCuedQuadStripEdge"); }
+        sfx_fn!(self, "EmitDepthCuedQuadStripEdge", point, ir, xyPlus, zPlus, xyMinus, zMinus);
         let mut xy: i32 = { let __a: u64 = self.ResolveGlobalPsxAddress(point); self.ld::<i32>(__a) };
         let mut z: i32 = (({ let __a: u64 = self.ResolveGlobalPsxAddress((point).wrapping_add(4u32)); self.ld::<i16>(__a) }) as i32);
         let mut high: u32 = (((xy) as u32) & 0xffff0000u32);
@@ -8542,7 +8554,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0054_sub_180027B10.cs
     pub fn EmitDepthCuedLineStrip(&mut self, mut a1: i32, mut a2: u64, mut a3: u64, mut a4: u64) -> i8 {
-        if self.tracing { self.trace("EmitDepthCuedLineStrip"); }
+        sfx_fn!(self, "EmitDepthCuedLineStrip", a1, a2, a3, a4);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut desc: u32 = ((self.PsxAddrMapperRegister(mapper, a2)) as u32);
         let mut prim: u32 = ((self.PsxAddrMapperRegister(mapper, a3)) as u32);
@@ -8613,7 +8625,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0054_sub_180027B10.cs
     pub fn LineStripLoadVertex(&mut self, mut address: u32) -> () {
-        if self.tracing { self.trace("LineStripLoadVertex"); }
+        sfx_fn!(self, "LineStripLoadVertex", address);
         let mut v0: u64 = 0x180211fc0u64;
         { let __t0: u64 = pa(v0, (0i32) as i64, 4); let __t1: i32 = { let __a: u64 = self.ResolveGlobalPsxAddress(address); self.ld::<i32>(__a) }; { let __a = __t0; let __v = __t1; self.st::<i32>(__a, __v); };  };
         { let __t2: u64 = pa(v0, (1i32) as i64, 4); let __t3: i32 = { let __a: u64 = self.ResolveGlobalPsxAddress((address).wrapping_add(4u32)); self.ld::<i32>(__a) }; { let __a = __t2; let __v = __t3; self.st::<i32>(__a, __v); };  };
@@ -8621,7 +8633,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0054_sub_180027B10.cs
     pub fn LineStripAddPrim(&mut self, mut packet: u64, mut length: u8, mut otBase: u64, mut otz: i32) -> () {
-        if self.tracing { self.trace("LineStripAddPrim"); }
+        sfx_fn!(self, "LineStripAddPrim", packet, length, otBase, otz);
         { let __t0: u64 = pa(packet, (3i32) as i64, 1); let __t1: u8 = length; { let __a = __t0; let __v = __t1; self.st::<u8>(__a, __v); };  };
         let mut entry: u64 = (pa(otBase, ((4i64).wrapping_mul(((otz) as i64))) as i64, 1));
         {  let __t2: u32 = (self.ld::<u32>(packet) ^ (((self.ld::<u32>(entry) ^ self.ld::<u32>(packet))) & 0xffffffu32)); { let __a = packet; let __v = __t2; self.st::<u32>(__a, __v); };  };
@@ -8636,7 +8648,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn EmitDepthCuedRibbon__body(&mut self, mut a1: u64, mut a2: i32, mut a3: i16, mut a4: i16, mut a5: i16, mut a6: i16, mut a7: i32, mut a8: i32, mut a9: i32, mut a10: u64, mut a11: u64, mut a12: i32) -> i8 {
-        if self.tracing { self.trace("EmitDepthCuedRibbon"); }
+        sfx_fn!(self, "EmitDepthCuedRibbon", a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12);
         let mut scale: i32 = (if ((a9 < 0i32)) { 0x1000i32 } else { a9 });
         let mut ctx: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
         let mut color: u64 = 0x180211fe0u64;
@@ -8714,7 +8726,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0055_EmitDepthCuedRibbon.cs
     pub fn EmitDepthCuedRibbonResidualAl(&mut self, mut address: u32) -> i8 {
-        if self.tracing { self.trace("EmitDepthCuedRibbonResidualAl"); }
+        sfx_fn!(self, "EmitDepthCuedRibbonResidualAl", address);
         let mut segment: u32 = (address).wrapping_shr((0x18i32) as u32);
         if (((segment != 0x80u32) && (((address & 0xc00000u32)) == 0xc00000u32))) {
                 return ((((((segment).wrapping_shl((5i32) as u32))) as u8)) as i8);
@@ -8726,7 +8738,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0056_EmitScreenAlignedQuadStrip.cs
     pub fn EmitScreenAlignedQuadStrip(&mut self, mut a1: i32, mut a2: u64, mut a3: u64, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("EmitScreenAlignedQuadStrip"); }
+        sfx_fn!(self, "EmitScreenAlignedQuadStrip", a1, a2, a3, a4);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut desc: u32 = ((self.PsxAddrMapperRegister(mapper, a2)) as u32);
         let mut packet: u32 = ((self.PsxAddrMapperRegister(mapper, a3)) as u32);
@@ -8903,7 +8915,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0056_EmitScreenAlignedQuadStrip.cs
     pub fn EmitScreenAlignedQuadStripSaveMatrix(&mut self, mut desc: u32, mut rt: u64) -> () {
-        if self.tracing { self.trace("EmitScreenAlignedQuadStripSaveMatrix"); }
+        sfx_fn!(self, "EmitScreenAlignedQuadStripSaveMatrix", desc, rt);
         {
         let mut i: u32 = 0u32;
         'l0: loop {
@@ -8918,7 +8930,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0056_EmitScreenAlignedQuadStrip.cs
     pub fn EmitScreenAlignedQuadStripRestoreMatrix(&mut self, mut desc: u32, mut rt: u64) -> () {
-        if self.tracing { self.trace("EmitScreenAlignedQuadStripRestoreMatrix"); }
+        sfx_fn!(self, "EmitScreenAlignedQuadStripRestoreMatrix", desc, rt);
         {
         let mut i: u32 = 0u32;
         'l0: loop {
@@ -8933,7 +8945,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0056_EmitScreenAlignedQuadStrip.cs
     pub fn EmitScreenAlignedQuadStripNormalise(&mut self, mut mapper: i64, mut ir: u64) -> i32 {
-        if self.tracing { self.trace("EmitScreenAlignedQuadStripNormalise"); }
+        sfx_fn!(self, "EmitScreenAlignedQuadStripNormalise", mapper, ir);
         let mut mac1: i32 = self.ld::<i32>(0x180212024u64);
         let mut mac2: i32 = self.ld::<i32>(0x180212028u64);
         let mut ir3: u64 = 0x180211fecu64;
@@ -8968,7 +8980,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0057_CreateRibbonEffectSlot.cs
     pub fn CreateRibbonEffectSlot(&mut self, mut a1: i64, mut a2: i64, mut a3: u64, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("CreateRibbonEffectSlot"); }
+        sfx_fn!(self, "CreateRibbonEffectSlot", a1, a2, a3, a4);
         let mut count: i32 = self.ld::<i32>(((a2) as u64));
         let mut slot: u64 = self.ld::<u64>(((((a2).wrapping_add(0x10i64))) as u64));
         if ((count <= 0i32)) {
@@ -9058,7 +9070,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn DrawScreenAlignedRibbon__body(&mut self, mut a1: u64, mut a2: i32, mut a3: i16, mut a4: i16, mut a5: i16, mut a6: i16, mut a7: i32, mut a8: i32, mut a9: i32, mut a10: u64, mut a11: u64, mut a12: i32) -> i64 {
-        if self.tracing { self.trace("DrawScreenAlignedRibbon"); }
+        sfx_fn!(self, "DrawScreenAlignedRibbon", a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12);
         let mut table: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
         let mut scale: i32 = (if ((a9 < 0i32)) { 0x1000i32 } else { a9 });
         let mut color: u64 = 0x180211fe0u64;
@@ -9114,7 +9126,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0057_CreateRibbonEffectSlot.cs
     pub fn DrawRibbonTrail(&mut self, mut a1: u64, mut a2: i64, mut a3: u64, mut a4: i32, mut a5: i32, mut a6: i32, mut a7: i32, mut a8: u64, mut a9: i32) -> i8 {
-        if self.tracing { self.trace("DrawRibbonTrail"); }
+        sfx_fn!(self, "DrawRibbonTrail", a1, a2, a3, a4, a5, a6, a7, a8, a9);
         if ((a8 == 0u64)) {
                 return 0i8;
         }
@@ -9169,7 +9181,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0058_CreateTrailEffect.cs
     pub fn CreateTrailEffect(&mut self, mut a1: i64, mut a2: i64) -> i64 {
-        if self.tracing { self.trace("CreateTrailEffect"); }
+        sfx_fn!(self, "CreateTrailEffect", a1, a2);
         return self.CreateRibbonEffectSlot(((0x180211e68u64) as i64), ((0x1803210d0u64) as i64), ((a1) as u64), ((a2) as u64));
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -9177,7 +9189,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0059_sub_180034710.cs
     pub fn MoveObjectWithAttachments(&mut self, mut a1: i64, mut a2: i64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("MoveObjectWithAttachments"); }
+        sfx_fn!(self, "MoveObjectWithAttachments", a1, a2, a3);
         let mut position: u64 = (({ let __t0 = self.ld::<u32>(((((a2).wrapping_add(0x28i64))) as u64)); self.PsxAddrToPtr(((0x180576a10u64) as i64), __t0) }) as u64);
         let mut position2: u64 = position;
         let mut dx: i32 = (((((self.ld::<i16>(pa(a3, (0i32) as i64, 2))) as i32)).wrapping_sub(((self.ld::<i16>(pa(position, (0i32) as i64, 2))) as i32)))).wrapping_shl((0xci32) as u32);
@@ -9210,7 +9222,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0059_sub_180034710.cs
     pub fn MoveSfxObject(&mut self, mut a1: i64, mut a2: i64) -> i64 {
-        if self.tracing { self.trace("MoveSfxObject"); }
+        sfx_fn!(self, "MoveSfxObject", a1, a2);
         if ((a1 != 0i64)) {
                 return self.MoveObjectWithAttachments(((0x180211e68u64) as i64), a1, ((a2) as u64));
         }
@@ -9221,7 +9233,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0059_sub_180034710.cs
     pub fn DetachSfxObject(&mut self, mut a1: i64) -> () {
-        if self.tracing { self.trace("DetachSfxObject"); }
+        sfx_fn!(self, "DetachSfxObject", a1);
         if ((a1 == 0i64)) {
                 return;
         }
@@ -9247,7 +9259,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0059_sub_180034710.cs
     pub fn ComputeArenaBytes(&mut self, mut a1: i32, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("ComputeArenaBytes"); }
+        sfx_fn!(self, "ComputeArenaBytes", a1, a2);
         let mut aligned: u32 = (((a1) as u32) & 0xfffffffcu32);
         if ((((a1 & 3i32)) != 0i32)) {
                 {  let __t0: u32 = (aligned).wrapping_add(4u32); aligned = __t0;  };
@@ -9259,7 +9271,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0059_sub_180034710.cs
     pub fn ClearPoolSlotHeaders(&mut self, mut a1: u32) -> () {
-        if self.tracing { self.trace("ClearPoolSlotHeaders"); }
+        sfx_fn!(self, "ClearPoolSlotHeaders", a1);
         let mut pool: u64 = ((self.PsxAddrToPtr(((0x180576a10u64) as i64), a1)) as u64);
         let mut pool2: u64 = pool;
         let mut slot: u64 = pa(pool, (0x10i32) as i64, 1);
@@ -9278,7 +9290,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0060_PsxSetCallArgs7.cs
     pub fn PsxSetCallArgs7(&mut self, mut a1: i64, mut a2: i32, mut a3: i32, mut a4: i64, mut a5: i64, mut a6: i32, mut a7: i64, mut a8: i32) -> i64 {
-        if self.tracing { self.trace("PsxSetCallArgs7"); }
+        sfx_fn!(self, "PsxSetCallArgs7", a1, a2, a3, a4, a5, a6, a7, a8);
         let mut context: u64 = ((a1) as u64);
         let mut memory: i64 = ((self.ld::<u64>((context).wrapping_add(3480))) as i64);
         { let __t0: u64 = pa(self.CurrentGprBank(context), (4i32) as i64, 4); let __t1: u32 = ((a2) as u32); { let __a = __t0; let __v = __t1; self.st::<u32>(__a, __v); };  };
@@ -9298,7 +9310,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0060_PsxSetCallArgs7.cs
     pub fn PsxRegisterHostPointer(&mut self, mut memory: i64, mut pointer: i64) -> u32 {
-        if self.tracing { self.trace("PsxRegisterHostPointer"); }
+        sfx_fn!(self, "PsxRegisterHostPointer", memory, pointer);
         if ((pointer == 0i64)) {
                 return 0u32;
         }
@@ -9310,7 +9322,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0061_PickActiveObjFromReg3.cs
     pub fn sub_1800313D0(&mut self) -> i64 {
-        if self.tracing { self.trace("sub_1800313D0"); }
+        sfx_fn!(self, "sub_1800313D0");
         let mut flags: u64 = 0x180323192u64;
         { let __t0: u64 = pa(flags, (0i32) as i64, 1); let __t1: u8 = 0u8; { let __a = __t0; let __v = __t1; self.st::<u8>(__a, __v); };  };
         { let __t2: u64 = pa(flags, (2i32) as i64, 1); let __t3: u8 = 0u8; { let __a = __t2; let __v = __t3; self.st::<u8>(__a, __v); };  };
@@ -9322,7 +9334,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0061_PickActiveObjFromReg3.cs
     pub fn PickActiveObjFromReg3(&mut self) -> i64 {
-        if self.tracing { self.trace("PickActiveObjFromReg3"); }
+        sfx_fn!(self, "PickActiveObjFromReg3");
         let mut address: u32 = { let __a: u64 = pa((((self.ld::<i64>(0x180066c68u64)) as u64)), (3i32) as i64, 4); self.ld::<u32>(__a) };
         let mut record: u64 = ((self.PsxAddrToPtr(((0x180576a10u64) as i64), address)) as u64);
         let mut result: i64 = self.ld::<i64>((pa(record, (0xai32) as i64, 8)));
@@ -9338,7 +9350,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0062_SeqStateBegin.cs
     pub fn SeqStateBegin(&mut self, mut a1: i16) -> i64 {
-        if self.tracing { self.trace("SeqStateBegin"); }
+        sfx_fn!(self, "SeqStateBegin", a1);
         if ((((self.ld::<i16>(0x180323170u64)) as i32) != (-1i32))) {
                 return 0xffffffffi64;
         }
@@ -9360,7 +9372,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0063_SfxSourcePan.cs
     pub fn PsxSelectTableRecord(&mut self, mut a1: i32) -> u64 {
-        if self.tracing { self.trace("PsxSelectTableRecord"); }
+        sfx_fn!(self, "PsxSelectTableRecord", a1);
         {  let __t0: i32 = 1i32; { let __a = 0x180578e04u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i64 = self.ld::<i64>(0x180323198u64); { let __a = 0x180578e08u64; let __v = __t1; self.st::<i64>(__a, __v); };  };
         let mut result: u64 = self.PsxFindTableRecord(a1);
@@ -9372,7 +9384,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0063_SfxSourcePan.cs
     pub fn SfxVoiceStop(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("SfxVoiceStop"); }
+        sfx_fn!(self, "SfxVoiceStop", a1);
         if ((a1 == 0i32)) {
                 return 0i64;
         }
@@ -9407,7 +9419,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0063_SfxSourcePan.cs
     pub fn SfxVoiceSetSource(&mut self, mut a1: i32, mut a2: i32) -> () {
-        if self.tracing { self.trace("SfxVoiceSetSource"); }
+        sfx_fn!(self, "SfxVoiceSetSource", a1, a2);
         if ((a1 == 0i32)) {
                 return;
         }
@@ -9429,7 +9441,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0063_SfxSourcePan.cs
     pub fn SfxVoiceSetAllSources(&mut self, mut a1: u32) -> i64 {
-        if self.tracing { self.trace("SfxVoiceSetAllSources"); }
+        sfx_fn!(self, "SfxVoiceSetAllSources", a1);
         let mut slot: u64 = self.prop__SfxSourcePanVoices();
         {
         let mut i: i32 = 0i32;
@@ -9451,7 +9463,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0063_SfxSourcePan.cs
     pub fn SfxVoiceAlloc(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("SfxVoiceAlloc"); }
+        sfx_fn!(self, "SfxVoiceAlloc", a1);
         let mut slot: u64 = self.prop__SfxSourcePanVoices();
         let mut bit: u32 = 1u32;
         let mut oldest: u64 = 0u64;
@@ -9492,7 +9504,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxSourcePan__body(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("SfxSourcePan"); }
+        sfx_fn!(self, "SfxSourcePan", a1);
         if ((((a1) as u32) == 0xffffffffu32)) {
                 return 0x80i64;
         }
@@ -9527,7 +9539,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxVoicePlay__body(&mut self, mut a1: i32, mut a2: u32, mut a3: u32) -> i64 {
-        if self.tracing { self.trace("SfxVoicePlay"); }
+        sfx_fn!(self, "SfxVoicePlay", a1, a2, a3);
         let mut result: i64 = self.SfxVoiceAlloc(((a3) as i32));
         let mut bit: u32 = ((result) as u32);
         if ((bit == 0u32)) {
@@ -9583,7 +9595,7 @@ let __t0: u64 = self.salloc(((0x43i32 as i64) * 8) as usize);
 
     // u0063_SfxSourcePan.cs
     pub fn SfxVoiceRestart(&mut self, mut a1: i32, mut a2: u32, mut a3: u32, mut a4: i32) -> i64 {
-        if self.tracing { self.trace("SfxVoiceRestart"); }
+        sfx_fn!(self, "SfxVoiceRestart", a1, a2, a3, a4);
         let _ = self.SfxVoiceStop(a4);
         return self.SfxVoicePlay(a1, a2, a3);
         #[allow(unreachable_code)]
@@ -9592,7 +9604,7 @@ let __t0: u64 = self.salloc(((0x43i32 as i64) * 8) as usize);
 
     // u0063_SfxSourcePan.cs
     pub fn InitPool56(&mut self, mut a1: i32, mut a2: i64, mut a3: i64) -> u64 {
-        if self.tracing { self.trace("InitPool56"); }
+        sfx_fn!(self, "InitPool56", a1, a2, a3);
         { let __t0: u64 = ((((a3).wrapping_add(0x10i64))) as u64); let __t1: i64 = a2; { let __a = __t0; let __v = __t1; self.st::<i64>(__a, __v); };  };
         { let __t2: u64 = ((((a3).wrapping_add(4i64))) as u64); let __t3: i64 = 0i64; { let __a = __t2; let __v = __t3; self.st::<i64>(__a, __v); };  };
         let mut quotient: i32 = ((((((((((0x92492493i64).wrapping_mul(((a1) as i64)))) as u64))).wrapping_shr((0x20i32) as u32))) as i32)).wrapping_shr((5i32) as u32);
@@ -9620,7 +9632,7 @@ let __t0: u64 = self.salloc(((0x43i32 as i64) * 8) as usize);
 
     // u0063_SfxSourcePan.cs
     pub fn InitPool108(&mut self, mut a1: i32, mut a2: i64) -> u64 {
-        if self.tracing { self.trace("InitPool108"); }
+        sfx_fn!(self, "InitPool108", a1, a2);
         { let __t0: u64 = ((((a2).wrapping_add(4i64))) as u64); let __t1: i64 = 0i64; { let __a = __t0; let __v = __t1; self.st::<i64>(__a, __v); };  };
         let mut quotient: u32 = ((((((((((((0x4bda12f7i64).wrapping_mul(((((((a1).wrapping_sub(0x18i32)) as i64))) as i64)))) as u64)).wrapping_shr((0x20i32) as u32))) as i32)).wrapping_shr((5i32) as u32))) as u32);
         let mut count: i32 = ((((((quotient).wrapping_shr((0x1fi32) as u32))).wrapping_add(quotient))) as i32);
@@ -9646,7 +9658,7 @@ let __t0: u64 = self.salloc(((0x43i32 as i64) * 8) as usize);
 
     // u0063_SfxSourcePan.cs
     pub fn Pool56ReleaseOwner(&mut self, mut a1: i64, mut a2: i64) -> i64 {
-        if self.tracing { self.trace("Pool56ReleaseOwner"); }
+        sfx_fn!(self, "Pool56ReleaseOwner", a1, a2);
         let mut i: i32 = 0i32;
         if ((self.ld::<i32>(((a1) as u64)) > 0i32)) {
                 let mut record: u64 = (((self.ld::<i64>(((((a1).wrapping_add(0x10i64))) as u64)))) as u64);
@@ -9669,7 +9681,7 @@ let __t0: u64 = self.salloc(((0x43i32 as i64) * 8) as usize);
 
     // u0063_SfxSourcePan.cs
     pub fn Pool56FindFree(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("Pool56FindFree"); }
+        sfx_fn!(self, "Pool56FindFree", a1);
         let mut count: i32 = self.ld::<i32>(((a1) as u64));
         let mut record: i64 = self.ld::<i64>(((((a1).wrapping_add(0x10i64))) as u64));
         let mut index: i32 = 0i32;
@@ -9693,7 +9705,7 @@ let __t0: u64 = self.salloc(((0x43i32 as i64) * 8) as usize);
 
     // u0063_SfxSourcePan.cs
     pub fn prop__SfxSourcePanVoices(&mut self) -> u64 {
-        if self.tracing { self.trace("prop__SfxSourcePanVoices"); }
+        sfx_fn!(self, "prop__SfxSourcePanVoices");
 0x1803231a4u64
     }
 
@@ -9705,7 +9717,7 @@ let __t0: u64 = self.salloc(((0x43i32 as i64) * 8) as usize);
         __r
     }
     fn SfxEmitParticles__body(&mut self, mut a1: i64, mut a2: i64, mut a3: u64, mut a4: u64) -> i16 {
-        if self.tracing { self.trace("SfxEmitParticles"); }
+        sfx_fn!(self, "SfxEmitParticles", a1, a2, a3, a4);
         let mut emitter: u64 = ((a2) as u64);
         let mut state: u64 = self.ld::<u64>((pa(emitter, (0x30i32) as i64, 1)));
         let mut pendingPlusOne: u16 = ((((((self.ld::<u16>((pa(state, (0x30i32) as i64, 1)))) as i32)).wrapping_add(1i32))) as u16);
@@ -10105,7 +10117,7 @@ let __t13: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0064_SfxEmitParticles.cs
     pub fn SfxEmitParticlesNext(&mut self, mut seed: u32) -> u32 {
-        if self.tracing { self.trace("SfxEmitParticlesNext"); }
+        sfx_fn!(self, "SfxEmitParticlesNext", seed);
         return ((seed).wrapping_mul(0x41c64e6du32)).wrapping_add(0x3039u32);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -10113,7 +10125,7 @@ let __t13: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0064_SfxEmitParticles.cs
     pub fn SfxEmitParticlesJitter(&mut self, mut r: u32, mut spread: i32) -> i32 {
-        if self.tracing { self.trace("SfxEmitParticlesJitter"); }
+        sfx_fn!(self, "SfxEmitParticlesJitter", r, spread);
         return ((((((r).wrapping_shr((0x10i32) as u32))) as i32)).wrapping_rem(((if ((spread != 0i32)) { spread } else { 1i32 })))).wrapping_sub(((spread).wrapping_shr((1i32) as u32)));
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -10121,7 +10133,7 @@ let __t13: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0064_SfxEmitParticles.cs
     pub fn SfxEmitParticlesLife(&mut self, mut desc: u64, mut ratio: i32, mut r: u32) -> i32 {
-        if self.tracing { self.trace("SfxEmitParticlesLife"); }
+        sfx_fn!(self, "SfxEmitParticlesLife", desc, ratio, r);
         let mut desc2: u64 = desc;
         {  let __t0: i32 = ratio; { let __a = 0x180211fe0u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i32 = ((self.ld::<i16>((desc2).wrapping_add(2))) as i32); { let __a = 0x180211fe4u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
@@ -10135,7 +10147,7 @@ let __t13: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0064_SfxEmitParticles.cs
     pub fn SfxEmitParticlesJitterAngles(&mut self, mut desc: u64, mut ang: u64, mut seed: u64, mut wrapX: bool) -> () {
-        if self.tracing { self.trace("SfxEmitParticlesJitterAngles"); }
+        sfx_fn!(self, "SfxEmitParticlesJitterAngles", desc, ang, seed, wrapX);
         let mut spread: i32 = ((self.ld::<i16>((pa(desc, ((0x2ai32) as i64).wrapping_neg(), 1)))) as i32);
         let mut t: u32 = { let __t0 = self.ld::<u32>(seed); self.SfxEmitParticlesNext(__t0) };
         {  let __t1: u32 = self.SfxEmitParticlesNext(t); { let __a = seed; let __v = __t1; self.st::<u32>(__a, __v); };  };
@@ -10147,7 +10159,7 @@ let __t13: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0064_SfxEmitParticles.cs
     pub fn SfxEmitParticlesIntplVector(&mut self, mut rec: u64, mut ratio: i32) -> () {
-        if self.tracing { self.trace("SfxEmitParticlesIntplVector"); }
+        sfx_fn!(self, "SfxEmitParticlesIntplVector", rec, ratio);
         {  let __t0: i32 = ratio; { let __a = 0x180211fe0u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i32 = ((self.ld::<i16>(pa(rec, (8i32) as i64, 2))) as i32); { let __a = 0x180211fe4u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
         {  let __t2: i32 = ((self.ld::<i16>(pa(rec, (9i32) as i64, 2))) as i32); { let __a = 0x180211fe8u64; let __v = __t2; self.st::<i32>(__a, __v); };  };
@@ -10160,7 +10172,7 @@ let __t13: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0064_SfxEmitParticles.cs
     pub fn SfxEmitParticlesCopiesColour(&mut self, mut mode: i32) -> bool {
-        if self.tracing { self.trace("SfxEmitParticlesCopiesColour"); }
+        sfx_fn!(self, "SfxEmitParticlesCopiesColour", mode);
         return ((((((mode).wrapping_sub(4i32)) & 0xfai32)) == 0i32) && (mode != 9i32));
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -10168,7 +10180,7 @@ let __t13: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0065_StartPsxTask10.cs
     pub fn StartPsxTask10(&mut self, mut a1: i32, mut a2: u32) -> i64 {
-        if self.tracing { self.trace("StartPsxTask10"); }
+        sfx_fn!(self, "StartPsxTask10", a1, a2);
         let mut value: i32 = (if ((a1 >= 0i32)) { ((self.ld::<u16>(pa(((0x180000000u64 + (0x4b674u32) as u64)), (a1) as i64, 2))) as i32) } else { 0x80i32 });
         return self.StartPsxTask(0xai32, (-1i16), value, ((a2) as i32));
         #[allow(unreachable_code)]
@@ -10177,7 +10189,7 @@ let __t13: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0065_StartPsxTask10.cs
     pub fn StartPsxTask14(&mut self, mut a1: u32, mut a2: u32) -> i64 {
-        if self.tracing { self.trace("StartPsxTask14"); }
+        sfx_fn!(self, "StartPsxTask14", a1, a2);
         return self.StartPsxTask(0xei32, (-1i16), ((a1) as i32), ((a2) as i32));
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -10185,7 +10197,7 @@ let __t13: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0066_SfxRotTransPointZ.cs
     pub fn SfxRangeFraction(&mut self, mut a1: i32, mut a2: i32, mut a3: i32, mut a4: i32, mut a5: i32, mut a6: u64) -> i64 {
-        if self.tracing { self.trace("SfxRangeFraction"); }
+        sfx_fn!(self, "SfxRangeFraction", a1, a2, a3, a4, a5, a6);
         if (((a1 < a2) || (a1 > (a2).wrapping_add(a3)))) {
                 return 0i64;
         }
@@ -10207,7 +10219,7 @@ let __t13: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxRotTransPointZ__body(&mut self, mut a1: u64, mut a2: u64, mut a3: i32, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("SfxRotTransPointZ"); }
+        sfx_fn!(self, "SfxRotTransPointZ", a1, a2, a3, a4);
         let matrix: u64 = self.salloc(32);
         {  let __t0: u32 = 0x1000u32; { let __a = matrix; let __v = __t0; self.st::<u32>(__a, __v); };  };
         { let __t1: u64 = (matrix).wrapping_add(4); let __t2: i16 = 0i16; { let __a = __t1; let __v = __t2; self.st::<i16>(__a, __v); };  };
@@ -10229,7 +10241,7 @@ let __t13: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0066_SfxRotTransPointZ.cs
     pub fn SfxMatrixPointZ(&mut self, mut a1: i64, mut a2: i32, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxMatrixPointZ"); }
+        sfx_fn!(self, "SfxMatrixPointZ", a1, a2, a3);
         self.GslLoadMatrix(((a1) as u64));
         return self.SfxRotTransPointZFinish(a2, a3);
         #[allow(unreachable_code)]
@@ -10238,7 +10250,7 @@ let __t13: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0066_SfxRotTransPointZ.cs
     pub fn SfxMatrixAimAngles(&mut self, mut a1: i64, mut a2: u64) -> i64 {
-        if self.tracing { self.trace("SfxMatrixAimAngles"); }
+        sfx_fn!(self, "SfxMatrixAimAngles", a1, a2);
         self.GslLoadMatrix(((a1) as u64));
         {  let __t0: i64 = 0x100000000000i64; { let __a = 0x180211fc0u64; let __v = __t0; self.st::<i64>(__a, __v); };  };
         let _ = self.GteRtV0Tr();
@@ -10261,7 +10273,7 @@ let __t13: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0066_SfxRotTransPointZ.cs
     pub fn SfxAngleDelta(&mut self, mut a1: i16, mut a2: i16, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxAngleDelta"); }
+        sfx_fn!(self, "SfxAngleDelta", a1, a2, a3);
         let mut to: i32 = (((a2) as i32) & 0xfffi32);
         let mut from: i32 = (((a1) as i32) & 0xfffi32);
         let mut sign: u32 = (if ((from > to)) { 1u32 } else { 0xffffffffu32 });
@@ -10280,7 +10292,7 @@ let __t13: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0066_SfxRotTransPointZ.cs
     pub fn SfxTurnTowards(&mut self, mut a1: u64, mut a2: u64, mut a3: i32) -> i64 {
-        if self.tracing { self.trace("SfxTurnTowards"); }
+        sfx_fn!(self, "SfxTurnTowards", a1, a2, a3);
         let mut sign1: i32 = (-1i32);
         let mut from0: i32 = (((self.ld::<u16>(a1)) as i32) & 0xfffi32);
         let mut sign0: i32 = (-1i32);
@@ -10320,7 +10332,7 @@ let __t13: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxViewTransformTr__body(&mut self, mut a1: u64, mut a2: u64) -> i64 {
-        if self.tracing { self.trace("SfxViewTransformTr"); }
+        sfx_fn!(self, "SfxViewTransformTr", a1, a2);
         let _ = self.SfxRotTransPointZLoadView();
         {  let __t0: i64 = self.ld::<i64>(a1); { let __a = 0x180211fc0u64; let __v = __t0; self.st::<i64>(__a, __v); };  };
         let _ = self.GteRtV0Tr();
@@ -10340,7 +10352,7 @@ let __t1: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0066_SfxRotTransPointZ.cs
     pub fn SfxRotTransPointZFinish(&mut self, mut z: i32, mut output: u64) -> i64 {
-        if self.tracing { self.trace("SfxRotTransPointZFinish"); }
+        sfx_fn!(self, "SfxRotTransPointZFinish", z, output);
         {  let __t0: i32 = 0i32; { let __a = 0x180211fc0u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         { let __t1: u64 = (pa(0x180211fc0u64, (1i32) as i64, 4)); let __t2: i32 = z; { let __a = __t1; let __v = __t2; self.st::<i32>(__a, __v); };  };
         let _ = self.GteRtV0Tr();
@@ -10354,7 +10366,7 @@ let __t1: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0066_SfxRotTransPointZ.cs
     pub fn SfxRotTransPointZLoadView(&mut self) -> i64 {
-        if self.tracing { self.trace("SfxRotTransPointZLoadView"); }
+        sfx_fn!(self, "SfxRotTransPointZLoadView");
         let mut view: u64 = (({ let __t0 = { let __a: u64 = pa((((self.ld::<i64>(0x180066c68u64)) as u64)), (5i32) as i64, 4); self.ld::<u32>(__a) }; self.PsxAddrToPtr(((0x180576a10u64) as i64), __t0) }) as u64);
         self.GslLoadMatrix(view);
         return ((self.ld::<u32>((pa(view, (0x1ci32) as i64, 1)))) as i64);
@@ -10370,7 +10382,7 @@ let __t1: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
         __r
     }
     fn SfxBuildRotScaleMatrix__body(&mut self, mut a1: u64, mut a2: u64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxBuildRotScaleMatrix"); }
+        sfx_fn!(self, "SfxBuildRotScaleMatrix", a1, a2, a3);
 let __t0: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
         let mut scratch: u64 = __t0;
         let mut target: u64 = (if ((a3 != 0u64)) { a3 } else { scratch });
@@ -10427,7 +10439,7 @@ let __t0: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0067_SfxBuildRotScaleMatrix.cs
     pub fn SfxArenaInit(&mut self, mut a1: i64, mut a2: i32) -> () {
-        if self.tracing { self.trace("SfxArenaInit"); }
+        sfx_fn!(self, "SfxArenaInit", a1, a2);
         if ((a2 < 0x80i32)) {
                 return;
         }
@@ -10455,7 +10467,7 @@ let __t0: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0067_SfxBuildRotScaleMatrix.cs
     pub fn SfxArenaResetIfShort(&mut self, mut a1: i64, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("SfxArenaResetIfShort"); }
+        sfx_fn!(self, "SfxArenaResetIfShort", a1, a2);
         let mut size: i32 = ((((((a2) as i64) & 0xfffffffci64))) as i32);
         if ((((a2 & 3i32)) != 0i32)) {
                 {  let __t0: i32 = (size).wrapping_add(4i32); size = __t0;  };
@@ -10472,7 +10484,7 @@ let __t0: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0067_SfxBuildRotScaleMatrix.cs
     pub fn SfxArenaFillBlock(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("SfxArenaFillBlock"); }
+        sfx_fn!(self, "SfxArenaFillBlock", a1);
         let mut word: u64 = ((((a1).wrapping_sub(4i64))) as u64);
         let mut result: i64 = (((self.ld::<u32>(((((a1).wrapping_sub(4i64))) as u64))).wrapping_div(4u32)) as i64);
         if ((((result) as i32) > 0i32)) {
@@ -10491,7 +10503,7 @@ let __t0: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0067_SfxBuildRotScaleMatrix.cs
     pub fn PsxTableEntrySize(&mut self, mut a1: i32, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("PsxTableEntrySize"); }
+        sfx_fn!(self, "PsxTableEntrySize", a1, a2);
         let mut next: u32 = (({ let __p: u64 = self.PsxGetTableEntry(a1, (a2).wrapping_add(1i32)); self.low32(__p) }) as u32);
         return (((next).wrapping_sub((({ let __p: u64 = self.PsxGetTableEntry(a1, a2); self.low32(__p) }) as u32))) as i64);
         #[allow(unreachable_code)]
@@ -10500,7 +10512,7 @@ let __t0: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0067_SfxBuildRotScaleMatrix.cs
     pub fn PsxBumpAlloc(&mut self, mut a1: i32) -> u64 {
-        if self.tracing { self.trace("PsxBumpAlloc"); }
+        sfx_fn!(self, "PsxBumpAlloc", a1);
         let mut block: u64 = (({ let __t0 = ((self.ld::<i32>(0x180323248u64)) as u32); self.PsxAddrToPtr(((0x180576a10u64) as i64), __t0) }) as u64);
         {  let __t1: i32 = (self.ld::<i32>(0x18032324cu64)).wrapping_sub(a1); { let __a = 0x18032324cu64; let __v = __t1; self.st::<i32>(__a, __v); };  };
         {  let __t2: i32 = (self.ld::<i32>(0x180323248u64)).wrapping_add(a1); { let __a = 0x180323248u64; let __v = __t2; self.st::<i32>(__a, __v); };  };
@@ -10511,7 +10523,7 @@ let __t0: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0067_SfxBuildRotScaleMatrix.cs
     pub fn SfxClearWord1FC(&mut self) -> i64 {
-        if self.tracing { self.trace("SfxClearWord1FC"); }
+        sfx_fn!(self, "SfxClearWord1FC");
         {  let __t0: u16 = 0u16; { let __a = 0x1803231fcu64; let __v = __t0; self.st::<u16>(__a, __v); };  };
         return 0i64;
         #[allow(unreachable_code)]
@@ -10526,7 +10538,7 @@ let __t0: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
         __r
     }
     fn MipsDecodeAll__body(&mut self, mut a1: i64) -> u64 {
-        if self.tracing { self.trace("MipsDecodeAll"); }
+        sfx_fn!(self, "MipsDecodeAll", a1);
         { let __t0: u64 = ((((a1).wrapping_add(0x20i64))) as u64); let __t1: i32 = (-4i32); { let __a = __t0; let __v = __t1; self.st::<i32>(__a, __v); };  };
         { let __t2: u64 = ((((a1).wrapping_add(0x10i64))) as u64); let __t3: i64 = self.ld::<i64>(((((a1).wrapping_add(8i64))) as u64)); { let __a = __t2; let __v = __t3; self.st::<i64>(__a, __v); };  };
         let mut old: u64 = self.ld::<u64>(((((a1).wrapping_add(0x18i64))) as u64));
@@ -10608,7 +10620,7 @@ let __t0: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0067_SfxBuildRotScaleMatrix.cs
     pub fn SfxUploadTexturePages(&mut self, mut a1: u64, mut a2: i64) -> i32 {
-        if self.tracing { self.trace("SfxUploadTexturePages"); }
+        sfx_fn!(self, "SfxUploadTexturePages", a1, a2);
         let mut stack8_CamLookAtMatrix_vector: u64 = a1;
         let mut result: i32 = ((self.ld::<u8>(0x180323207u64)) as i32);
         { let __t0: u64 = (stack8_CamLookAtMatrix_vector).wrapping_add(4); let __t1: i32 = 0x800040i32; { let __a = __t0; let __v = __t1; self.st::<i32>(__a, __v); };  };
@@ -10670,7 +10682,7 @@ let __t0: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0067_SfxBuildRotScaleMatrix.cs
     pub fn HostCountPendingObjects(&mut self) -> i64 {
-        if self.tracing { self.trace("HostCountPendingObjects"); }
+        sfx_fn!(self, "HostCountPendingObjects");
         let mut obj: i64 = self.ld::<i64>(0x1800694f0u64);
         let mut count: u32 = 0u32;
         'l0: loop {
@@ -10692,7 +10704,7 @@ let __t0: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0068_SfxIndexChunkTable.cs
     pub fn SfxIndexChunkTable(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("SfxIndexChunkTable"); }
+        sfx_fn!(self, "SfxIndexChunkTable", a1);
         let mut set: u64 = ((a1) as u64);
         let mut cursor: u64 = self.ld::<u64>((set).wrapping_add(8));
         let mut result: u32 = ((self.ld::<i16>(cursor)) as u32);
@@ -10780,7 +10792,7 @@ let __t0: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0069_InitSfxScriptContext.cs
     pub fn ResetPsxCallContext(&mut self, mut a1: i64, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("ResetPsxCallContext"); }
+        sfx_fn!(self, "ResetPsxCallContext", a1, a2);
         let mut context: i64 = self.ld::<i64>(0x1803678e0u64);
         let mut psxCallContext: u64 = ((context) as u64);
         {
@@ -10822,7 +10834,7 @@ let __t0: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0069_InitSfxScriptContext.cs
     pub fn InitSfxScriptContext(&mut self, mut a1: i64, mut a2: i64, mut a3: i32) -> u64 {
-        if self.tracing { self.trace("InitSfxScriptContext"); }
+        sfx_fn!(self, "InitSfxScriptContext", a1, a2, a3);
         {  let __t0: i32 = a3; { let __a = 0x1803678ecu64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i32 = ((a1) as i32); { let __a = 0x180367754u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
         {  let __t2: i32 = ((a1) as i32); { let __a = 0x1803678e8u64; let __v = __t2; self.st::<i32>(__a, __v); };  };
@@ -10842,7 +10854,7 @@ let __t0: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
         __r
     }
     fn SfxLoaderStep__body(&mut self) -> i16 {
-        if self.tracing { self.trace("SfxLoaderStep"); }
+        sfx_fn!(self, "SfxLoaderStep");
         let mut state: i32 = ((((self.ld::<i32>(0x1803231fcu64)) as u16)) as i32);
         if ((state == 0i32)) {
                 return 0i16;
@@ -10908,7 +10920,7 @@ let result: u64 = self.salloc(2);
 
     // u0070_SfxLoaderStep.cs
     pub fn SfxLoaderStepSetState(&mut self, mut state: i16) -> i16 {
-        if self.tracing { self.trace("SfxLoaderStepSetState"); }
+        sfx_fn!(self, "SfxLoaderStepSetState", state);
         {  let __t0: i16 = state; { let __a = 0x1803231fcu64; let __v = __t0; self.st::<i16>(__a, __v); };  };
         return state;
         #[allow(unreachable_code)]
@@ -10917,7 +10929,7 @@ let result: u64 = self.salloc(2);
 
     // u0070_SfxLoaderStep.cs
     pub fn SfxLoaderStepBuffer(&mut self) -> u64 {
-        if self.tracing { self.trace("SfxLoaderStepBuffer"); }
+        sfx_fn!(self, "SfxLoaderStepBuffer");
         return (if (((((self.ld::<i16>(0x180323200u64)) as i32) == 1i32) && (self.ld::<i32>(0x1803231f8u64) != 0i32))) { 0x1802258d0u64 } else { 0x1802208d0u64 });
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -10925,7 +10937,7 @@ let result: u64 = self.salloc(2);
 
     // u0070_SfxLoaderStep.cs
     pub fn SfxLoaderStepHostBuffer(&mut self) -> bool {
-        if self.tracing { self.trace("SfxLoaderStepHostBuffer"); }
+        sfx_fn!(self, "SfxLoaderStepHostBuffer");
         return ((((({ let __a: u64 = pa({ let __t0 = (({ let __a: u64 = ((((self.ld::<i64>(0x180066c68u64)) as u64))).wrapping_add(12); self.ld::<i32>(__a) }) as u32); self.ResolveGlobalPsxAddress(__t0) }, (0x40i32) as i64, 1); self.ld::<u8>(__a) }) as i32) & 8i32)) != 0i32);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -10939,7 +10951,7 @@ let result: u64 = self.salloc(2);
         __r
     }
     fn SfxLoaderStepLoadRecord__body(&mut self) -> i16 {
-        if self.tracing { self.trace("SfxLoaderStepLoadRecord"); }
+        sfx_fn!(self, "SfxLoaderStepLoadRecord");
         let mut header: u64 = { let __t0 = ((self.ld::<i32>(0x18032320cu64)) as u32); self.ResolveGlobalPsxAddress(__t0) };
         let mut block2: u64 = header;
         let mut r#type: u8 = self.ld::<u8>(pa(header, (0i32) as i64, 1));
@@ -11039,7 +11051,7 @@ let result: u64 = self.salloc(2);
 
     // u0070_SfxLoaderStep.cs
     pub fn SfxLoaderStepRing(&mut self, mut destination: u64, mut flags: u8, mut next: u64, mut bytes: u64) -> u64 {
-        if self.tracing { self.trace("SfxLoaderStepRing"); }
+        sfx_fn!(self, "SfxLoaderStepRing", destination, flags, next, bytes);
         let mut first: u32 = self.ld::<u32>(bytes);
         {  let __t0: u16 = 1u16; { let __a = 0x1803231feu64; let __v = __t0; self.st::<u16>(__a, __v); };  };
         let mut starts: u64 = 0x180323220u64;
@@ -11076,7 +11088,7 @@ let result: u64 = self.salloc(2);
         __r
     }
     fn SfxLoaderStepProcessRecord__body(&mut self, mut result: u64) -> bool {
-        if self.tracing { self.trace("SfxLoaderStepProcessRecord"); }
+        sfx_fn!(self, "SfxLoaderStepProcessRecord", result);
         if ((((((self.ld::<u8>(0x180323206u64)) as i32) == 9i32) && (((((self.ld::<u8>(0x180323207u64)) as i32) & 0xfi32)) != 0i32)) && (((self.ld::<u8>(0x180323195u64)) as i32) == 0i32))) {
                 {  let __t0: i16 = 4i16; { let __a = result; let __v = __t0; self.st::<i16>(__a, __v); };  };
                 return false;
@@ -11154,13 +11166,13 @@ let result: u64 = self.salloc(2);
 
     // u0070_SfxLoaderStep.cs
     pub fn SfxLoaderStepUploadRect(&mut self, mut x: i16, mut y: i16, mut w: i16, mut h: i16, mut pixels: u64) -> () {
-        if self.tracing { self.trace("SfxLoaderStepUploadRect"); }
+        sfx_fn!(self, "SfxLoaderStepUploadRect", x, y, w, h, pixels);
         let _ = self.HostObjCallback(0x64000000u64, ((((((x) as i32)) as u32)) as u64), ((((((y) as i32)) as u32)) as u64), ((((((w) as i32)) as u32)) as u64), ((((h) as i32)) as u32), pixels);
     }
 
     // u0070_SfxLoaderStep.cs
     pub fn SfxLoaderStepImages(&mut self, mut rect: u64) -> () {
-        if self.tracing { self.trace("SfxLoaderStepImages"); }
+        sfx_fn!(self, "SfxLoaderStepImages", rect);
         let mut buffer: u64 = self.SfxLoaderStepBuffer();
         let mut image: u64 = (pa(buffer, (self.ld::<i32>((pa(buffer, (4i32) as i64, 1)))) as i64, 1));
         let mut count: i32 = self.ld::<i32>((pa(buffer, (8i32) as i64, 1)));
@@ -11195,7 +11207,7 @@ let result: u64 = self.salloc(2);
 
     // u0070_SfxLoaderStep.cs
     pub fn SfxLoaderStepArena(&mut self) -> () {
-        if self.tracing { self.trace("SfxLoaderStepArena"); }
+        sfx_fn!(self, "SfxLoaderStepArena");
         let mut ring: u32 = (({ let __p: u64 = 0x18022a8d0u64; self.low32(__p) }) as u32);
         if (((((self.ld::<u8>(0x180323207u64)) as i32) != 0i32) && (((({ let __p: u64 = self.PsxGetTableEntry(0i32, 0x41i32); self.low32(__p) }) as u32)).wrapping_sub(ring) != ((self.ld::<i32>(0x18022a8d0u64)) as u32)))) {
                 {  let __t1: i32 = (({ let __t0 = self.PsxGetTableEntry(0i32, 0x40i32); self.PsxAddrMapperRegister(((0x180576a10u64) as i64), __t0) }) as i32); { let __a = 0x180323228u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
@@ -11214,7 +11226,7 @@ let result: u64 = self.salloc(2);
 
     // u0070_SfxLoaderStep.cs
     pub fn SfxLoaderStepScript(&mut self) -> () {
-        if self.tracing { self.trace("SfxLoaderStepScript"); }
+        sfx_fn!(self, "SfxLoaderStepScript");
         let mut buffer: u64 = self.SfxLoaderStepBuffer();
         let mut table: i64 = ((self.ld::<i32>(0x1803231f8u64)) as i64);
         let mut offset: i64 = (((self.ld::<u32>(buffer)) as i64)).wrapping_sub(0x801e7700i64);
@@ -11254,7 +11266,7 @@ let result: u64 = self.salloc(2);
 
     // u0070_SfxLoaderStep.cs
     pub fn SfxLoaderStepModelTextures(&mut self, mut rect: u64) -> () {
-        if self.tracing { self.trace("SfxLoaderStepModelTextures"); }
+        sfx_fn!(self, "SfxLoaderStepModelTextures", rect);
         let mut block: u64 = { let __t0 = ((self.ld::<i32>(0x180323244u64)) as u32); self.ResolveGlobalPsxAddress(__t0) };
         let mut block3: u64 = block;
         {  let __t1: u32 = 0xe60100u32; { let __a = rect; let __v = __t1; self.st::<u32>(__a, __v); };  };
@@ -11298,7 +11310,7 @@ let result: u64 = self.salloc(2);
 
     // u0070_SfxLoaderStep.cs
     pub fn SfxLoaderStepRegisterModel(&mut self) -> () {
-        if self.tracing { self.trace("SfxLoaderStepRegisterModel"); }
+        sfx_fn!(self, "SfxLoaderStepRegisterModel");
         let mut ctx: i64 = ((0x180576a10u64) as i64);
         let mut header: u64 = { let __t0 = ((self.ld::<i32>(0x180323244u64)) as u32); self.ResolveGlobalPsxAddress(__t0) };
         let mut block3: u64 = header;
@@ -11330,7 +11342,7 @@ let result: u64 = self.salloc(2);
 
     // u0070_SfxLoaderStep.cs
     pub fn SfxLoaderStepVramPages(&mut self, mut rect: u64) -> () {
-        if self.tracing { self.trace("SfxLoaderStepVramPages"); }
+        sfx_fn!(self, "SfxLoaderStepVramPages", rect);
         {  let __t0: u8 = 1u8; { let __a = 0x180323243u64; let __v = __t0; self.st::<u8>(__a, __v); };  };
         let mut pixels: u64 = (if (self.SfxLoaderStepHostBuffer()) { ((self.ld::<i64>(0x180069720u64)) as u64) } else { 0x180171dc0u64 });
         { let __t1: u64 = (pa(rect, (2i32) as i64, 2)); let __t2: u32 = 0x800040u32; { let __a = __t1; let __v = __t2; self.st::<u32>(__a, __v); };  };
@@ -11365,7 +11377,7 @@ let result: u64 = self.salloc(2);
 
     // u0071_sub_18003F3A0.cs
     pub fn PsxAddPrimWithMode(&mut self, mut a1: i32, mut a2: u64, mut a3: u64, mut a4: i32) -> i64 {
-        if self.tracing { self.trace("PsxAddPrimWithMode"); }
+        sfx_fn!(self, "PsxAddPrimWithMode", a1, a2, a3, a4);
         { let __t0: u64 = ((a3).wrapping_add(3u64)); let __t1: u8 = ((((((a1) as u32)).wrapping_shr((0x18i32) as u32))) as u8); { let __a = __t0; let __v = __t1; self.st::<u8>(__a, __v); };  };
         {  let __t2: u32 = (self.ld::<u32>(a3) ^ (((self.ld::<u32>(a3) ^ self.ld::<u32>(a2))) & 0xffffffu32)); { let __a = a3; let __v = __t2; self.st::<u32>(__a, __v); };  };
         let mut result: i64 = (((((self.ld::<u32>(a2) ^ ((self.PsxPtrToAddr(((0x180576a10u64) as i64), a3)) as u32))) & 0xffffffu32)) as i64);
@@ -11390,7 +11402,7 @@ let result: u64 = self.salloc(2);
 
     // u0071_sub_18003F3A0.cs
     pub fn PsxAddPrimAtDepth(&mut self, mut a1: i32, mut a2: i32, mut a3: u64) -> u64 {
-        if self.tracing { self.trace("PsxAddPrimAtDepth"); }
+        sfx_fn!(self, "PsxAddPrimAtDepth", a1, a2, a3);
         let mut context: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
         let mut index: i64 = ((((((((a2).wrapping_sub(((self.ld::<u32>(pa(context, (0xai32) as i64, 4))) as i32)))).wrapping_shr((2i32) as u32))) as u32)) as i64);
         if ((((index) as u32) >= 0x1000u32)) {
@@ -11408,7 +11420,7 @@ let result: u64 = self.salloc(2);
 
     // u0071_sub_18003F3A0.cs
     pub fn PsxAddPrimAtDepthWithMode(&mut self, mut a1: i32, mut a2: i32, mut a3: u64, mut a4: i32) -> u64 {
-        if self.tracing { self.trace("PsxAddPrimAtDepthWithMode"); }
+        sfx_fn!(self, "PsxAddPrimAtDepthWithMode", a1, a2, a3, a4);
         let mut context: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
         let mut index: i64 = ((((((((a2).wrapping_sub(((self.ld::<u32>(pa(context, (0xai32) as i64, 4))) as i32)))).wrapping_shr((2i32) as u32))) as u32)) as i64);
         if ((((index) as u32) >= 0x1000u32)) {
@@ -11422,7 +11434,7 @@ let result: u64 = self.salloc(2);
 
     // u0071_sub_18003F3A0.cs
     pub fn PsxAllocDrawMode(&mut self, mut a1: i32, mut a2: i8) -> u64 {
-        if self.tracing { self.trace("PsxAllocDrawMode"); }
+        sfx_fn!(self, "PsxAllocDrawMode", a1, a2);
         let mut context: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
         let mut cursor: u32 = self.ld::<u32>(pa(context, (9i32) as i64, 4));
         let mut packet: u64 = self.ResolveGlobalPsxAddress(cursor);
@@ -11436,7 +11448,7 @@ let result: u64 = self.salloc(2);
 
     // u0071_sub_18003F3A0.cs
     pub fn PsxAddScreenTiles(&mut self, mut a1: i64, mut a2: i32, mut a3: u8, mut a4: u8, mut a5: u8) -> i64 {
-        if self.tracing { self.trace("PsxAddScreenTiles"); }
+        sfx_fn!(self, "PsxAddScreenTiles", a1, a2, a3, a4, a5);
         let mut context: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
         let mut cursor: u32 = self.ld::<u32>(pa(context, (9i32) as i64, 4));
         let mut packets: u64 = self.ResolveGlobalPsxAddress(cursor);
@@ -11471,7 +11483,7 @@ let result: u64 = self.salloc(2);
 
     // u0071_sub_18003F3A0.cs
     pub fn PsxAddWaveGradient(&mut self, mut a1: u64, mut a2: i16, mut a3: u32, mut a4: i32, mut a5: i16, mut a6: i32, mut a7: i64, mut a8: i32, mut a9: i32, mut a10: i32, mut a11: i32) -> u64 {
-        if self.tracing { self.trace("PsxAddWaveGradient"); }
+        sfx_fn!(self, "PsxAddWaveGradient", a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11);
         let mut context: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
         let mut cursor: u32 = self.ld::<u32>(pa(context, (9i32) as i64, 4));
         let mut poly: u64 = self.ResolveGlobalPsxAddress(cursor);
@@ -11542,7 +11554,7 @@ let result: u64 = self.salloc(2);
 
     // u0071_sub_18003F3A0.cs
     pub fn WaveSin(&mut self, mut t: i32) -> i32 {
-        if self.tracing { self.trace("WaveSin"); }
+        sfx_fn!(self, "WaveSin", t);
         return ((((((((((t) as f64) / f64::from_bits(0x40b000cccccccccdu64)) * f64::from_bits(0x4000000000000000u64)) * f64::from_bits(0x400921fb54442d18u64))).sin() * f64::from_bits(0x40b000cccccccccdu64)))) as i32);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -11556,7 +11568,7 @@ let result: u64 = self.salloc(2);
         __r
     }
     fn EmitSpriteQuadList__body(&mut self, mut a1: u64, mut a2: u64, mut a3: u64, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("EmitSpriteQuadList"); }
+        sfx_fn!(self, "EmitSpriteQuadList", a1, a2, a3, a4);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut cell: u32 = ((self.PsxAddrMapperRegister(mapper, a1)) as u32);
         let mut param: u32 = ((self.PsxAddrMapperRegister(mapper, a2)) as u32);
@@ -11637,7 +11649,7 @@ let result: u64 = self.salloc(2);
 
     // u0072_sub_18001ECB0.cs
     pub fn SpriteResolveTracked(&mut self, mut address: u32, mut rax: u64) -> u64 {
-        if self.tracing { self.trace("SpriteResolveTracked"); }
+        sfx_fn!(self, "SpriteResolveTracked", address, rax);
         if ((address == 0u32)) {
                 return 0u64;
         }
@@ -11662,7 +11674,7 @@ let result: u64 = self.salloc(2);
         __r
     }
     fn EmitSpriteCellFrame__body(&mut self, mut a1: u64, mut a2: u64, mut a3: u64, mut a4: i32, mut a5: i32, mut a6: i32, mut a7: i32, mut a8: i32, mut a9: i32) -> i64 {
-        if self.tracing { self.trace("EmitSpriteCellFrame"); }
+        sfx_fn!(self, "EmitSpriteCellFrame", a1, a2, a3, a4, a5, a6, a7, a8, a9);
         let mut ctx: i64 = ((0x180576a10u64) as i64);
         let mut bytes: u64 = a1;
         let mut rotation: u64 = a3;
@@ -11804,7 +11816,7 @@ let __t2: u64 = self.salloc(((8i32 as i64) * 4) as usize);
         __r
     }
     fn PsxAddSpriteList__body(&mut self, mut a1: u64, mut a2: u64, mut a3: u64, mut a4: u64) -> u64 {
-        if self.tracing { self.trace("PsxAddSpriteList"); }
+        sfx_fn!(self, "PsxAddSpriteList", a1, a2, a3, a4);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut record: u32 = ((self.PsxAddrMapperRegister(mapper, a1)) as u32);
         let mut header: u32 = ((self.PsxAddrMapperRegister(mapper, a2)) as u32);
@@ -11858,7 +11870,7 @@ let __t2: u64 = self.salloc(((8i32 as i64) * 4) as usize);
 
     // u0074_sub_18001FA80.cs
     pub fn AppendSpriteDrawMode(&mut self, mut cursor: u64, mut bits: u32, mut otEntry: u32) -> () {
-        if self.tracing { self.trace("AppendSpriteDrawMode"); }
+        sfx_fn!(self, "AppendSpriteDrawMode", cursor, bits, otEntry);
         { let __t1: u64 = { let __t0 = self.ld::<u32>(cursor); self.PsxField(__t0, 4u32) }; let __t2: u32 = (bits | 0xe1000200u32); { let __a = __t1; let __v = __t2; self.st::<u32>(__a, __v); };  };
         { let __t4 = { let __t3 = self.ld::<u32>(cursor); self.ResolveGlobalPsxAddress(__t3) }; let __t5 = self.ResolveGlobalPsxAddress(otEntry); self.LinkSpritePacket(__t4, __t5, 1u8) };
         {  let __t6: u32 = (self.ld::<u32>(cursor)).wrapping_add(8u32); { let __a = cursor; let __v = __t6; self.st::<u32>(__a, __v); };  };
@@ -11866,7 +11878,7 @@ let __t2: u64 = self.salloc(((8i32 as i64) * 4) as usize);
 
     // u0074_sub_18001FA80.cs
     pub fn LinkSpritePacket(&mut self, mut packet: u64, mut entry: u64, mut length: u8) -> () {
-        if self.tracing { self.trace("LinkSpritePacket"); }
+        sfx_fn!(self, "LinkSpritePacket", packet, entry, length);
         { let __t0: u64 = pa(packet, (3i32) as i64, 1); let __t1: u8 = length; { let __a = __t0; let __v = __t1; self.st::<u8>(__a, __v); };  };
         {  let __t2: u32 = (self.ld::<u32>(packet) ^ (((self.ld::<u32>(entry) ^ self.ld::<u32>(packet))) & 0xffffffu32)); { let __a = packet; let __v = __t2; self.st::<u32>(__a, __v); };  };
         {  let __t3: u32 = (self.ld::<u32>(entry) ^ (((self.ld::<u32>(entry) ^ ((self.PsxPtrToAddr(((0x180576a10u64) as i64), packet)) as u32))) & 0xffffffu32)); { let __a = entry; let __v = __t3; self.st::<u32>(__a, __v); };  };
@@ -11880,7 +11892,7 @@ let __t2: u64 = self.salloc(((8i32 as i64) * 4) as usize);
         __r
     }
     fn EmitWorldSpriteList__body(&mut self, mut a1: u64, mut a2: u64, mut a3: i32, mut a4: i32, mut a5: i32) -> i64 {
-        if self.tracing { self.trace("EmitWorldSpriteList"); }
+        sfx_fn!(self, "EmitWorldSpriteList", a1, a2, a3, a4, a5);
         let mut frames: i32 = (((self.ld::<u16>(a1)) as i32) & 0x7fffi32);
         if ((a3 >= frames)) {
                 {  let __t0: i32 = (frames).wrapping_sub(1i32); a3 = __t0;  };
@@ -11928,7 +11940,7 @@ let __t2: u64 = self.salloc(((8i32 as i64) * 4) as usize);
 
     // u0075_EmitWorldSpriteList.cs
     pub fn EmitWorldSpriteListColor(&mut self, mut set: u64, mut offset: u64, mut flags: i32, mut brightness: i32) -> u32 {
-        if self.tracing { self.trace("EmitWorldSpriteListColor"); }
+        sfx_fn!(self, "EmitWorldSpriteListColor", set, offset, flags, brightness);
         if ((((flags & 0x8000i32)) == 0i32)) {
                 let mut level: i32 = (if ((brightness < 0i32)) { 0x1000i32 } else { brightness });
                 let mut grey: u32 = ((((((level).wrapping_shr((5i32) as u32))) as u8)) as u32);
@@ -11955,7 +11967,7 @@ let __t2: u64 = self.salloc(((8i32 as i64) * 4) as usize);
         __r
     }
     fn EmitScreenSpriteList__body(&mut self, mut a1: i32, mut a2: u64, mut a3: i32, mut a4: i32, mut a5: i32, mut a6: i32, mut a7: i32) -> i64 {
-        if self.tracing { self.trace("EmitScreenSpriteList"); }
+        sfx_fn!(self, "EmitScreenSpriteList", a1, a2, a3, a4, a5, a6, a7);
         let mut index: i64 = ((a1) as i64);
         let mut frames: i32 = (((self.ld::<u16>(a2)) as i32) & 0x7fffi32);
         let mut frame: i32 = (if ((a5 >= frames)) { (frames).wrapping_sub(1i32) } else { a5 });
@@ -12002,7 +12014,7 @@ let __t2: u64 = self.salloc(((8i32 as i64) * 4) as usize);
         __r
     }
     fn BuildSpriteQuads__body(&mut self, mut a1: u64, mut a2: u64, mut a3: u64, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("BuildSpriteQuads"); }
+        sfx_fn!(self, "BuildSpriteQuads", a1, a2, a3, a4);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut items: u32 = ((self.PsxAddrMapperRegister(mapper, a1)) as u32);
         let mut parameters: u32 = ((self.PsxAddrMapperRegister(mapper, a2)) as u32);
@@ -12102,7 +12114,7 @@ let __t2: u64 = self.salloc(((8i32 as i64) * 4) as usize);
 
     // u0076_BuildSpriteQuads.cs
     pub fn BsqWrite32(&mut self, mut address: u32, mut value: u32) -> () {
-        if self.tracing { self.trace("BsqWrite32"); }
+        sfx_fn!(self, "BsqWrite32", address, value);
         { let __t0: u64 = self.ResolveGlobalPsxAddress(address); let __t1: u32 = value; { let __a = __t0; let __v = __t1; self.st::<u32>(__a, __v); };  };
     }
 
@@ -12114,7 +12126,7 @@ let __t2: u64 = self.salloc(((8i32 as i64) * 4) as usize);
         __r
     }
     fn EmitSpriteAnimFrame__body(&mut self, mut a1: i64, mut a2: u64, mut a3: u64, mut a4: i32, mut a5: i32, mut a6: i32, mut a7: i32) -> i64 {
-        if self.tracing { self.trace("EmitSpriteAnimFrame"); }
+        sfx_fn!(self, "EmitSpriteAnimFrame", a1, a2, a3, a4, a5, a6, a7);
         let mut ctx: i64 = ((0x180576a10u64) as i64);
         let mut rotation: u64 = a3;
         let zero: u64 = self.salloc(8);
@@ -12216,7 +12228,7 @@ let __t2: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
 
     // u0078_EmitSpriteBatch.cs
     pub fn EmitSpriteBatch(&mut self, mut a1: u64, mut a2: u64, mut a3: u64, mut a4: u64) -> u64 {
-        if self.tracing { self.trace("EmitSpriteBatch"); }
+        sfx_fn!(self, "EmitSpriteBatch", a1, a2, a3, a4);
         let mut context: i64 = ((0x180576a10u64) as i64);
         let mut items: u32 = ((self.PsxAddrMapperRegister(context, a1)) as u32);
         let mut parameters: u32 = ((self.PsxAddrMapperRegister(context, a2)) as u32);
@@ -12285,7 +12297,7 @@ let __t2: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
 
     // u0079_BuildSpritePrims.cs
     pub fn BuildSpritePrims(&mut self, mut a1: u64, mut a2: u64, mut a3: u64, mut a4: u64) -> u64 {
-        if self.tracing { self.trace("BuildSpritePrims"); }
+        sfx_fn!(self, "BuildSpritePrims", a1, a2, a3, a4);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut items: u32 = ((self.PsxAddrMapperRegister(mapper, a1)) as u32);
         let mut parameters: u32 = ((self.PsxAddrMapperRegister(mapper, a2)) as u32);
@@ -12352,7 +12364,7 @@ let __t2: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
 
     // u0080_EmitFadedDots.cs
     pub fn EmitFadedDots(&mut self, mut a1: u64, mut a2: u64, mut a3: u64, mut a4: u64) -> u64 {
-        if self.tracing { self.trace("EmitFadedDots"); }
+        sfx_fn!(self, "EmitFadedDots", a1, a2, a3, a4);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut point: u32 = ((self.PsxAddrMapperRegister(mapper, a1)) as u32);
         let mut param: u32 = ((self.PsxAddrMapperRegister(mapper, a2)) as u32);
@@ -12416,7 +12428,7 @@ let __t2: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
         __r
     }
     fn EmitWorldSpriteFrame__body(&mut self, mut a1: i64, mut a2: u64, mut a3: u64, mut a4: i32, mut a5: i32, mut a6: i32, mut a7: u32) -> i64 {
-        if self.tracing { self.trace("EmitWorldSpriteFrame"); }
+        sfx_fn!(self, "EmitWorldSpriteFrame", a1, a2, a3, a4, a5, a6, a7);
         let mut set: u64 = ((a1) as u64);
         let zeroAngles: u64 = self.salloc(8);
 { let __v = 0i64; self.st::<i64>(zeroAngles, __v); }
@@ -12539,7 +12551,7 @@ let __t44: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0082_EmitConcentricRingQuads.cs
     pub fn EmitConcentricRingQuads(&mut self, mut a1: i32, mut a2: u64, mut a3: u64, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("EmitConcentricRingQuads"); }
+        sfx_fn!(self, "EmitConcentricRingQuads", a1, a2, a3, a4);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut desc: u32 = ((self.PsxAddrMapperRegister(mapper, a2)) as u32);
         let mut packet: u32 = ((self.PsxAddrMapperRegister(mapper, a3)) as u32);
@@ -12634,7 +12646,7 @@ let __t44: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0082_EmitConcentricRingQuads.cs
     pub fn EmitConcentricRingQuadsPacket(&mut self, mut a1: i32, mut segments: i32, mut point: i32, mut desc: u32, mut packet: u32, mut ot: u32, mut previousOuter: i32, mut outer: i32, mut previousInner: i32, mut inner: i32, mut uvRow: u32, mut uvOffset: i32, mut clutWord: i32, mut color: i32, mut otzBias: i32) -> () {
-        if self.tracing { self.trace("EmitConcentricRingQuadsPacket"); }
+        sfx_fn!(self, "EmitConcentricRingQuadsPacket", a1, segments, point, desc, packet, ot, previousOuter, outer, previousInner, inner, uvRow, uvOffset, clutWord, color, otzBias);
         {  let __t0: i32 = previousOuter; { let __a = 0x180211fc0u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i32 = outer; { let __a = 0x180211fc8u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
         {  let __t2: i32 = previousInner; { let __a = 0x180211fd0u64; let __v = __t2; self.st::<i32>(__a, __v); };  };
@@ -12681,7 +12693,7 @@ let __t44: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0082_EmitConcentricRingQuads.cs
     pub fn EmitConcentricRingQuadsRax(&mut self, mut address: u32, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("EmitConcentricRingQuadsRax"); }
+        sfx_fn!(self, "EmitConcentricRingQuadsRax", address, a1);
         if ((address == 0u32)) {
                 return ((((((((2i32).wrapping_mul(a1))).wrapping_add(4i32))) as u32)) as i64);
         }
@@ -12696,7 +12708,7 @@ let __t44: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0083_EmitShadedRingQuads.cs
     pub fn EmitShadedRingQuads(&mut self, mut a1: i32, mut a2: u64, mut a3: u64, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("EmitShadedRingQuads"); }
+        sfx_fn!(self, "EmitShadedRingQuads", a1, a2, a3, a4);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut desc: u32 = ((self.PsxAddrMapperRegister(mapper, a2)) as u32);
         let mut packet: u32 = ((self.PsxAddrMapperRegister(mapper, a3)) as u32);
@@ -12798,7 +12810,7 @@ let __t44: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0083_EmitShadedRingQuads.cs
     pub fn EmitShadedRingQuadsPacket(&mut self, mut a1: i32, mut odd: bool, mut desc: u32, mut packet: u32, mut ot: u32, mut inner: i32, mut colorsA: u32, mut colorsB: u32, mut code: i32, mut fade: i32, mut otzBias: i32) -> () {
-        if self.tracing { self.trace("EmitShadedRingQuadsPacket"); }
+        sfx_fn!(self, "EmitShadedRingQuadsPacket", a1, odd, desc, packet, ot, inner, colorsA, colorsB, code, fade, otzBias);
         let mut tpage: i32 = { let __a: u64 = self.ResolveGlobalPsxAddress((desc).wrapping_add(0x28u32)); self.ld::<i32>(__a) };
         let _ = self.GteRtps(0i32);
         let _ = self.GteRtps(1i32);
@@ -12829,7 +12841,7 @@ let __t44: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0083_EmitShadedRingQuads.cs
     pub fn EmitShadedRingQuadsFade(&mut self, mut color: u32, mut fade: i32) -> () {
-        if self.tracing { self.trace("EmitShadedRingQuadsFade"); }
+        sfx_fn!(self, "EmitShadedRingQuadsFade", color, fade);
         let mut rgb: i32 = { let __a: u64 = self.ResolveGlobalPsxAddress(color); self.ld::<i32>(__a) };
         {  let __t0: i32 = (0x1000i32).wrapping_sub(fade); { let __a = 0x180211fe0u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i32 = rgb; { let __a = 0x180211fd8u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
@@ -12838,7 +12850,7 @@ let __t44: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0083_EmitShadedRingQuads.cs
     pub fn EmitShadedRingQuadsLink(&mut self, mut packet: u32, mut ot: u32, mut otz: i32, mut length: u8) -> () {
-        if self.tracing { self.trace("EmitShadedRingQuadsLink"); }
+        sfx_fn!(self, "EmitShadedRingQuadsLink", packet, ot, otz, length);
         let mut otBase: u64 = self.ResolveGlobalPsxAddress(ot);
         let mut prim: u64 = self.ResolveGlobalPsxAddress(packet);
         let mut prim5: u64 = prim;
@@ -12852,7 +12864,7 @@ let __t44: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0083_EmitShadedRingQuads.cs
     pub fn EmitShadedRingQuadsRax(&mut self, mut address: u32, mut rowStride: u32) -> i64 {
-        if self.tracing { self.trace("EmitShadedRingQuadsRax"); }
+        sfx_fn!(self, "EmitShadedRingQuadsRax", address, rowStride);
         if ((address == 0u32)) {
                 return ((rowStride) as i64);
         }
@@ -12873,7 +12885,7 @@ let __t44: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
         __r
     }
     fn DrawRingMeshEffect__body(&mut self, mut a1: u64, mut a2: u64, mut a3: u64, mut a4: i32, mut a5: i32, mut a6: i32, mut a7: i32) -> i64 {
-        if self.tracing { self.trace("DrawRingMeshEffect"); }
+        sfx_fn!(self, "DrawRingMeshEffect", a1, a2, a3, a4, a5, a6, a7);
         let zeroAngles: u64 = self.salloc(8);
 { let __v = 0i64; self.st::<i64>(zeroAngles, __v); }
         let mut angles: u64 = (if ((a3 != 0u64)) { a3 } else { zeroAngles });
@@ -12972,7 +12984,7 @@ let __t47: u64 = self.salloc(((0x40i32 as i64) * 1) as usize);
 
     // u0084_DrawRingMeshEffect.cs
     pub fn DrawRingMeshEffectScales(&mut self, mut a1: u64, mut a4: i32, mut frames: i32, mut frame: i32, mut scaleX: u64, mut scaleY: u64, mut scaleZ: u64, mut track: u64) -> () {
-        if self.tracing { self.trace("DrawRingMeshEffectScales"); }
+        sfx_fn!(self, "DrawRingMeshEffectScales", a1, a4, frames, frame, scaleX, scaleY, scaleZ, track);
         {  let __t0: i32 = 0x1000i32; { let __a = scaleZ; let __v = __t0; self.st::<i32>(__a, __v); };  };
         let mut table: u64 = pa(a1, (8i32) as i64, 1);
         if ((((((self.ld::<u8>(pa(a1, (4i32) as i64, 1))) as i32) & 2i32)) != 0i32)) {
@@ -13005,7 +13017,7 @@ let __t47: u64 = self.salloc(((0x40i32 as i64) * 1) as usize);
 
     // u0084_DrawRingMeshEffect.cs
     pub fn DrawRingMeshEffectTextured(&mut self, mut desc: u64, mut track: u64, mut frames: i32, mut frame: i32, mut rings: i32, mut segments: i32, mut count: i32, mut step: i32, mut a6: i32, mut a7: i32) -> i64 {
-        if self.tracing { self.trace("DrawRingMeshEffectTextured"); }
+        sfx_fn!(self, "DrawRingMeshEffectTextured", desc, track, frames, frame, rings, segments, count, step, a6, a7);
         let mut block: u32 = ((self.PsxAddrMapperRegister(((0x180576a10u64) as i64), (pa(pa(track, ((4i32).wrapping_mul(count)) as i64, 1), (4i32) as i64, 1)))) as u32);
         { let __t0: u64 = (pa(desc, (0x14i32) as i64, 1)); let __t1: u32 = block; { let __a = __t0; let __v = __t1; self.st::<u32>(__a, __v); };  };
         let mut color: u64 = pa(pa(track, ((4i32).wrapping_mul(step)) as i64, 1), (4i32) as i64, 1);
@@ -13050,7 +13062,7 @@ let __t47: u64 = self.salloc(((0x40i32 as i64) * 1) as usize);
 
     // u0084_DrawRingMeshEffect.cs
     pub fn DrawRingMeshEffectShaded(&mut self, mut desc: u64, mut track: u64, mut rings: i32, mut segments: i32, mut count: i32, mut step: i32, mut a6: i32, mut a7: i32) -> i64 {
-        if self.tracing { self.trace("DrawRingMeshEffectShaded"); }
+        sfx_fn!(self, "DrawRingMeshEffectShaded", desc, track, rings, segments, count, step, a6, a7);
         let mut layers: i32 = (((if ((((self.ld::<u16>(pa(track, (0i32) as i64, 2))) as i32) != 0i32)) { 1i32 } else { 0i32 }))).wrapping_add(1i32);
         let mut stride: i32 = (layers).wrapping_mul(((rings).wrapping_add(1i32)));
         let mut colors: u32 = ((self.PsxAddrMapperRegister(((0x180576a10u64) as i64), (pa(pa(track, ((4i32).wrapping_mul(((step).wrapping_mul(stride)))) as i64, 1), (4i32) as i64, 1)))) as u32);
@@ -13082,7 +13094,7 @@ let __t47: u64 = self.salloc(((0x40i32 as i64) * 1) as usize);
 
     // u0085_EmitSpriteQuad.cs
     pub fn EmitSpriteQuad(&mut self, mut a1: u64, mut a2: u64, mut a3: u64, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("EmitSpriteQuad"); }
+        sfx_fn!(self, "EmitSpriteQuad", a1, a2, a3, a4);
         let mut context: i64 = ((0x180576a10u64) as i64);
         let mut frame: u32 = ((self.PsxAddrMapperRegister(context, a1)) as u32);
         let mut parameters: u32 = ((self.PsxAddrMapperRegister(context, a2)) as u32);
@@ -13165,7 +13177,7 @@ let __t47: u64 = self.salloc(((0x40i32 as i64) * 1) as usize);
 
     // u0086_sub_180004CD0.cs
     pub fn GteDpct(&mut self) -> i64 {
-        if self.tracing { self.trace("GteDpct"); }
+        sfx_fn!(self, "GteDpct");
         let mut rgb0: u64 = 0x180212010u64;
         let mut rgb2: u64 = 0x180212018u64;
         let mut fifoNext: i32 = self.ld::<i32>(0x180212014u64);
@@ -13209,7 +13221,7 @@ let __t47: u64 = self.salloc(((0x40i32 as i64) * 1) as usize);
 
     // u0087_sub_180029890.cs
     pub fn PsxAddGroundTriFan(&mut self, mut a1: u64, mut a2: u64, mut a3: u64, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("PsxAddGroundTriFan"); }
+        sfx_fn!(self, "PsxAddGroundTriFan", a1, a2, a3, a4);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut record: u32 = ((self.PsxAddrMapperRegister(mapper, a1)) as u32);
         let mut header: u32 = ((self.PsxAddrMapperRegister(mapper, a2)) as u32);
@@ -13324,7 +13336,7 @@ let __t47: u64 = self.salloc(((0x40i32 as i64) * 1) as usize);
 
     // u0087_sub_180029890.cs
     pub fn LinkOtPacketAtDepth(&mut self, mut packet: u32, mut ot: u32, mut z: i32, mut depthBase: i32, mut length: u8) -> () {
-        if self.tracing { self.trace("LinkOtPacketAtDepth"); }
+        sfx_fn!(self, "LinkOtPacketAtDepth", packet, ot, z, depthBase, length);
         let mut index: u32 = ((((((((z).wrapping_shr((2i32) as u32))).wrapping_sub(depthBase))).wrapping_shr((2i32) as u32))) as u32);
         if ((index < 0x1000u32)) {
                 let mut entries: u64 = self.ResolveGlobalPsxAddress(ot);
@@ -13345,7 +13357,7 @@ let __t47: u64 = self.salloc(((0x40i32 as i64) * 1) as usize);
         __r
     }
     fn EmitScaledSpriteFrame__body(&mut self, mut a1: u64, mut a2: u64, mut a3: u64, mut a4: i32, mut a5: i32, mut a6: i32, mut a7: i32) -> i64 {
-        if self.tracing { self.trace("EmitScaledSpriteFrame"); }
+        sfx_fn!(self, "EmitScaledSpriteFrame", a1, a2, a3, a4, a5, a6, a7);
         let zeroAngles: u64 = self.salloc(8);
 { let __v = 0i64; self.st::<i64>(zeroAngles, __v); }
         let mut angles: u64 = (if ((a3 != 0u64)) { a3 } else { zeroAngles });
@@ -13453,7 +13465,7 @@ let __t48: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
 
     // u0089_EmitSpriteFrame.cs
     pub fn EmitSpriteFrame(&mut self, mut a1: i64, mut a2: i16, mut a3: i16, mut a4: i32, mut a5: i32, mut a6: i32) -> u64 {
-        if self.tracing { self.trace("EmitSpriteFrame"); }
+        sfx_fn!(self, "EmitSpriteFrame", a1, a2, a3, a4, a5, a6);
         let mut set: u64 = ((a1) as u64);
         let mut frames: i32 = (((self.ld::<u16>(set)) as i32) & 0x7fffi32);
         if ((a4 >= frames)) {
@@ -13514,7 +13526,7 @@ let __t48: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
 
     // u0089_EmitSpriteFrame.cs
     pub fn EmitFt4Quad(&mut self, mut a1: u64, mut a2: i16, mut a3: i16, mut a4: i16, mut a5: i16, mut a6: i32, mut a7: i32, mut a8: i32, mut a9: i32, mut a10: i64, mut a11: i32, mut a12: i32) -> u64 {
-        if self.tracing { self.trace("EmitFt4Quad"); }
+        sfx_fn!(self, "EmitFt4Quad", a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12);
         let mut context: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
         let mut cursor: u32 = self.ld::<u32>(pa(context, (9i32) as i64, 4));
         let mut p: u64 = self.ResolveGlobalPsxAddress(cursor);
@@ -13559,7 +13571,7 @@ let __t48: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
 
     // u0089_EmitSpriteFrame.cs
     pub fn SampleColorRamp(&mut self, mut a1: i64, mut a2: u64, mut a3: i32) -> i64 {
-        if self.tracing { self.trace("SampleColorRamp"); }
+        sfx_fn!(self, "SampleColorRamp", a1, a2, a3);
         let mut count: i32 = self.ld::<i32>(((((a1).wrapping_add(4i64))) as u64));
         let mut keys: u64 = ((((a1).wrapping_add(8i64))) as u64);
         if ((self.ld::<i32>(((a1) as u64)) == 0i32)) {
@@ -13634,7 +13646,7 @@ let __t48: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
         __r
     }
     fn EmitScrollLayers__body(&mut self, mut a1: u64, mut a2: i32) -> u64 {
-        if self.tracing { self.trace("EmitScrollLayers"); }
+        sfx_fn!(self, "EmitScrollLayers", a1, a2);
         if ((self.ld::<i32>(0x1803678e8u64) == 0x7ei32)) {
                 return 0u64;
         }
@@ -13732,7 +13744,7 @@ let __t48: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
 
     // u0090_EmitScrollLayers.cs
     pub fn EmitScrollLayersWrap(&mut self, mut value: i32, mut size: i32) -> i32 {
-        if self.tracing { self.trace("EmitScrollLayersWrap"); }
+        sfx_fn!(self, "EmitScrollLayersWrap", value, size);
         let mut quotient: i32 = (value).wrapping_div(size);
         if ((value < 0i32)) {
                 {  let __t0: i32 = quotient; let __t1: i32 = __t0.wrapping_sub(1); quotient = __t1; };
@@ -13744,7 +13756,7 @@ let __t48: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
 
     // u0090_EmitScrollLayers.cs
     pub fn EmitScrollLayersSin(&mut self, mut phase: i32) -> i32 {
-        if self.tracing { self.trace("EmitScrollLayersSin"); }
+        sfx_fn!(self, "EmitScrollLayersSin", phase);
         return cvttsd2si((((((((phase) as f64) / f64::from_bits(0x40b000cccccccccdu64)) * f64::from_bits(0x4000000000000000u64)) * f64::from_bits(0x400921fb54442d18u64))).sin() * f64::from_bits(0x40b000cccccccccdu64)));
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -13752,7 +13764,7 @@ let __t48: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
 
     // u0090_EmitScrollLayers.cs
     pub fn EmitScrollLayersTiled(&mut self, mut layer: u64, mut a2: i32, mut width: i32, mut height: i32, mut color: u64) -> () {
-        if self.tracing { self.trace("EmitScrollLayersTiled"); }
+        sfx_fn!(self, "EmitScrollLayersTiled", layer, a2, width, height, color);
         let mut u: i32 = (((self.ld::<i16>((pa(layer, (0x14i32) as i64, 1)))) as i32)).wrapping_mul(a2);
         if ((((self.ld::<u8>(pa(layer, (0x10i32) as i64, 1))) as i32) != 0i32)) {
                 {  let __t0: i32 = (((self.EmitScrollLayersSin(u)).wrapping_mul(((self.ld::<u16>((pa(layer, (0x18i32) as i64, 1)))) as i32)))).wrapping_shr((0xci32) as u32); u = __t0;  };
@@ -13780,7 +13792,7 @@ let __t48: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
 
     // u0090_EmitScrollLayers.cs
     pub fn EmitScrollLayersWaveX(&mut self, mut layer: u64, mut a2: i32, mut width: i32, mut height: i32, mut color: u64) -> () {
-        if self.tracing { self.trace("EmitScrollLayersWaveX"); }
+        sfx_fn!(self, "EmitScrollLayersWaveX", layer, a2, width, height, color);
         let mut quad: u64 = layer;
         let mut v: i32 = { let __t0 = (a2).wrapping_mul(((self.ld::<i16>((pa(layer, (0x1ai32) as i64, 1)))) as i32)); self.EmitScrollLayersWrap(__t0, height) };
         let mut step: i32 = ((self.ld::<u16>((pa(layer, (0x14i32) as i64, 1)))) as i32);
@@ -13820,7 +13832,7 @@ let __t48: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
 
     // u0090_EmitScrollLayers.cs
     pub fn EmitScrollLayersWaveY(&mut self, mut layer: u64, mut a2: i32, mut width: i32, mut height: i32, mut color: u64) -> () {
-        if self.tracing { self.trace("EmitScrollLayersWaveY"); }
+        sfx_fn!(self, "EmitScrollLayersWaveY", layer, a2, width, height, color);
         let mut quad: u64 = layer;
         let mut u: i32 = { let __t0 = (a2).wrapping_mul(((self.ld::<i16>((pa(layer, (0x1ai32) as i64, 1)))) as i32)); self.EmitScrollLayersWrap(__t0, width) };
         let mut step: i32 = ((self.ld::<u16>((pa(layer, (0x14i32) as i64, 1)))) as i32);
@@ -13860,7 +13872,7 @@ let __t48: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
 
     // u0090_EmitScrollLayers.cs
     pub fn EmitScrollLayersSprite(&mut self, mut a1: u64, mut layer: u64, mut a2: i32) -> () {
-        if self.tracing { self.trace("EmitScrollLayersSprite"); }
+        sfx_fn!(self, "EmitScrollLayersSprite", a1, layer, a2);
         let mut start: i32 = ((self.ld::<u8>(pa(layer, (0x15i32) as i64, 1))) as i32);
         if ((start > a2)) {
                 return;
@@ -13876,7 +13888,7 @@ let __t48: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
 
     // u0091_SfxCurveValue.cs
     pub fn SfxCurveValue(&mut self, mut a1: i32, mut a2: i32, mut a3: i32) -> i64 {
-        if self.tracing { self.trace("SfxCurveValue"); }
+        sfx_fn!(self, "SfxCurveValue", a1, a2, a3);
         if ((a3 == 0i32)) {
                 return ((((((((a1).wrapping_shl((0xci32) as u32))).wrapping_div(a2))) as u32)) as i64);
         }
@@ -13895,7 +13907,7 @@ let __t48: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
 
     // u0092_EmitInterpolatedSpriteTrail.cs
     pub fn EmitInterpolatedSpriteTrail(&mut self, mut a1: u64, mut a2: u64, mut a3: i32, mut a4: i32) -> i16 {
-        if self.tracing { self.trace("EmitInterpolatedSpriteTrail"); }
+        sfx_fn!(self, "EmitInterpolatedSpriteTrail", a1, a2, a3, a4);
         let mut table: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
         let mut camera: u64 = (({ let __t0 = self.ld::<u32>(pa(table, (5i32) as i64, 4)); self.PsxAddrToPtr(((0x180576a10u64) as i64), __t0) }) as u64);
         let mut rt: u64 = 0x180211f40u64;
@@ -13977,7 +13989,7 @@ let __t48: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
 
     // u0092_EmitInterpolatedSpriteTrail.cs
     pub fn EmitInterpolatedSpriteTrailSetIr(&mut self, mut ir1: i32, mut ir2: i32, mut ir3: i32) -> () {
-        if self.tracing { self.trace("EmitInterpolatedSpriteTrailSetIr"); }
+        sfx_fn!(self, "EmitInterpolatedSpriteTrailSetIr", ir1, ir2, ir3);
         {  let __t0: i32 = ir1; { let __a = 0x180211fe4u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i32 = ir2; { let __a = 0x180211fe8u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
         {  let __t2: i32 = ir3; { let __a = 0x180211fecu64; let __v = __t2; self.st::<i32>(__a, __v); };  };
@@ -13985,7 +13997,7 @@ let __t48: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
 
     // u0092_EmitInterpolatedSpriteTrail.cs
     pub fn SfxRegisterTableSlot3(&mut self, mut a1: u64) -> i64 {
-        if self.tracing { self.trace("SfxRegisterTableSlot3"); }
+        sfx_fn!(self, "SfxRegisterTableSlot3", a1);
         let mut result: i64 = self.PsxAddrMapperRegister(((0x180576a10u64) as i64), a1);
         { let __t0: u64 = pa((((self.ld::<i64>(0x180066c68u64)) as u64)), (3i32) as i64, 4); let __t1: u32 = ((result) as u32); { let __a = __t0; let __v = __t1; self.st::<u32>(__a, __v); };  };
         return result;
@@ -13995,7 +14007,7 @@ let __t48: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
 
     // u0093_HostSetObjectPositionById.cs
     pub fn ClearActiveObjectAddr(&mut self) -> u64 {
-        if self.tracing { self.trace("ClearActiveObjectAddr"); }
+        sfx_fn!(self, "ClearActiveObjectAddr");
         let mut context: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
         { let __t0: u64 = pa(context, (3i32) as i64, 4); let __t1: i32 = 0i32; { let __a = __t0; let __v = __t1; self.st::<i32>(__a, __v); };  };
         return context;
@@ -14011,7 +14023,7 @@ let __t48: u64 = self.salloc(((0xai32 as i64) * 4) as usize);
         __r
     }
     fn ObjSelectDistanceById__body(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("ObjSelectDistanceById"); }
+        sfx_fn!(self, "ObjSelectDistanceById", a1);
 let forced: u64 = self.salloc(1);
         let mut obj: u64 = self.ObjSelectDistanceObject(a1, forced);
         return (((if (((((self.ld::<u8>((obj).wrapping_add(16))) as i32) != 0i32) || self.ld::<bool>(forced))) { self.ld::<u32>((obj).wrapping_add(56)) } else { self.ld::<u32>((obj).wrapping_add(40)) })) as i64);
@@ -14021,7 +14033,7 @@ let forced: u64 = self.salloc(1);
 
     // u0093_HostSetObjectPositionById.cs
     pub fn ObjSizeById(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("ObjSizeById"); }
+        sfx_fn!(self, "ObjSizeById", a1);
         return (((({ let __a: u64 = ((((self.PsxGetContextQword(a1)) as u64))).wrapping_add(60); self.ld::<i32>(__a) }) as u32)) as i64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -14029,7 +14041,7 @@ let forced: u64 = self.salloc(1);
 
     // u0093_HostSetObjectPositionById.cs
     pub fn HostGetObjectPositionById(&mut self, mut objectIndex: i32, mut position: i64) -> i64 {
-        if self.tracing { self.trace("HostGetObjectPositionById"); }
+        sfx_fn!(self, "HostGetObjectPositionById", objectIndex, position);
         let mut obj: i64 = self.PsxGetContextQword(objectIndex);
         if ((self.ld::<u64>(0x1801c1de8u64) == 0u64)) {
                 return 0i64;
@@ -14050,7 +14062,7 @@ let forced: u64 = self.salloc(1);
 
     // u0093_HostSetObjectPositionById.cs
     pub fn HostQueryObjPositionById(&mut self, mut a1: i32, mut a2: i64) -> i64 {
-        if self.tracing { self.trace("HostQueryObjPositionById"); }
+        sfx_fn!(self, "HostQueryObjPositionById", a1, a2);
         return { let __t0 = self.PsxGetContextQword(a1); self.HostQueryObjPosition(__t0, a2) };
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -14058,7 +14070,7 @@ let forced: u64 = self.salloc(1);
 
     // u0093_HostSetObjectPositionById.cs
     pub fn HostQueryObjAnchorPos(&mut self, mut a1: i64, mut a2: i32, mut a3: i64) -> i8 {
-        if self.tracing { self.trace("HostQueryObjAnchorPos"); }
+        sfx_fn!(self, "HostQueryObjAnchorPos", a1, a2, a3);
         let mut obj: u64 = ((a1) as u64);
         if ((((self.ld::<u64>(0x1801c1de8u64) != 0u64) && ((({ let __t0 = self.ObjCommand(a1, 0x16000000u32); self.HostObjCallback(__t0, 0u64, 0u64, 0u64, 0u32, 0u64) }) as i32) != 0i32)) && (((self.ld::<u8>((obj).wrapping_add(16))) as i32) == 0i32))) {
                 let mut kind: u64 = ((self.ld::<u8>((obj).wrapping_add(26))) as u64);
@@ -14101,7 +14113,7 @@ let forced: u64 = self.salloc(1);
 
     // u0093_HostSetObjectPositionById.cs
     pub fn HostQueryObjAnchorPosById(&mut self, mut a1: i32, mut a2: i32, mut a3: i64) -> i8 {
-        if self.tracing { self.trace("HostQueryObjAnchorPosById"); }
+        sfx_fn!(self, "HostQueryObjAnchorPosById", a1, a2, a3);
         return { let __t0 = self.PsxGetContextQword(a1); self.HostQueryObjAnchorPos(__t0, a2, a3) };
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -14109,7 +14121,7 @@ let forced: u64 = self.salloc(1);
 
     // u0093_HostSetObjectPositionById.cs
     pub fn HostSetObjectPositionById(&mut self, mut objectIndex: i32, mut position: i64) -> i64 {
-        if self.tracing { self.trace("HostSetObjectPositionById"); }
+        sfx_fn!(self, "HostSetObjectPositionById", objectIndex, position);
         let mut obj: i64 = self.PsxGetContextQword(objectIndex);
         if ((self.ld::<u64>(0x1801c1de8u64) == 0u64)) {
                 return 0i64;
@@ -14128,7 +14140,7 @@ let forced: u64 = self.salloc(1);
 
     // u0093_HostSetObjectPositionById.cs
     pub fn HostGetObjectRotationById(&mut self, mut objectIndex: i32, mut rotation: i64) -> i64 {
-        if self.tracing { self.trace("HostGetObjectRotationById"); }
+        sfx_fn!(self, "HostGetObjectRotationById", objectIndex, rotation);
         let mut obj: i64 = self.PsxGetContextQword(objectIndex);
         if ((self.ld::<u64>(0x1801c1de8u64) != 0u64)) {
                 let _ = { let __t0 = self.ObjCommand(obj, 0x3000000u32); self.HostObjCallback(__t0, 1u64, 0u64, 0u64, 0u32, ((rotation) as u64)) };
@@ -14141,7 +14153,7 @@ let forced: u64 = self.salloc(1);
 
     // u0093_HostSetObjectPositionById.cs
     pub fn IsObjNotFlippedById(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("IsObjNotFlippedById"); }
+        sfx_fn!(self, "IsObjNotFlippedById", a1);
         return (((if (((({ let __a: u64 = ((((self.PsxGetContextQword(a1)) as u64))).wrapping_add(16); self.ld::<u8>(__a) }) as i32) == 0i32)) { 1i32 } else { 0i32 })) as i64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -14149,7 +14161,7 @@ let forced: u64 = self.salloc(1);
 
     // u0093_HostSetObjectPositionById.cs
     pub fn HostQueryObjScaleById(&mut self, mut objectIndex: i32, mut scale: u64) -> i64 {
-        if self.tracing { self.trace("HostQueryObjScaleById"); }
+        sfx_fn!(self, "HostQueryObjScaleById", objectIndex, scale);
         let mut obj: i64 = self.PsxGetContextQword(objectIndex);
         let mut callback: i64 = ((self.ld::<u64>(0x1801c1de8u64)) as i64);
         let mut flags: i64 = 0i64;
@@ -14173,7 +14185,7 @@ let forced: u64 = self.salloc(1);
 
     // u0093_HostSetObjectPositionById.cs
     pub fn HostSetObjScaleById(&mut self, mut objectIndex: i32, mut scale: u64) -> i64 {
-        if self.tracing { self.trace("HostSetObjScaleById"); }
+        sfx_fn!(self, "HostSetObjScaleById", objectIndex, scale);
         let mut obj: i64 = self.PsxGetContextQword(objectIndex);
         let mut callback: i64 = ((self.ld::<u64>(0x1801c1de8u64)) as i64);
         let mut result: i64 = obj;
@@ -14210,7 +14222,7 @@ let forced: u64 = self.salloc(1);
         __r
     }
     fn ObjAimPointById__body(&mut self, mut a1: i32, mut a2: i32, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("ObjAimPointById"); }
+        sfx_fn!(self, "ObjAimPointById", a1, a2, a3);
         let mut target: i64 = self.PsxGetContextQword(a2);
         if ((target == self.PsxGetContextQword(a1))) {
                 return { let __t0 = self.PsxGetContextQword(a1); self.HostQueryObjPosition(__t0, ((a3) as i64)) };
@@ -14258,7 +14270,7 @@ let forced: u64 = self.salloc(1);
         __r
     }
     fn ObjDepthOrderSignById__body(&mut self, mut a1: i32, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("ObjDepthOrderSignById"); }
+        sfx_fn!(self, "ObjDepthOrderSignById", a1, a2);
 let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         let mut first: Sp = Sp(__t0, (4i32 as i64) as i32);
         let mut firstAddress: u64 = (first).0;
@@ -14279,7 +14291,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0093_HostSetObjectPositionById.cs
     pub fn ObjDistanceSixthPlusById(&mut self, mut a1: i32, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("ObjDistanceSixthPlusById"); }
+        sfx_fn!(self, "ObjDistanceSixthPlusById", a1, a2);
         let mut obj: u64 = ((self.PsxGetContextQword(a1)) as u64);
         return ((((((a2).wrapping_add(((((self.ld::<u32>((obj).wrapping_add(56))).wrapping_div(6u32))) as i32)))) as u32)) as i64);
         #[allow(unreachable_code)]
@@ -14288,7 +14300,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0093_HostSetObjectPositionById.cs
     pub fn ObjSelectDistanceObject(&mut self, mut id: i32, mut forced: u64) -> u64 {
-        if self.tracing { self.trace("ObjSelectDistanceObject"); }
+        sfx_fn!(self, "ObjSelectDistanceObject", id, forced);
         {  let __t0: bool = (((id & 0x100i32)) != 0i32); { let __a = forced; let __v = __t0; self.st::<bool>(__a, __v); };  };
         if (self.ld::<bool>(forced)) {
                 {  let __t1: i32 = ((((id) as u8)) as i32); id = __t1;  };
@@ -14306,7 +14318,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn GetObjectHostPosition__body(&mut self, mut a1: i32, mut a2: i32, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("GetObjectHostPosition"); }
+        sfx_fn!(self, "GetObjectHostPosition", a1, a2, a3);
         let mut objectRecord: i64 = self.PsxGetContextQword(a1);
         let mut objectByte: u32 = ((self.ld::<u8>(((((objectRecord).wrapping_add(0x22i64))) as u64))) as u32);
         let mut idSource: i64 = self.PsxGetContextQword(a1);
@@ -14360,7 +14372,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0094_HostSetObjectMeshFade.cs
     pub fn HostSetObjectMeshFade(&mut self, mut obj: i64, mut fade: i32) -> i64 {
-        if self.tracing { self.trace("HostSetObjectMeshFade"); }
+        sfx_fn!(self, "HostSetObjectMeshFade", obj, fade);
         let mut result: i64 = ((self.ld::<u64>(0x1801c1de8u64)) as i64);
         if ((self.ld::<u64>(0x1801c1de8u64) != 0u64)) {
                 {  let __t0: i64 = self.HostObjectMessage(obj, 0x16000000u32, 0u64, 0u64, 0i64); result = __t0;  };
@@ -14406,7 +14418,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0094_HostSetObjectMeshFade.cs
     pub fn SetObjectMeshVisibilityById(&mut self, mut objectIndex: i32, mut visibility: i32) -> u64 {
-        if self.tracing { self.trace("SetObjectMeshVisibilityById"); }
+        sfx_fn!(self, "SetObjectMeshVisibilityById", objectIndex, visibility);
         let mut result: u64 = ((self.PsxGetContextQword(objectIndex)) as u64);
         if ((visibility >= 0i32)) {
                 return ((self.HostSetObjectMeshFade(((result) as i64), visibility)) as u64);
@@ -14422,7 +14434,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0094_HostSetObjectMeshFade.cs
     pub fn HostObjectMessage(&mut self, mut obj: i64, mut code: u32, mut subId: u64, mut arg3: u64, mut callback: i64) -> i64 {
-        if self.tracing { self.trace("HostObjectMessage"); }
+        sfx_fn!(self, "HostObjectMessage", obj, code, subId, arg3, callback);
         let mut target: u64 = ((((if ((callback != 0i64)) { callback } else { ((self.ld::<u64>(0x1801c1de8u64)) as i64) }))) as u64);
         let mut message: u64 = (((if ((obj != 0i64)) { (((self.ld::<u16>(((((obj).wrapping_add(0x18i64))) as u64))) as u32) | code) } else { code })) as u64);
         return self.InvokeBattleCallback(((target) as i64), message, subId, 0u64, arg3, 0u64, 0u64);
@@ -14432,7 +14444,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0094_HostSetObjectMeshFade.cs
     pub fn HostApplySevereMeshFade(&mut self, mut obj: i64, mut a2: i32, mut callback: i64) -> i64 {
-        if self.tracing { self.trace("HostApplySevereMeshFade"); }
+        sfx_fn!(self, "HostApplySevereMeshFade", obj, a2, callback);
         if ((callback == 0i64)) {
                 return callback;
         }
@@ -14445,7 +14457,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0095_SetMeshFadeForObjectList.cs
     pub fn HostFadeObjectMeshIfAllowed(&mut self, mut objectIndex: i32, mut fade: u32) -> i64 {
-        if self.tracing { self.trace("HostFadeObjectMeshIfAllowed"); }
+        sfx_fn!(self, "HostFadeObjectMeshIfAllowed", objectIndex, fade);
         let mut obj: i64 = self.PsxGetContextQword(objectIndex);
         if ((self.ld::<u64>(0x1801c1de8u64) == 0u64)) {
                 return 0i64;
@@ -14464,7 +14476,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0095_SetMeshFadeForObjectList.cs
     pub fn SetMeshFadeForObjectList(&mut self, mut selection: i32, mut fade: i32) -> i64 {
-        if self.tracing { self.trace("SetMeshFadeForObjectList"); }
+        sfx_fn!(self, "SetMeshFadeForObjectList", selection, fade);
         let mut count: u32 = 0u32;
         {
         let mut obj: i64 = self.ld::<i64>(0x1800694f0u64);
@@ -14521,7 +14533,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0095_SetMeshFadeForObjectList.cs
     pub fn HostResetObjectStatuses(&mut self, mut objectIndex: i32) -> i64 {
-        if self.tracing { self.trace("HostResetObjectStatuses"); }
+        sfx_fn!(self, "HostResetObjectStatuses", objectIndex);
         let mut obj: i64 = self.PsxGetContextQword(objectIndex);
         let mut sub: u64 = (if (((({ let __a: u64 = ((((self.PsxGetContextQword(objectIndex)).wrapping_add(0x10i64))) as u64); self.ld::<u8>(__a) }) as i32) != 0i32)) { 3u64 } else { 2u64 });
         if ((self.ld::<u64>(0x1801c1de8u64) == 0u64)) {
@@ -14534,7 +14546,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0095_SetMeshFadeForObjectList.cs
     pub fn SetMeshFadeForObjectListBlock(&mut self) -> u64 {
-        if self.tracing { self.trace("SetMeshFadeForObjectListBlock"); }
+        sfx_fn!(self, "SetMeshFadeForObjectListBlock");
         return { let __t0 = { let __a: u64 = pa((((self.ld::<i64>(0x180066c68u64)) as u64)), (3i32) as i64, 4); self.ld::<u32>(__a) }; self.ResolveGlobalPsxAddress(__t0) };
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -14542,7 +14554,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0096_HostObjQueryAccess.cs
     pub fn HostObjQueryAccess(&mut self, mut a1: i32, mut a2: i64, mut a3: u64, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("HostObjQueryAccess"); }
+        sfx_fn!(self, "HostObjQueryAccess", a1, a2, a3, a4);
         let mut address: u32 = self.ld::<u32>(a3);
         let mut mapped: u32 = 0u32;
         let mut obj: u64 = 0u64;
@@ -14580,7 +14592,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0097_HostExecuteVfxForObjects.cs
     pub fn HostEnableLastBossFlag(&mut self) -> i64 {
-        if self.tracing { self.trace("HostEnableLastBossFlag"); }
+        sfx_fn!(self, "HostEnableLastBossFlag");
         let mut result: i64 = ((self.ld::<u64>(0x1801c1de8u64)) as i64);
         if ((self.ld::<u64>(0x1801c1de8u64) != 0u64)) {
                 return { let __t0 = ((self.ld::<u64>(0x1801c1de8u64)) as i64); self.HostCall(__t0, 0x70000000u64, 0u64, 0u64, 0u64) };
@@ -14592,7 +14604,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0097_HostExecuteVfxForObjects.cs
     pub fn HostObjectCheckAction(&mut self, mut a1: i32, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("HostObjectCheckAction"); }
+        sfx_fn!(self, "HostObjectCheckAction", a1, a2);
         let mut obj: i64 = self.PsxGetContextQword(a2);
         if ((a1 == 0i32)) {
                 if ((self.ld::<u64>(0x1801c1de8u64) == 0u64)) {
@@ -14642,7 +14654,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0097_HostExecuteVfxForObjects.cs
     pub fn IsObjectStateEqual(&mut self, mut a1: i32, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("IsObjectStateEqual"); }
+        sfx_fn!(self, "IsObjectStateEqual", a1, a2);
         let mut obj: i64 = self.PsxGetContextQword(a1);
         let mut state: i32 = (if ((((self.ld::<u8>(((((obj).wrapping_add(0x10i64))) as u64))) as i32) != 0i32)) { ((self.ld::<u8>(((((obj).wrapping_add(0x20i64))) as u64))) as i32) } else { 0x13i32 });
         return (((if ((state == ((self.ld::<u8>(pa(0x18004b680u64, (a2) as i64, 1))) as i32))) { 1i32 } else { 0i32 })) as i64);
@@ -14652,7 +14664,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0097_HostExecuteVfxForObjects.cs
     pub fn SelectReg3ObjectFromList(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("SelectReg3ObjectFromList"); }
+        sfx_fn!(self, "SelectReg3ObjectFromList", a1);
         let mut address: u32 = { let __a: u64 = pa((((self.ld::<i64>(0x180066c68u64)) as u64)), (3i32) as i64, 4); self.ld::<u32>(__a) };
         let mut record: u64 = self.ResolveGlobalPsxAddress(address);
         let mut node: i64 = self.ld::<i64>(0x1800694f0u64);
@@ -14681,7 +14693,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0097_HostExecuteVfxForObjects.cs
     pub fn HostControlEyeTextureAnimation(&mut self, mut objectIndex: i32, mut operation: u32, mut textureIndex: u32) -> i64 {
-        if self.tracing { self.trace("HostControlEyeTextureAnimation"); }
+        sfx_fn!(self, "HostControlEyeTextureAnimation", objectIndex, operation, textureIndex);
         let mut result: i64 = self.PsxGetContextQword(objectIndex);
         if ((self.ld::<u64>(0x1801c1de8u64) != 0u64)) {
                 return { let __t0 = ((self.ld::<u64>(0x1801c1de8u64)) as i64); let __t1 = self.ObjCommand(result, 0x1c000000u32); self.HostCall(__t0, __t1, ((operation) as u64), ((textureIndex) as u64), 0u64) };
@@ -14693,7 +14705,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0097_HostExecuteVfxForObjects.cs
     pub fn IsReg0Flag8000Set(&mut self) -> i64 {
-        if self.tracing { self.trace("IsReg0Flag8000Set"); }
+        sfx_fn!(self, "IsReg0Flag8000Set");
         if (((({ let __a: u64 = ((((self.PsxGetContextQword(0x10i32)).wrapping_add(0x10i64))) as u64); self.ld::<u8>(__a) }) as i32) != 0i32)) {
                 return 0i64;
         }
@@ -14708,7 +14720,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0097_HostExecuteVfxForObjects.cs
     pub fn HostExecuteVfxForObjects(&mut self, mut objectIndex: i32) -> i64 {
-        if self.tracing { self.trace("HostExecuteVfxForObjects"); }
+        sfx_fn!(self, "HostExecuteVfxForObjects", objectIndex);
         let mut result: i64 = self.IsReg0Flag8000Set();
         if ((((result) as u32) != 0u32)) {
                 return result;
@@ -14748,7 +14760,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0097_HostExecuteVfxForObjects.cs
     pub fn HostCall(&mut self, mut callback: i64, mut message: u64, mut a: u64, mut b: u64, mut c: u64) -> i64 {
-        if self.tracing { self.trace("HostCall"); }
+        sfx_fn!(self, "HostCall", callback, message, a, b, c);
         let mut target: u64 = ((callback) as u64);
         return self.InvokeBattleCallback(((target) as i64), message, a, b, c, 0u64, 0u64);
         #[allow(unreachable_code)]
@@ -14757,7 +14769,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0098_HostRequestBattleFiguresForObjects.cs
     pub fn HostRequestBattleFiguresForObjects(&mut self, mut objectIndex: i32) -> i64 {
-        if self.tracing { self.trace("HostRequestBattleFiguresForObjects"); }
+        sfx_fn!(self, "HostRequestBattleFiguresForObjects", objectIndex);
         let mut result: i64 = self.IsReg0Flag8000Set();
         if ((((result) as u32) != 0u32)) {
                 return result;
@@ -14797,7 +14809,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0098_HostRequestBattleFiguresForObjects.cs
     pub fn HostSetSoundFps(&mut self, mut soundFps: u32) -> u32 {
-        if self.tracing { self.trace("HostSetSoundFps"); }
+        sfx_fn!(self, "HostSetSoundFps", soundFps);
         let mut callback: i64 = ((self.ld::<u64>(0x1801c1de8u64)) as i64);
         if ((callback == 0i64)) {
                 return 0u32;
@@ -14809,7 +14821,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0099_RegisterSoSummonModel.cs
     pub fn RegisterSoModel(&mut self, mut a1: u64, mut a2: i8) -> i64 {
-        if self.tracing { self.trace("RegisterSoModel"); }
+        sfx_fn!(self, "RegisterSoModel", a1, a2);
         if ((((self.ld::<u16>(pa(a1, (0i32) as i64, 2))) as i32) != 0x6f73i32)) {
                 self.PsxCompatibilityAssert();
         }
@@ -14837,7 +14849,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0099_RegisterSoSummonModel.cs
     pub fn RegisterSoSummonModel(&mut self, mut a1: u64, mut a2: u64, mut a3: u32, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("RegisterSoSummonModel"); }
+        sfx_fn!(self, "RegisterSoSummonModel", a1, a2, a3, a4);
         if ((((self.ld::<u16>(pa(a1, (0i32) as i64, 2))) as i32) != 0x6f73i32)) {
                 self.PsxCompatibilityAssert();
         }
@@ -14894,7 +14906,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0100_EmitSplitE7Prims.cs
     pub fn EmitSplitE7Prims(&mut self, mut a1: i32, mut a2: i16, mut a3: i16, mut a4: i16, mut a5: i32, mut a6: i16, mut a7: u16) -> i64 {
-        if self.tracing { self.trace("EmitSplitE7Prims"); }
+        sfx_fn!(self, "EmitSplitE7Prims", a1, a2, a3, a4, a5, a6, a7);
         let mut context: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
         let mut memory: i64 = ((0x180576a10u64) as i64);
         let mut cursor: u32 = self.ld::<u32>(pa(context, (9i32) as i64, 4));
@@ -14927,7 +14939,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0100_EmitSplitE7Prims.cs
     pub fn EmitSplitE7PrimsLink(&mut self, mut memory: i64, mut ot: u64, mut packet: u64) -> i64 {
-        if self.tracing { self.trace("EmitSplitE7PrimsLink"); }
+        sfx_fn!(self, "EmitSplitE7PrimsLink", memory, ot, packet);
         let mut head: u64 = pa(ot, (0xfffi32) as i64, 4);
         {  let __t0: u32 = (self.ld::<u32>(packet) ^ (((self.ld::<u32>(packet) ^ self.ld::<u32>(head))) & 0xffffffu32)); { let __a = packet; let __v = __t0; self.st::<u32>(__a, __v); };  };
         let mut address: u32 = ((self.PsxPtrToAddr(memory, packet)) as u32);
@@ -14946,7 +14958,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn PushRotTransMatrix__body(&mut self, mut a1: u64) -> i64 {
-        if self.tracing { self.trace("PushRotTransMatrix"); }
+        sfx_fn!(self, "PushRotTransMatrix", a1);
 let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         let mut zeroAngles: u64 = __t0;
         let mut angles: u64 = (if ((a1 != 0u64)) { a1 } else { zeroAngles });
@@ -14978,7 +14990,7 @@ let __t1: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0100_EmitSplitE7Prims.cs
     pub fn EmitSplitE7PrimsResolveRax(&mut self, mut address: u32) -> i64 {
-        if self.tracing { self.trace("EmitSplitE7PrimsResolveRax"); }
+        sfx_fn!(self, "EmitSplitE7PrimsResolveRax", address);
         let mut segment: u32 = (address).wrapping_shr((0x18i32) as u32);
         if ((segment == 0x80u32)) {
                 let mut masked: u32 = (address & 0xfffffffu32);
@@ -14997,7 +15009,7 @@ let __t1: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0100_EmitSplitE7Prims.cs
     pub fn PopRotTransMatrix(&mut self) -> i64 {
-        if self.tracing { self.trace("PopRotTransMatrix"); }
+        sfx_fn!(self, "PopRotTransMatrix");
         let mut address: u32 = { let __a: u64 = pa((((self.ld::<i64>(0x180066c68u64)) as u64)), (5i32) as i64, 4); self.ld::<u32>(__a) };
         let mut memory: i64 = ((0x180576a10u64) as i64);
         let mut target: u64 = ((self.PsxAddrToPtr(memory, address)) as u64);
@@ -15016,7 +15028,7 @@ let __t1: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0100_EmitSplitE7Prims.cs
     pub fn SetMatrixDepth(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("SetMatrixDepth"); }
+        sfx_fn!(self, "SetMatrixDepth", a1);
         let mut previous: u32 = ((self.ld::<i32>(0x180211fa8u64)) as u32);
         {  let __t0: i32 = a1; { let __a = 0x180211fa8u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i32 = ((previous) as i32); { let __a = 0x180620b88u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
@@ -15027,7 +15039,7 @@ let __t1: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
 
     // u0100_EmitSplitE7Prims.cs
     pub fn RestoreMatrixDepth(&mut self) -> i64 {
-        if self.tracing { self.trace("RestoreMatrixDepth"); }
+        sfx_fn!(self, "RestoreMatrixDepth");
         {  let __t0: i32 = self.ld::<i32>(0x180620b88u64); { let __a = 0x180211fa8u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         return ((((self.ld::<i32>(0x180620b88u64)) as u32)) as i64);
         #[allow(unreachable_code)]
@@ -15042,7 +15054,7 @@ let __t1: u64 = self.salloc(((0x20i32 as i64) * 1) as usize);
         __r
     }
     fn HostCaptureBackgroundTexture__body(&mut self, mut textureX: i32, mut textureY: i32, mut captureWidth: i32, mut captureHeight: i32, mut unused: i32, mut cameraX: i32, mut cameraY: i32, mut cameraZ: i32) -> i64 {
-        if self.tracing { self.trace("HostCaptureBackgroundTexture"); }
+        sfx_fn!(self, "HostCaptureBackgroundTexture", textureX, textureY, captureWidth, captureHeight, unused, cameraX, cameraY, cameraZ);
 let __t0: u64 = self.salloc(((8i32 as i64) * 4) as usize);
         let mut values: Sp = Sp(__t0, (8i32 as i64) as i32);
         let mut valuesAddress: u64 = (values).0;
@@ -15065,7 +15077,7 @@ let __t0: u64 = self.salloc(((8i32 as i64) * 4) as usize);
 
     // u0100_EmitSplitE7Prims.cs
     pub fn ResetSfxWorkArea(&mut self) -> u64 {
-        if self.tracing { self.trace("ResetSfxWorkArea"); }
+        sfx_fn!(self, "ResetSfxWorkArea");
         let mut area: u64 = 0x180620bf0u64;
         {  let __t0: i32 = 0x17f0i32; { let __a = 0x180620be8u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i64 = ((area) as i64); { let __a = 0x180620be0u64; let __v = __t1; self.st::<i64>(__a, __v); };  };
@@ -15091,7 +15103,7 @@ let __t0: u64 = self.salloc(((8i32 as i64) * 4) as usize);
 
     // u0100_EmitSplitE7Prims.cs
     pub fn PsxSetCallArg(&mut self, mut a1: i64, mut a2: i32, mut a3: i32) -> i64 {
-        if self.tracing { self.trace("PsxSetCallArg"); }
+        sfx_fn!(self, "PsxSetCallArg", a1, a2, a3);
         let mut context: u64 = ((a1) as u64);
         let mut result: i64 = (((self.ld::<i32>((context).wrapping_add(3488))) as i64)).wrapping_shl((7i32) as u32);
         if ((((a2) as u32) <= 3u32)) {
@@ -15107,7 +15119,7 @@ let __t0: u64 = self.salloc(((8i32 as i64) * 4) as usize);
 
     // u0101_sub_180012880.cs
     pub fn PsxSetCallArgPtr(&mut self, mut a1: i64, mut a2: i32, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("PsxSetCallArgPtr"); }
+        sfx_fn!(self, "PsxSetCallArgPtr", a1, a2, a3);
         let mut context: u64 = ((a1) as u64);
         let mut address: u32 = 0u32;
         if ((a3 != 0i64)) {
@@ -15129,7 +15141,7 @@ let __t0: u64 = self.salloc(((8i32 as i64) * 4) as usize);
 
     // u0102_ParticleStepScaledMotion32.cs
     pub fn ParticleStepScaledMotion32(&mut self, mut a1: u64, mut a2: i32, mut a3: u64, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("ParticleStepScaledMotion32"); }
+        sfx_fn!(self, "ParticleStepScaledMotion32", a1, a2, a3, a4);
         return self.ParticleStepScaledMotion32Body(a1, a2, a3, a4, 0x20u32);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -15137,7 +15149,7 @@ let __t0: u64 = self.salloc(((8i32 as i64) * 4) as usize);
 
     // u0102_ParticleStepScaledMotion32.cs
     pub fn ParticleStepScaledMotion32Body(&mut self, mut a1: u64, mut a2: i32, mut a3: u64, mut a4: u64, mut dampingOffset: u32) -> i64 {
-        if self.tracing { self.trace("ParticleStepScaledMotion32Body"); }
+        sfx_fn!(self, "ParticleStepScaledMotion32Body", a1, a2, a3, a4, dampingOffset);
         let mut obj: u32 = ((self.PsxAddrMapperRegister(((0x180576a10u64) as i64), a1)) as u32);
         let mut add: u32 = ((self.PsxAddrMapperRegister(((0x180576a10u64) as i64), a3)) as u32);
         let mut output: u32 = ((self.PsxAddrMapperRegister(((0x180576a10u64) as i64), a4)) as u32);
@@ -15191,7 +15203,7 @@ let __t0: u64 = self.salloc(((8i32 as i64) * 4) as usize);
 
     // u0103_ParticleStepScaledMotion42.cs
     pub fn ParticleStepScaledMotion42(&mut self, mut a1: u64, mut a2: i32, mut a3: u64, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("ParticleStepScaledMotion42"); }
+        sfx_fn!(self, "ParticleStepScaledMotion42", a1, a2, a3, a4);
         return self.ParticleStepScaledMotion32Body(a1, a2, a3, a4, 0x2au32);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -15199,7 +15211,7 @@ let __t0: u64 = self.salloc(((8i32 as i64) * 4) as usize);
 
     // u0104_SfxStepMotion.cs
     pub fn SfxStepMotion(&mut self, mut a1: u64, mut a2: i32, mut a3: u64, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("SfxStepMotion"); }
+        sfx_fn!(self, "SfxStepMotion", a1, a2, a3, a4);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut record: u32 = ((self.PsxAddrMapperRegister(mapper, a1)) as u32);
         let mut direction: u32 = ((self.PsxAddrMapperRegister(mapper, a3)) as u32);
@@ -15237,7 +15249,7 @@ let __t0: u64 = self.salloc(((8i32 as i64) * 4) as usize);
 
     // u0105_SfxStepMotionVel36.cs
     pub fn SfxStepMotionVel36(&mut self, mut a1: u64, mut a2: i32, mut a3: u64, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("SfxStepMotionVel36"); }
+        sfx_fn!(self, "SfxStepMotionVel36", a1, a2, a3, a4);
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let mut record: u32 = ((self.PsxAddrMapperRegister(mapper, a1)) as u32);
         let mut direction: u32 = ((self.PsxAddrMapperRegister(mapper, a3)) as u32);
@@ -15281,7 +15293,7 @@ let __t0: u64 = self.salloc(((8i32 as i64) * 4) as usize);
         __r
     }
     fn SfxUpdateParticles__body(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("SfxUpdateParticles"); }
+        sfx_fn!(self, "SfxUpdateParticles", a1);
         let mut p: i64 = self.ld::<i64>(((((a1).wrapping_add(0x10i64))) as u64));
         let mut savedTick: i32 = { let __a: u64 = ((((self.ld::<i64>(0x180066c68u64)) as u64))).wrapping_add(40); self.ld::<i32>(__a) };
         {  let __t0: i32 = savedTick; { let __a = 0x180622400u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
@@ -15328,7 +15340,7 @@ let __t0: u64 = self.salloc(((8i32 as i64) * 4) as usize);
 
     // u0106a_SfxUpdateParticles.cs
     pub fn Part106aKill(&mut self, mut p: i64, mut v8: i64) -> () {
-        if self.tracing { self.trace("Part106aKill"); }
+        sfx_fn!(self, "Part106aKill", p, v8);
         let mut high: bool = (((((self.ld::<u8>(((((p).wrapping_add(0x12i64))) as u64))) as i32) & 0x80i32)) != 0i32);
         { let __t0: u64 = ((((p).wrapping_add(0x1fi64))) as u64); let __t1: u8 = 0u8; { let __a = __t0; let __v = __t1; self.st::<u8>(__a, __v); };  };
         if (high) {
@@ -15340,7 +15352,7 @@ let __t0: u64 = self.salloc(((8i32 as i64) * 4) as usize);
 
     // u0106a_SfxUpdateParticles.cs
     pub fn Part106aUpdateOne(&mut self, mut f: u64, mut a1: i64, mut p: i64, mut v8: i64, mut v6: i32, mut v7: i32) -> () {
-        if self.tracing { self.trace("Part106aUpdateOne"); }
+        sfx_fn!(self, "Part106aUpdateOne", f, a1, p, v8, v6, v7);
         let mut v10: i32 = (((v6).wrapping_shl((0xci32) as u32))).wrapping_div(v7);
         let mut header: u64 = 0u64;
         let mut v13: i32 = 0i32;
@@ -15405,7 +15417,7 @@ let __t0: u64 = self.salloc(((8i32 as i64) * 4) as usize);
         __r
     }
     fn Part106aScriptMotion__body(&mut self, mut f: u64, mut p: i64, mut v8: i64, mut header: u64, mut v6: i32, mut v7: i32) -> () {
-        if self.tracing { self.trace("Part106aScriptMotion"); }
+        sfx_fn!(self, "Part106aScriptMotion", f, p, v8, header, v6, v7);
         let mut handler: u32 = self.ld::<u32>((pa(header, (8i32) as i64, 1)));
         let mut result: i32 = 0i32;
         if (((((handler & 0xff000000u32)) == 0x80000000u32) && (((handler & 0xfffffffu32)) < 0x200000u32))) {
@@ -15435,7 +15447,7 @@ let __t0: u64 = self.salloc(((6i32 as i64) * 8) as usize);
 
     // u0106a_SfxUpdateParticles.cs
     pub fn Part106aMotion(&mut self, mut f: u64, mut p: i64, mut v8: i64, mut header: u64, mut v13: i32, mut v14: i64, mut v10: i32) -> () {
-        if self.tracing { self.trace("Part106aMotion"); }
+        sfx_fn!(self, "Part106aMotion", f, p, v8, header, v13, v14, v10);
         let mut pos: u64 = f;
         let mut dir: u64 = (f).wrapping_add(8);
         's0: {
@@ -15505,7 +15517,7 @@ let __t0: u64 = self.salloc(((6i32 as i64) * 8) as usize);
 
     // u0106a_SfxUpdateParticles.cs
     pub fn Part106aAngle(&mut self, mut value: i32) -> f64 {
-        if self.tracing { self.trace("Part106aAngle"); }
+        sfx_fn!(self, "Part106aAngle", value);
         return (((((value) as f64) / f64::from_bits(0x40b000cccccccccdu64)) * f64::from_bits(0x4000000000000000u64)) * f64::from_bits(0x400921fb54442d18u64));
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -15513,7 +15525,7 @@ let __t0: u64 = self.salloc(((6i32 as i64) * 8) as usize);
 
     // u0106a_SfxUpdateParticles.cs
     pub fn Part106aIntpl(&mut self, mut ir0: i32, mut ir1: i32, mut rfc: i32) -> () {
-        if self.tracing { self.trace("Part106aIntpl"); }
+        sfx_fn!(self, "Part106aIntpl", ir0, ir1, rfc);
         {  let __t0: i32 = ir0; { let __a = 0x180211fe0u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i32 = ir1; { let __a = 0x180211fe4u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
         {  let __t2: i32 = rfc; { let __a = 0x180211f94u64; let __v = __t2; self.st::<i32>(__a, __v); };  };
@@ -15522,7 +15534,7 @@ let __t0: u64 = self.salloc(((6i32 as i64) * 8) as usize);
 
     // u0106a_SfxUpdateParticles.cs
     pub fn Part106aScale(&mut self, mut header: u64, mut kind: i16, mut value: i32, mut v10: i32, mut current: i32) -> i32 {
-        if self.tracing { self.trace("Part106aScale"); }
+        sfx_fn!(self, "Part106aScale", header, kind, value, v10, current);
         's0: {
             let __t1: i16 = kind;
             if (__t1 == 0i16) {
@@ -15546,7 +15558,7 @@ let __t0: u64 = self.salloc(((6i32 as i64) * 8) as usize);
 
     // u0106a_SfxUpdateParticles.cs
     pub fn Part106aJitter(&mut self, mut header: u64, mut p: i64) -> () {
-        if self.tracing { self.trace("Part106aJitter"); }
+        sfx_fn!(self, "Part106aJitter", header, p);
         let mut r1: u32 = ((0x41c64e6du32).wrapping_mul(((self.ld::<i32>(0x1803231dcu64)) as u32))).wrapping_add(0x3039u32);
         let mut range1: i32 = ((self.ld::<i16>((pa(header, (0x1ai32) as i64, 1)))) as i32);
         let mut r2Seed: i32 = (((((0x41c64e6du32).wrapping_mul(r1)).wrapping_add(0x3039u32))) as i32);
@@ -15564,7 +15576,7 @@ let __t0: u64 = self.salloc(((6i32 as i64) * 8) as usize);
 
     // u0106a_SfxUpdateParticles.cs
     pub fn Part106aFloorBounce(&mut self, mut p: i64, mut v8: i64, mut header: u64, mut y: i16) -> () {
-        if self.tracing { self.trace("Part106aFloorBounce"); }
+        sfx_fn!(self, "Part106aFloorBounce", p, v8, header, y);
         let mut kind: u16 = self.ld::<u16>((pa(header, (0x12i32) as i64, 1)));
         if ((((kind) as i32) == 0i32)) {
                 return;
@@ -15600,7 +15612,7 @@ let __t0: u64 = self.salloc(((6i32 as i64) * 8) as usize);
 
     // u0106a_SfxUpdateParticles.cs
     pub fn Part106aAttractor(&mut self, mut f: u64, mut p: i64, mut v8: i64, mut v17: i32) -> i32 {
-        if self.tracing { self.trace("Part106aAttractor"); }
+        sfx_fn!(self, "Part106aAttractor", f, p, v8, v17);
         let mut a: u64 = { let __t0 = self.ld::<u32>(((((v8).wrapping_add(0x64i64))) as u64)); self.ResolveGlobalPsxAddress(__t0) };
         let mut b: u64 = { let __t1 = self.ld::<u32>(((((v8).wrapping_add(0x68i64))) as u64)); self.ResolveGlobalPsxAddress(__t1) };
         if ((a == 0u64)) {
@@ -15755,7 +15767,7 @@ let __t0: u64 = self.salloc(((6i32 as i64) * 8) as usize);
 
     // u0106a_SfxUpdateParticles.cs
     pub fn Part106aDistance(&mut self, mut a: u64, mut x: i32, mut y: i32, mut z: i32) -> i32 {
-        if self.tracing { self.trace("Part106aDistance"); }
+        sfx_fn!(self, "Part106aDistance", a, x, y, z);
         let mut dx: i32 = (((self.ld::<i16>(pa(a, (0i32) as i64, 2))) as i32)).wrapping_sub(x);
         let mut dy: i32 = (((self.ld::<i16>(pa(a, (1i32) as i64, 2))) as i32)).wrapping_sub(y);
         let mut dz: i32 = (((self.ld::<i16>(pa(a, (2i32) as i64, 2))) as i32)).wrapping_sub(z);
@@ -15767,7 +15779,7 @@ let __t0: u64 = self.salloc(((6i32 as i64) * 8) as usize);
 
     // u0106a_SfxUpdateParticles.cs
     pub fn Part106aEmit(&mut self, mut f: u64, mut p: i64, mut v8: i64, mut slot: u8, mut v6: i32, mut v7: i32, mut v10: i32, mut v110: i32) -> () {
-        if self.tracing { self.trace("Part106aEmit"); }
+        sfx_fn!(self, "Part106aEmit", f, p, v8, slot, v6, v7, v10, v110);
         let mut entry: u64 = pa({ let __t0 = self.ld::<u32>(((((v8).wrapping_add(0x18i64))) as u64)); self.ResolveGlobalPsxAddress(__t0) }, ((0x28i32).wrapping_mul(((slot) as i32))) as i64, 1);
         let mut flags: u8 = self.ld::<u8>(pa(entry, (3i32) as i64, 1));
         let mut offset: u64 = 0u64;
@@ -15877,7 +15889,7 @@ let __t0: u64 = self.salloc(((6i32 as i64) * 8) as usize);
 
     // u0106a_SfxUpdateParticles.cs
     pub fn Part106aEmitOne(&mut self, mut f: u64, mut p: i64, mut v8: i64, mut entry: u64, mut source: u64, mut kind: i32, mut offset: u64, mut v6: i32, mut v7: i32) -> u64 {
-        if self.tracing { self.trace("Part106aEmitOne"); }
+        sfx_fn!(self, "Part106aEmitOne", f, p, v8, entry, source, kind, offset, v6, v7);
         let mut pos: u64 = f;
         's0: {
             let __t1: i32 = kind;
@@ -15949,7 +15961,7 @@ let __t0: u64 = self.salloc(((6i32 as i64) * 8) as usize);
         __r
     }
     fn Part106aScriptEmit__body(&mut self, mut f: u64, mut p: i64, mut v8: i64, mut handler: u32, mut offset: u64, mut v6: i32, mut v7: i32) -> () {
-        if self.tracing { self.trace("Part106aScriptEmit"); }
+        sfx_fn!(self, "Part106aScriptEmit", f, p, v8, handler, offset, v6, v7);
         if (((((handler & 0xff000000u32)) == 0x80000000u32) && (((handler & 0xfffffffu32)) < 0x200000u32))) {
 let __t0: u64 = self.salloc(((9i32 as i64) * 8) as usize);
                 let mut va: Sp = Sp(__t0, (9i32 as i64) as i32);
@@ -15975,7 +15987,7 @@ let __t0: u64 = self.salloc(((9i32 as i64) * 8) as usize);
 
     // u0106a_SfxUpdateParticles.cs
     pub fn Part106aSubEmitter(&mut self, mut f: u64, mut a1: i64, mut p: i64, mut v8: i64) -> () {
-        if self.tracing { self.trace("Part106aSubEmitter"); }
+        sfx_fn!(self, "Part106aSubEmitter", f, a1, p, v8);
         if ((({ let __t0 = self.ld::<u32>(((((v8).wrapping_add(4i64))) as u64)); self.ResolveGlobalPsxAddress(__t0) } == 0u64) || (((((self.ld::<u8>(((((p).wrapping_add(0x12i64))) as u64))) as i32) & 0x7fi32)) == 0i32))) {
                 return;
         }
@@ -16002,7 +16014,7 @@ let __t0: u64 = self.salloc(((9i32 as i64) * 8) as usize);
 
     // u0106b_PsxCallScript7.cs
     pub fn SfxTickParticleSystem(&mut self) -> i64 {
-        if self.tracing { self.trace("SfxTickParticleSystem"); }
+        sfx_fn!(self, "SfxTickParticleSystem");
         let mut effect: i64 = ((0x180211e68u64) as i64);
         let mut tracks: i64 = ((0x1803210d0u64) as i64);
         self.sub_1800354E0(effect, tracks);
@@ -16014,7 +16026,7 @@ let __t0: u64 = self.salloc(((9i32 as i64) * 8) as usize);
 
     // u0106b_PsxCallScript7.cs
     pub fn PsxCallScript7(&mut self, mut a1: i64, mut a2: i32, mut a3: i32, mut a4: i32, mut a5: i32, mut a6: i64, mut a7: i32, mut a8: i64, mut a9: i32) -> i64 {
-        if self.tracing { self.trace("PsxCallScript7"); }
+        sfx_fn!(self, "PsxCallScript7", a1, a2, a3, a4, a5, a6, a7, a8, a9);
         let mut ctx: i64 = self.ld::<i64>(0x1803678e0u64);
         let mut psxCallContext: u64 = ((ctx) as u64);
         let mut savedBank: i32 = self.ld::<i32>((psxCallContext).wrapping_add(3488));
@@ -16039,7 +16051,7 @@ let __t0: u64 = self.salloc(((9i32 as i64) * 8) as usize);
 
     // u0106b_PsxCallScript7.cs
     pub fn Part106bSelectRamBank(&mut self, mut ctx: i64, mut bank: i32) -> () {
-        if self.tracing { self.trace("Part106bSelectRamBank"); }
+        sfx_fn!(self, "Part106bSelectRamBank", ctx, bank);
         let mut psxCallContext: u64 = ((ctx) as u64);
         let mut memory: i64 = ((self.ld::<u64>((psxCallContext).wrapping_add(3480))) as i64);
         let mut psxAddrMapper: u64 = ((memory) as u64);
@@ -16057,7 +16069,7 @@ let __t0: u64 = self.salloc(((9i32 as i64) * 8) as usize);
 
     // u0106b_PsxCallScript7.cs
     pub fn Part106bSetProgramCounter(&mut self, mut ctx: i64, mut offset: u32) -> () {
-        if self.tracing { self.trace("Part106bSetProgramCounter"); }
+        sfx_fn!(self, "Part106bSetProgramCounter", ctx, offset);
         let mut psxCallContext: u64 = ((ctx) as u64);
         let mut thread: i64 = (((self.ld::<i32>((psxCallContext).wrapping_add(3488))) as i64)).wrapping_shl((6i32) as u32);
         { let __t0: u64 = (((((thread).wrapping_add(ctx)).wrapping_add(0xc40i64))) as u64); let __t1: i64 = (self.ld::<i64>((((((thread).wrapping_add(ctx)).wrapping_add(0xc30i64))) as u64))).wrapping_add(((((0x10u64).wrapping_mul(((((offset) as u64)).wrapping_shr((2i32) as u32))))) as i64)); { let __a = __t0; let __v = __t1; self.st::<i64>(__a, __v); };  };
@@ -16066,7 +16078,7 @@ let __t0: u64 = self.salloc(((9i32 as i64) * 8) as usize);
 
     // u0106b_PsxCallScript7.cs
     pub fn SfxStartScriptSlot(&mut self, mut a1: u32) -> u64 {
-        if self.tracing { self.trace("SfxStartScriptSlot"); }
+        sfx_fn!(self, "SfxStartScriptSlot", a1);
         let mut pool: u64 = self.ResolveGlobalPsxAddress(a1);
         let mut pool2: u64 = pool;
         let mut slot: u64 = pa(pool, (0x10i32) as i64, 1);
@@ -16101,7 +16113,7 @@ let __t0: u64 = self.salloc(((9i32 as i64) * 8) as usize);
 
     // u0106b_PsxCallScript7.cs
     pub fn SfxTickScriptSlots(&mut self, mut a1: u32) -> i64 {
-        if self.tracing { self.trace("SfxTickScriptSlots"); }
+        sfx_fn!(self, "SfxTickScriptSlots", a1);
         let mut pool: u64 = self.ResolveGlobalPsxAddress(a1);
         let mut pool3: u64 = pool;
         let mut slot: u64 = pa(pool, (0x10i32) as i64, 1);
@@ -16142,7 +16154,7 @@ let __t0: u64 = self.salloc(((9i32 as i64) * 8) as usize);
         __r
     }
     fn SfxDrawWarpGrid__body(&mut self, mut a1: u32, mut a2: i32, mut a3: i32, mut a4: i32, mut a5: i32, mut a6: i32, mut a7: i32, mut a8: i16, mut a9: i16, mut a10: u64, mut a11: u64, mut a12: i64, mut a13: i32, mut a14: i32) -> i64 {
-        if self.tracing { self.trace("SfxDrawWarpGrid"); }
+        sfx_fn!(self, "SfxDrawWarpGrid", a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14);
         let mut savedOffsetX: i32 = self.ld::<i32>(0x180211fa0u64);
         let mut savedOffsetY: i32 = self.ld::<i32>(0x180211fa4u64);
         let mut offsets: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
@@ -16218,7 +16230,7 @@ let __t59: u64 = self.salloc(((0x28i32 as i64) * 4) as usize);
         __r
     }
     fn Part106cGridRows__body(&mut self, mut rowsBuffer: u64, mut prim: u64, mut a1: u32, mut a2: i32, mut a3: i32, mut a4: i32, mut a5: i32, mut a6: i32, mut a7: i32, mut originX: i32, mut originY: i32, mut a12: i64, mut a14: i32, mut tpageNormal: i32, mut tpageShifted: i32) -> () {
-        if self.tracing { self.trace("Part106cGridRows"); }
+        sfx_fn!(self, "Part106cGridRows", rowsBuffer, prim, a1, a2, a3, a4, a5, a6, a7, originX, originY, a12, a14, tpageNormal, tpageShifted);
         let mut uv: u64 = rowsBuffer;
         let mut xy: u64 = pa(rowsBuffer, (0x14i32) as i64, 4);
         let mut rowY: i32 = 0i32;
@@ -16277,7 +16289,7 @@ let __t59: u64 = self.salloc(((0x28i32 as i64) * 4) as usize);
 
     // u0106c_SfxDrawWarpGrid.cs
     pub fn Part106cEmitQuad(&mut self, mut prim: u64, mut a1: u32, mut a12: i64, mut currentXy: i32, mut oldXy: i32, mut leftXy: i32, mut leftOldXy: i32, mut uCurrent: i16, mut v: i16, mut oldUv: i32, mut leftUv: i32, mut leftOldUv: i32, mut tpageNormal: i32, mut tpageShifted: i32) -> () {
-        if self.tracing { self.trace("Part106cEmitQuad"); }
+        sfx_fn!(self, "Part106cEmitQuad", prim, a1, a12, currentXy, oldXy, leftXy, leftOldXy, uCurrent, v, oldUv, leftUv, leftOldUv, tpageNormal, tpageShifted);
         let mut vxy0: u64 = 0x180211fc0u64;
         {  let __t0: i32 = currentXy; { let __a = vxy0; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i32 = oldXy; { let __a = 0x180211fc8u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
@@ -16320,7 +16332,7 @@ let __t59: u64 = self.salloc(((0x28i32 as i64) * 4) as usize);
 
     // u0106c_SfxDrawWarpGrid.cs
     pub fn SfxTickEffectTasks(&mut self) -> i64 {
-        if self.tracing { self.trace("SfxTickEffectTasks"); }
+        sfx_fn!(self, "SfxTickEffectTasks");
         let mut entry: u64 = 0x18032327cu64;
         let mut active: u32 = 0u32;
         {
@@ -16366,7 +16378,7 @@ let __t59: u64 = self.salloc(((0x28i32 as i64) * 4) as usize);
 
     // u0106c_SfxDrawWarpGrid.cs
     pub fn Part106cFillBlock(&mut self, mut block: u64) -> () {
-        if self.tracing { self.trace("Part106cFillBlock"); }
+        sfx_fn!(self, "Part106cFillBlock", block);
         let mut cursor: u64 = (pa(block, ((4i32) as i64).wrapping_neg(), 1));
         let mut count: i32 = (self.ld::<i32>(cursor)).wrapping_div(4i32);
         {
@@ -16383,7 +16395,7 @@ let __t59: u64 = self.salloc(((0x28i32 as i64) * 4) as usize);
 
     // u0106d_SfxScriptDispatch.cs
     pub fn SfxScriptDispatch(&mut self, mut a1: i64, mut a2: i32, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("SfxScriptDispatch"); }
+        sfx_fn!(self, "SfxScriptDispatch", a1, a2, a3);
         let mut v0: i32 = { let __t0: u32 = ((a2) as u32); if (__t0 <= 0x3fu32) { self.SfxScriptDispatchOps0To63(a1, a2) } else if (__t0 <= 0x7fu32) { self.SfxScriptDispatchOps64To127(a1, a2) } else if (__t0 <= 0xbfu32) { self.SfxScriptDispatchOps128To191(a1, a2) } else if (__t0 <= 0xd7u32) { self.SfxScriptDispatchOps192To215(a1, a2) } else if (true) { 0i32 } else { panic!("switch") } };
         let mut ctx: u64 = ((a1) as u64);
         return { let __t1 = (((pa(((ctx).wrapping_add(3224)), (((((self.ld::<i32>((ctx).wrapping_add(3488))) as i64)).wrapping_shl((7i32) as u32))) as i64, 1))) as i64); self.PsxSetGpr(__t1, 2i32, v0) };
@@ -16393,7 +16405,7 @@ let __t59: u64 = self.salloc(((0x28i32 as i64) * 4) as usize);
 
     // u0106d_SfxScriptDispatch.cs
     pub fn SfxScriptDispatchMap(&mut self, mut ctx: i64, mut host: i64) -> i32 {
-        if self.tracing { self.trace("SfxScriptDispatchMap"); }
+        sfx_fn!(self, "SfxScriptDispatchMap", ctx, host);
         return (if ((host != 0i64)) { (({ let __t0 = ((self.ld::<u64>(((((ctx) as u64))).wrapping_add(3480))) as i64); self.PsxAddrMapperRegister(__t0, ((host) as u64)) }) as i32) } else { 0i32 });
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -16401,7 +16413,7 @@ let __t59: u64 = self.salloc(((0x28i32 as i64) * 4) as usize);
 
     // u0106d_SfxScriptDispatch.cs
     pub fn SfxScriptDispatchOps0To63(&mut self, mut ctx: i64, mut op: i32) -> i32 {
-        if self.tracing { self.trace("SfxScriptDispatchOps0To63"); }
+        sfx_fn!(self, "SfxScriptDispatchOps0To63", ctx, op);
         's0: {
             let __t1: i32 = op;
             if (__t1 == 0i32) {
@@ -16656,19 +16668,19 @@ let __t59: u64 = self.salloc(((0x28i32 as i64) * 4) as usize);
 
     // u0106d_SfxScriptDispatch.cs
     pub fn SfxScriptDispatchOps0To63__A(&mut self, mut ctx: i64, mut i: i32) -> i32 {
-        if self.tracing { self.trace("SfxScriptDispatchOps0To63__A"); }
+        sfx_fn!(self, "SfxScriptDispatchOps0To63__A", ctx, i);
 ((self.PsxGetCallArg(ctx, i)) as i32)
     }
 
     // u0106d_SfxScriptDispatch.cs
     pub fn SfxScriptDispatchOps0To63__P(&mut self, mut ctx: i64, mut i: i32) -> i64 {
-        if self.tracing { self.trace("SfxScriptDispatchOps0To63__P"); }
+        sfx_fn!(self, "SfxScriptDispatchOps0To63__P", ctx, i);
 self.PsxGetCallArgPtr(ctx, i)
     }
 
     // u0106d_SfxScriptDispatch.cs
     pub fn SfxScriptDispatchWriteDrawArea(&mut self, mut ctx: i64) -> () {
-        if self.tracing { self.trace("SfxScriptDispatchWriteDrawArea"); }
+        sfx_fn!(self, "SfxScriptDispatchWriteDrawArea", ctx);
         let mut rect: u64 = ((self.PsxGetCallArgPtr(ctx, 1i32)) as u64);
         let mut low: i32 = ((self.PsxGetCallArg(ctx, 3i32)) as i32);
         let mut high: i32 = ((self.PsxGetCallArg(ctx, 2i32)) as i32);
@@ -16683,7 +16695,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106d_SfxScriptDispatch.cs
     pub fn SfxScriptDispatchOps64To127(&mut self, mut ctx: i64, mut op: i32) -> i32 {
-        if self.tracing { self.trace("SfxScriptDispatchOps64To127"); }
+        sfx_fn!(self, "SfxScriptDispatchOps64To127", ctx, op);
         's0: {
             let __t1: i32 = op;
             if (__t1 == 0x40i32) {
@@ -16933,19 +16945,19 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106d_SfxScriptDispatch.cs
     pub fn SfxScriptDispatchOps64To127__A(&mut self, mut ctx: i64, mut i: i32) -> i32 {
-        if self.tracing { self.trace("SfxScriptDispatchOps64To127__A"); }
+        sfx_fn!(self, "SfxScriptDispatchOps64To127__A", ctx, i);
 ((self.PsxGetCallArg(ctx, i)) as i32)
     }
 
     // u0106d_SfxScriptDispatch.cs
     pub fn SfxScriptDispatchOps64To127__P(&mut self, mut ctx: i64, mut i: i32) -> i64 {
-        if self.tracing { self.trace("SfxScriptDispatchOps64To127__P"); }
+        sfx_fn!(self, "SfxScriptDispatchOps64To127__P", ctx, i);
 self.PsxGetCallArgPtr(ctx, i)
     }
 
     // u0106d_SfxScriptDispatch.cs
     pub fn SfxScriptDispatchOps128To191(&mut self, mut ctx: i64, mut op: i32) -> i32 {
-        if self.tracing { self.trace("SfxScriptDispatchOps128To191"); }
+        sfx_fn!(self, "SfxScriptDispatchOps128To191", ctx, op);
         's0: {
             let __t1: i32 = op;
             if (__t1 == 0x80i32) {
@@ -17196,19 +17208,19 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106d_SfxScriptDispatch.cs
     pub fn SfxScriptDispatchOps128To191__A(&mut self, mut ctx: i64, mut i: i32) -> i32 {
-        if self.tracing { self.trace("SfxScriptDispatchOps128To191__A"); }
+        sfx_fn!(self, "SfxScriptDispatchOps128To191__A", ctx, i);
 ((self.PsxGetCallArg(ctx, i)) as i32)
     }
 
     // u0106d_SfxScriptDispatch.cs
     pub fn SfxScriptDispatchOps128To191__P(&mut self, mut ctx: i64, mut i: i32) -> i64 {
-        if self.tracing { self.trace("SfxScriptDispatchOps128To191__P"); }
+        sfx_fn!(self, "SfxScriptDispatchOps128To191__P", ctx, i);
 self.PsxGetCallArgPtr(ctx, i)
     }
 
     // u0106d_SfxScriptDispatch.cs
     pub fn SfxScriptDispatchOps192To215(&mut self, mut ctx: i64, mut op: i32) -> i32 {
-        if self.tracing { self.trace("SfxScriptDispatchOps192To215"); }
+        sfx_fn!(self, "SfxScriptDispatchOps192To215", ctx, op);
         's0: {
             let __t1: i32 = op;
             if (__t1 == 0xc0i32) || (__t1 == 0xc3i32) {
@@ -17295,19 +17307,25 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106d_SfxScriptDispatch.cs
     pub fn SfxScriptDispatchOps192To215__A(&mut self, mut ctx: i64, mut i: i32) -> i32 {
-        if self.tracing { self.trace("SfxScriptDispatchOps192To215__A"); }
+        sfx_fn!(self, "SfxScriptDispatchOps192To215__A", ctx, i);
 ((self.PsxGetCallArg(ctx, i)) as i32)
     }
 
     // u0106d_SfxScriptDispatch.cs
     pub fn SfxScriptDispatchOps192To215__P(&mut self, mut ctx: i64, mut i: i32) -> i64 {
-        if self.tracing { self.trace("SfxScriptDispatchOps192To215__P"); }
+        sfx_fn!(self, "SfxScriptDispatchOps192To215__P", ctx, i);
 self.PsxGetCallArgPtr(ctx, i)
     }
 
     // u0106e_PsxInterpreterRun.cs
     pub fn PsxInterpreterRun(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("PsxInterpreterRun"); }
+        if self.overrides & super::overrides::bit::PsxInterpreterRun != 0 {
+            return self.PsxInterpreterRun__override(a1);
+        }
+        self.PsxInterpreterRun__generated(a1)
+    }
+    pub fn PsxInterpreterRun__generated(&mut self, mut a1: i64) -> i64 {
+        sfx_fn!(self, "PsxInterpreterRun", a1);
         let mut ctx: u64 = ((a1) as u64);
         let mut bank: i64 = ((self.ld::<i32>((ctx).wrapping_add(3488))) as i64);
         let mut gpr: u64 = (pa(((ctx).wrapping_add(3224)), (((bank).wrapping_shl((7i32) as u32))) as i64, 1));
@@ -17332,7 +17350,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106e_PsxInterpreterRun.cs
     pub fn PsxInterpreterRunStep(&mut self, mut a1: i64, mut r: u64, mut insn: u64) -> () {
-        if self.tracing { self.trace("PsxInterpreterRunStep"); }
+        sfx_fn!(self, "PsxInterpreterRunStep", a1, r, insn);
         let mut a: i32 = self.ld::<i32>((pa(insn, (4i32) as i64, 1)));
         let mut b: i32 = self.ld::<i32>((pa(insn, (8i32) as i64, 1)));
         let mut c: i32 = self.ld::<i32>((pa(insn, (0xci32) as i64, 1)));
@@ -17720,7 +17738,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106e_PsxInterpreterRun.cs
     pub fn PsxInterpreterRunMulDiv(&mut self, mut a1: i64, mut offset: i32) -> u64 {
-        if self.tracing { self.trace("PsxInterpreterRunMulDiv"); }
+        sfx_fn!(self, "PsxInterpreterRunMulDiv", a1, offset);
         return (pa(pa(((a1) as u64), (offset) as i64, 1), ((4i64).wrapping_mul(((self.ld::<i32>(((((a1) as u64))).wrapping_add(3488))) as i64))) as i64, 1));
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -17728,7 +17746,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106e_PsxInterpreterRun.cs
     pub fn PsxInterpreterRunLink(&mut self, mut a1: i64) -> u32 {
-        if self.tracing { self.trace("PsxInterpreterRunLink"); }
+        sfx_fn!(self, "PsxInterpreterRunLink", a1);
         return (((({ let __a: u64 = (pa(pa(pa(((a1) as u64), (0xc30i32) as i64, 1), (((((self.ld::<i32>(((((a1) as u64))).wrapping_add(3488))) as i64)).wrapping_shl((6i32) as u32))) as i64, 1), (8i32) as i64, 1)); self.ld::<i32>(__a) }).wrapping_add(8i32))) as u32);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -17736,7 +17754,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106e_PsxInterpreterRun.cs
     pub fn PsxInterpreterRunMem(&mut self, mut a1: i64, mut offset: i32, mut baseValue: u32) -> u64 {
-        if self.tracing { self.trace("PsxInterpreterRunMem"); }
+        sfx_fn!(self, "PsxInterpreterRunMem", a1, offset, baseValue);
         return (({ let __t0 = ((self.ld::<u64>(((((a1) as u64))).wrapping_add(3480))) as i64); self.PsxAddrToPtr(__t0, (baseValue).wrapping_add(((offset) as u32))) }) as u64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -17744,7 +17762,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106e_PsxInterpreterRun.cs
     pub fn PsxInterpreterRunSetBranch(&mut self, mut a1: i64, mut target: u32) -> () {
-        if self.tracing { self.trace("PsxInterpreterRunSetBranch"); }
+        sfx_fn!(self, "PsxInterpreterRunSetBranch", a1, target);
         let mut ctx: u64 = ((a1) as u64);
         { let __t0: u64 = pa(((ctx).wrapping_add(11720)), (self.ld::<i32>((ctx).wrapping_add(3488))) as i64, 1); let __t1: u8 = 1u8; { let __a = __t0; let __v = __t1; self.st::<u8>(__a, __v); };  };
         { let __t2: u64 = pa(((ctx).wrapping_add(11724)), (self.ld::<i32>((ctx).wrapping_add(3488))) as i64, 4); let __t3: u32 = target; { let __a = __t2; let __v = __t3; self.st::<u32>(__a, __v); };  };
@@ -17752,7 +17770,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106e_PsxInterpreterRun.cs
     pub fn PsxInterpreterRunTakeBranch(&mut self, mut a1: i64) -> () {
-        if self.tracing { self.trace("PsxInterpreterRunTakeBranch"); }
+        sfx_fn!(self, "PsxInterpreterRunTakeBranch", a1);
         let mut ctx: u64 = ((a1) as u64);
         let mut bank: i64 = ((self.ld::<i32>((ctx).wrapping_add(3488))) as i64);
         if ((((self.ld::<u8>(pa(((ctx).wrapping_add(11720)), (bank) as i64, 1))) as i32) == 0i32)) {
@@ -17778,7 +17796,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106e_PsxInterpreterRun.cs
     pub fn PsxInterpreterRunJump(&mut self, mut a1: i64, mut bank: i64, mut offset: u32) -> () {
-        if self.tracing { self.trace("PsxInterpreterRunJump"); }
+        sfx_fn!(self, "PsxInterpreterRunJump", a1, bank, offset);
         let mut thread: u64 = pa(pa(((a1) as u64), (0xc30i32) as i64, 1), (((bank).wrapping_shl((6i32) as u32))) as i64, 1);
         { let __t0: u64 = (pa(thread, (0x10i32) as i64, 1)); let __t1: i64 = (self.ld::<i64>(thread)).wrapping_add(((((0x10u64).wrapping_mul(((((offset).wrapping_shr((2i32) as u32))) as u64)))) as i64)); { let __a = __t0; let __v = __t1; self.st::<i64>(__a, __v); };  };
         { let __t2: u64 = (pa(thread, (8i32) as i64, 1)); let __t3: u32 = (offset).wrapping_sub(4u32); { let __a = __t2; let __v = __t3; self.st::<u32>(__a, __v); };  };
@@ -17786,7 +17804,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106e_PsxInterpreterRun.cs
     pub fn PsxInterpreterRunGteWrite(&mut self, mut index: i32, mut value: i32) -> () {
-        if self.tracing { self.trace("PsxInterpreterRunGteWrite"); }
+        sfx_fn!(self, "PsxInterpreterRunGteWrite", index, value);
         if ((index == 0x1ei32)) {
                 let mut bits: i32 = (if ((value >= 0i32)) { (!value) } else { value });
                 let mut count: i32 = 0i32;
@@ -17802,7 +17820,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106e_PsxInterpreterRun.cs
     pub fn PsxInterpreterRunGteCommand(&mut self, mut command: i32) -> () {
-        if self.tracing { self.trace("PsxInterpreterRunGteCommand"); }
+        sfx_fn!(self, "PsxInterpreterRunGteCommand", command);
         's0: {
             let __t1: i32 = command;
             if (__t1 == 0x780010i32) {
@@ -17851,13 +17869,13 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106e_PsxInterpreterRun.cs
     pub fn PsxInterpreterRunAssert(&mut self) -> () {
-        if self.tracing { self.trace("PsxInterpreterRunAssert"); }
+        sfx_fn!(self, "PsxInterpreterRunAssert");
         { let __s = format!("{}{}", String::from("Assertion failed: 0, file ..\\..\\SpecialEffectCode\\sonoda\\PsxEmulator.cpp, line "), format!("{}", 0x4e7i32)); self.fail_fast(__s) };
     }
 
     // u0106f_sub_18000DBD0.cs
     pub fn sub_18000E1E0(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("sub_18000E1E0"); }
+        sfx_fn!(self, "sub_18000E1E0", a1);
         let _ = self.PsxInterpreterRun(a1);
         let mut ctx: u64 = ((a1) as u64);
         return (({ let __a: u64 = (pa(pa(((ctx).wrapping_add(3224)), (((((self.ld::<i32>((ctx).wrapping_add(3488))) as i64)).wrapping_shl((7i32) as u32))) as i64, 1), (8i32) as i64, 1)); self.ld::<u32>(__a) }) as i64);
@@ -17867,7 +17885,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106f_sub_18000DBD0.cs
     pub fn sub_18000DBD0(&mut self, mut a1: i64, mut a2: i32, mut a3: i64, mut va: u64) -> i64 {
-        if self.tracing { self.trace("sub_18000DBD0"); }
+        sfx_fn!(self, "sub_18000DBD0", a1, a2, a3, va);
         let mut ctx: u64 = ((a1) as u64);
         let mut savedBank: i32 = self.ld::<i32>((ctx).wrapping_add(3488));
         { let __t0 = self.sub_18000DBD0Bank((((a2) as u32) & 0xfffffffu32)); self.Part106bSelectRamBank(a1, __t0) };
@@ -17908,7 +17926,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106f_sub_18000DBD0.cs
     pub fn sub_18000DBD0Bank(&mut self, mut address: u32) -> i32 {
-        if self.tracing { self.trace("sub_18000DBD0Bank"); }
+        sfx_fn!(self, "sub_18000DBD0Bank", address);
         let mut end: i32 = 0x1ec700i32;
         let mut bank: i32 = 0i32;
         'l0: loop {
@@ -17927,7 +17945,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106f_sub_18000DBD0.cs
     pub fn sub_18000DBD0Sp(&mut self, mut ctx: u64) -> u64 {
-        if self.tracing { self.trace("sub_18000DBD0Sp"); }
+        sfx_fn!(self, "sub_18000DBD0Sp", ctx);
         return pa((pa(((ctx).wrapping_add(3224)), (((((self.ld::<i32>((ctx).wrapping_add(3488))) as i64)).wrapping_shl((7i32) as u32))) as i64, 1)), (0x1di32) as i64, 4);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -17941,7 +17959,7 @@ self.PsxGetCallArgPtr(ctx, i)
         __r
     }
     fn sub_1800354E0__body(&mut self, mut a1: i64, mut a2: i64) -> () {
-        if self.tracing { self.trace("sub_1800354E0"); }
+        sfx_fn!(self, "sub_1800354E0", a1, a2);
         let frame: u64 = self.salloc(80);
         let mut f: u64 = frame;
         let mut emitter: i64 = self.ld::<i64>(((((a2).wrapping_add(0x10i64))) as u64));
@@ -17989,7 +18007,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0Ptr(&mut self, mut address: u32) -> u64 {
-        if self.tracing { self.trace("Sub1800354E0Ptr"); }
+        sfx_fn!(self, "Sub1800354E0Ptr", address);
         return self.ResolveGlobalPsxAddress(address);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -17997,7 +18015,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0Rand(&mut self, mut x: u32) -> u32 {
-        if self.tracing { self.trace("Sub1800354E0Rand"); }
+        sfx_fn!(self, "Sub1800354E0Rand", x);
         return ((0x41c64e6du32).wrapping_mul(x)).wrapping_add(0x3039u32);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -18005,7 +18023,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0Div(&mut self, mut value: i32) -> i32 {
-        if self.tracing { self.trace("Sub1800354E0Div"); }
+        sfx_fn!(self, "Sub1800354E0Div", value);
         return (if ((value != 0i32)) { value } else { 1i32 });
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -18019,7 +18037,7 @@ self.PsxGetCallArgPtr(ctx, i)
         __r
     }
     fn Sub1800354E0SpawnOne__body(&mut self, mut f: u64, mut pool: i64, mut e: i64, mut weights: u64) -> bool {
-        if self.tracing { self.trace("Sub1800354E0SpawnOne"); }
+        sfx_fn!(self, "Sub1800354E0SpawnOne", f, pool, e, weights);
         let mut def: u64 = { let __t0 = self.ld::<u32>(((((e).wrapping_add(0x24i64))) as u64)); self.Sub1800354E0Ptr(__t0) };
         let mut def2: u64 = def;
         if ((((self.ld::<i16>(((((e).wrapping_add(0x34i64))) as u64))) as i32) >= ((self.ld::<i16>((def2).wrapping_add(12))) as i32))) {
@@ -18110,7 +18128,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0LerpFade(&mut self, mut f: u64, mut e: i64, mut r0: u32, mut fade: u64) -> u32 {
-        if self.tracing { self.trace("Sub1800354E0LerpFade"); }
+        sfx_fn!(self, "Sub1800354E0LerpFade", f, e, r0, fade);
         let mut t: u64 = { let __t0 = self.ld::<u32>(((e) as u64)); self.Sub1800354E0Ptr(__t0) };
         {  let __t1: i32 = self.ld::<i32>((f).wrapping_add(48)); { let __a = 0x180211fe0u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
         {  let __t2: i32 = ((self.ld::<i16>(pa(t, (1i32) as i64, 2))) as i32); { let __a = 0x180211fe4u64; let __v = __t2; self.st::<i32>(__a, __v); };  };
@@ -18130,7 +18148,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0TemplateColour(&mut self, mut f: u64, mut e: i64, mut p: i64, mut pick: i32, mut r0: u32, mut fade: u64) -> u32 {
-        if self.tracing { self.trace("Sub1800354E0TemplateColour"); }
+        sfx_fn!(self, "Sub1800354E0TemplateColour", f, e, p, pick, r0, fade);
         let mut entry: u64 = pa({ let __t0 = self.ld::<u32>(((((e).wrapping_add(0x18i64))) as u64)); self.Sub1800354E0Ptr(__t0) }, ((0x28i32).wrapping_mul(pick)) as i64, 1);
         { let __t1: u64 = (f).wrapping_add(72); let __t2: u64 = entry; { let __a = __t1; let __v = __t2; self.st::<u64>(__a, __v); };  };
         let mut r: u32 = 0u32;
@@ -18194,7 +18212,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0RandRange(&mut self, mut f: u64, mut e: i64, mut loOffset: i32, mut hiOffset: i32) -> i32 {
-        if self.tracing { self.trace("Sub1800354E0RandRange"); }
+        sfx_fn!(self, "Sub1800354E0RandRange", f, e, loOffset, hiOffset);
         let mut hi: i32 = ((self.ld::<i16>(((((e).wrapping_add(((hiOffset) as i64)))) as u64))) as i32);
         let mut lo: i32 = ((self.ld::<i16>(((((e).wrapping_add(((loOffset) as i64)))) as u64))) as i32);
         if ((lo != hi)) {
@@ -18209,7 +18227,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0RandomDir(&mut self, mut f: u64) -> () {
-        if self.tracing { self.trace("Sub1800354E0RandomDir"); }
+        sfx_fn!(self, "Sub1800354E0RandomDir", f);
         let mut dir: u64 = f;
         { let __t0: u64 = pa(dir, (2i32) as i64, 2); let __t1: i16 = 0i16; { let __a = __t0; let __v = __t1; self.st::<i16>(__a, __v); };  };
         { let __t2: u64 = (f).wrapping_add(56); let __t4: u32 = { let __t3 = self.ld::<u32>((f).wrapping_add(56)); self.Sub1800354E0Rand(__t3) }; { let __a = __t2; let __v = __t4; self.st::<u32>(__a, __v); };  };
@@ -18226,7 +18244,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0FaceAngles(&mut self, mut f: u64, mut select: u16, mut roll: i16) -> () {
-        if self.tracing { self.trace("Sub1800354E0FaceAngles"); }
+        sfx_fn!(self, "Sub1800354E0FaceAngles", f, select, roll);
         let mut dir: u64 = f;
         let mut angles: u64 = (f).wrapping_add(24);
         if ((((select) as i32) == 1i32)) {
@@ -18243,7 +18261,7 @@ self.PsxGetCallArgPtr(ctx, i)
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0Place(&mut self, mut f: u64, mut e: i64, mut d: u64) -> () {
-        if self.tracing { self.trace("Sub1800354E0Place"); }
+        sfx_fn!(self, "Sub1800354E0Place", f, e, d);
         let mut def2: u64 = d;
         let mut def: u64 = d;
         let mut dir: u64 = f;
@@ -18397,7 +18415,7 @@ self.PsxGetCallArgPtr(ctx, i)
         __r
     }
     fn Sub1800354E0Script__body(&mut self, mut f: u64, mut e: i64, mut d: u64) -> () {
-        if self.tracing { self.trace("Sub1800354E0Script"); }
+        sfx_fn!(self, "Sub1800354E0Script", f, e, d);
         let mut offset: u64 = (f).wrapping_add(8);
         { let __t0: u64 = pa(offset, (3i32) as i64, 2); let __t1: i16 = 0i16; { let __a = __t0; let __v = __t1; self.st::<i16>(__a, __v); };  };
         let mut handler: u32 = { let __a: u64 = (pa({ let __t2 = self.ld::<u32>(((((e).wrapping_add(0x24i64))) as u64)); self.Sub1800354E0Ptr(__t2) }, (0x3ci32) as i64, 1)); self.ld::<u32>(__a) };
@@ -18432,7 +18450,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0Arc(&mut self, mut f: u64, mut e: i64, mut def: u64) -> () {
-        if self.tracing { self.trace("Sub1800354E0Arc"); }
+        sfx_fn!(self, "Sub1800354E0Arc", f, e, def);
         let mut def2: u64 = def;
         let mut dir: u64 = f;
         let mut offset: u64 = (f).wrapping_add(8);
@@ -18489,7 +18507,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0Finish(&mut self, mut f: u64, mut e: i64, mut p: i64, mut d: u64) -> () {
-        if self.tracing { self.trace("Sub1800354E0Finish"); }
+        sfx_fn!(self, "Sub1800354E0Finish", f, e, p, d);
         let mut dir: u64 = f;
         let mut offset: u64 = (f).wrapping_add(8);
         let mut origin: u64 = self.ld::<u64>((f).wrapping_add(64));
@@ -18575,7 +18593,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0IsTrail(&mut self, mut kind: u8) -> bool {
-        if self.tracing { self.trace("Sub1800354E0IsTrail"); }
+        sfx_fn!(self, "Sub1800354E0IsTrail", kind);
         return ((((((((kind) as i32)).wrapping_sub(4i32)) & 0xfai32)) == 0i32) && (((kind) as i32) != 9i32));
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -18583,7 +18601,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0Jitter(&mut self, mut f: u64, mut d: u64) -> () {
-        if self.tracing { self.trace("Sub1800354E0Jitter"); }
+        sfx_fn!(self, "Sub1800354E0Jitter", f, d);
         let mut dir: u64 = f;
         let mut r1: u32 = { let __t0 = self.ld::<u32>((f).wrapping_add(56)); self.Sub1800354E0Rand(__t0) };
         let mut spread: i32 = { let __t1 = ((self.ld::<i16>(pa(d, (0x1di32) as i64, 2))) as i32); self.Sub1800354E0Div(__t1) };
@@ -18595,7 +18613,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0MotionDepth(&mut self, mut f: u64, mut e: i64, mut p: i64, mut t: u64) -> () {
-        if self.tracing { self.trace("Sub1800354E0MotionDepth"); }
+        sfx_fn!(self, "Sub1800354E0MotionDepth", f, e, p, t);
         let mut dir: u64 = f;
         let mut spread: i32 = ((self.ld::<i16>(pa(t, (6i32) as i64, 2))) as i32);
         let mut r1: u32 = { let __t0 = self.ld::<u32>((f).wrapping_add(56)); self.Sub1800354E0Rand(__t0) };
@@ -18612,7 +18630,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0MotionDirected(&mut self, mut f: u64, mut e: i64, mut p: i64, mut t: u64) -> () {
-        if self.tracing { self.trace("Sub1800354E0MotionDirected"); }
+        sfx_fn!(self, "Sub1800354E0MotionDirected", f, e, p, t);
         let mut site_Sub1800354E0Ptr: u64 = t;
         let mut dir: u64 = f;
         let mut r1: u32 = { let __t0 = self.ld::<u32>((f).wrapping_add(56)); self.Sub1800354E0Rand(__t0) };
@@ -18634,7 +18652,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0TypeIntpl(&mut self, mut f: u64, mut p: i64, mut t: u64) -> () {
-        if self.tracing { self.trace("Sub1800354E0TypeIntpl"); }
+        sfx_fn!(self, "Sub1800354E0TypeIntpl", f, p, t);
         { let __t0: u64 = ((((p).wrapping_add(0x28i64))) as u64); let __t1: i32 = self.ld::<i32>(f); { let __a = __t0; let __v = __t1; self.st::<i32>(__a, __v); };  };
         {  let __t2: i32 = self.ld::<i32>((f).wrapping_add(48)); { let __a = 0x180211fe0u64; let __v = __t2; self.st::<i32>(__a, __v); };  };
         {  let __t3: i32 = ((self.ld::<i16>(pa(t, (8i32) as i64, 2))) as i32); { let __a = 0x180211fe4u64; let __v = __t3; self.st::<i32>(__a, __v); };  };
@@ -18648,7 +18666,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0MotionYaw(&mut self, mut f: u64, mut e: i64, mut p: i64, mut t: u64) -> () {
-        if self.tracing { self.trace("Sub1800354E0MotionYaw"); }
+        sfx_fn!(self, "Sub1800354E0MotionYaw", f, e, p, t);
         self.Sub1800354E0TypeIntpl(f, p, t);
         let mut range7: i32 = ((self.ld::<i16>(pa(t, (7i32) as i64, 2))) as i32);
         let mut mac1: i16 = ((self.ld::<i32>(0x180212024u64)) as i16);
@@ -18675,7 +18693,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0MotionAngles(&mut self, mut f: u64, mut e: i64, mut p: i64, mut t: u64) -> () {
-        if self.tracing { self.trace("Sub1800354E0MotionAngles"); }
+        sfx_fn!(self, "Sub1800354E0MotionAngles", f, e, p, t);
         let mut site_Sub1800354E0Ptr: u64 = t;
         let mut dir: u64 = f;
         { let __t0: u64 = ((((p).wrapping_add(0xci64))) as u64); let __t1: i32 = self.ld::<i32>(dir); { let __a = __t0; let __v = __t1; self.st::<i32>(__a, __v); };  };
@@ -18698,7 +18716,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0106g_sub_1800354E0.cs
     pub fn Sub1800354E0MotionLerp(&mut self, mut f: u64, mut e: i64, mut p: i64, mut t: u64) -> () {
-        if self.tracing { self.trace("Sub1800354E0MotionLerp"); }
+        sfx_fn!(self, "Sub1800354E0MotionLerp", f, e, p, t);
         self.Sub1800354E0TypeIntpl(f, p, t);
         let mut range13: i32 = ((self.ld::<i16>(pa(t, (0xdi32) as i64, 2))) as i32);
         let mut mac1: i16 = ((self.ld::<i32>(0x180212024u64)) as i16);
@@ -18724,31 +18742,31 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0106g_sub_1800354E0.cs
     pub fn prop__Sub1800354E0Ir2(&mut self) -> u64 {
-        if self.tracing { self.trace("prop__Sub1800354E0Ir2"); }
+        sfx_fn!(self, "prop__Sub1800354E0Ir2");
 0x180211fe8u64
     }
 
     // u0106g_sub_1800354E0.cs
     pub fn prop__Sub1800354E0Ir3(&mut self) -> u64 {
-        if self.tracing { self.trace("prop__Sub1800354E0Ir3"); }
+        sfx_fn!(self, "prop__Sub1800354E0Ir3");
 0x180211fecu64
     }
 
     // u0106g_sub_1800354E0.cs
     pub fn prop__Sub1800354E0Fc0(&mut self) -> u64 {
-        if self.tracing { self.trace("prop__Sub1800354E0Fc0"); }
+        sfx_fn!(self, "prop__Sub1800354E0Fc0");
 0x180211f94u64
     }
 
     // u0106g_sub_1800354E0.cs
     pub fn prop__Sub1800354E0Fc1(&mut self) -> u64 {
-        if self.tracing { self.trace("prop__Sub1800354E0Fc1"); }
+        sfx_fn!(self, "prop__Sub1800354E0Fc1");
 0x180211f98u64
     }
 
     // u0107_SFX_Update_0.cs
     pub fn SfxRunFrame(&mut self, mut a1: u64) -> u64 {
-        if self.tracing { self.trace("SfxRunFrame"); }
+        sfx_fn!(self, "SfxRunFrame", a1);
         {  let __t0: i32 = 0i32; { let __a = 0x18032325cu64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         let mut frame: u32 = ((self.PsxAddrMapperRegister(((0x180576a10u64) as i64), a1)) as u32);
         let mut state: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
@@ -18788,7 +18806,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0107_SFX_Update_0.cs
     pub fn SFX_Update_0(&mut self, mut frameIndex: u64) -> i8 {
-        if self.tracing { self.trace("SFX_Update_0"); }
+        sfx_fn!(self, "SFX_Update_0", frameIndex);
         if ((((self.ld::<i16>(0x180323170u64)) as i32) == (-1i32))) {
                 {  let __t0: i32 = 0i32; { let __a = 0x1801c1dc4u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
                 {  let __t1: i32 = self.ld::<i32>(0x1800697a8u64); { let __a = frameIndex; let __v = __t1; self.st::<i32>(__a, __v); };  };
@@ -18832,7 +18850,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0107_SFX_Update_0.cs
     pub fn SFX_BeginRender_0(&mut self) -> i8 {
-        if self.tracing { self.trace("SFX_BeginRender_0"); }
+        sfx_fn!(self, "SFX_BeginRender_0");
         let mut gameState: i64 = self.ld::<i64>(0x1800697a0u64);
         if ((gameState == 0i64)) {
                 return 0i8;
@@ -18870,7 +18888,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0108_SFX_GetPrim_0.cs
     pub fn SFX_GetPrim_0(&mut self, mut otz: u64) -> u64 {
-        if self.tracing { self.trace("SFX_GetPrim_0"); }
+        sfx_fn!(self, "SFX_GetPrim_0", otz);
         let mut next: u64 = ((self.ld::<i64>(0x180171db8u64)) as u64);
         if ((next == 0u64)) {
                 return 0u64;
@@ -18905,7 +18923,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0109_PsxCallContextCtor.cs
     pub fn PsxCallContextCtor(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("PsxCallContextCtor"); }
+        sfx_fn!(self, "PsxCallContextCtor", a1);
         let mut context: u64 = ((a1) as u64);
         {  let __t0: i32 = (-1i32); { let __a = context; let __v = __t0; self.st::<i32>(__a, __v); };  };
         { let __t1: u64 = (context).wrapping_add(8); let __t2: u64 = 0u64; { let __a = __t1; let __v = __t2; self.st::<u64>(__a, __v); };  };
@@ -18976,7 +18994,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0109_PsxCallContextCtor.cs
     pub fn SfxResetAndRegisterGlobals(&mut self) -> i64 {
-        if self.tracing { self.trace("SfxResetAndRegisterGlobals"); }
+        sfx_fn!(self, "SfxResetAndRegisterGlobals");
         let mut table: u64 = ((self.ld::<i64>(0x180066c68u64)) as u64);
         { let __t0: u64 = pa(table, (3i32) as i64, 4); let __t1: u32 = 0u32; { let __a = __t0; let __v = __t1; self.st::<u32>(__a, __v); };  };
         let mut flags: u64 = 0x180323192u64;
@@ -19023,7 +19041,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0110_SfxVramInitUpload.cs
     pub fn SfxVramInitUpload(&mut self) -> u64 {
-        if self.tracing { self.trace("SfxVramInitUpload"); }
+        sfx_fn!(self, "SfxVramInitUpload");
         let mut block: u64 = 0x1802208d0u64;
         { let __s = 0x18004f020u64; let __d = block; let __n = (0x800i64) as usize; self.m.copy(__d, __s, __n); };
         { let __s = 0x180064c60u64; let __d = 0x1802210d0u64; let __n = (0x2000i64) as usize; self.m.copy(__d, __s, __n); };
@@ -19052,7 +19070,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0111_SFX_InitSystem.cs
     pub fn SfxInitModuleState(&mut self) -> i64 {
-        if self.tracing { self.trace("SfxInitModuleState"); }
+        sfx_fn!(self, "SfxInitModuleState");
         let mut mapper: i64 = ((0x180576a10u64) as i64);
         let _ = self.PsxAddrMapperRegister(mapper, 0x1802208d0u64);
         let _ = self.PsxAddrMapperRegister(mapper, 0x1803208d0u64);
@@ -19102,14 +19120,14 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0111_SFX_InitSystem.cs
     pub fn SFX_InitSystem(&mut self, mut method: u64) -> () {
-        if self.tracing { self.trace("SFX_InitSystem"); }
+        sfx_fn!(self, "SFX_InitSystem", method);
         {  let __t0: u64 = method; { let __a = 0x1801c1de8u64; let __v = __t0; self.st::<u64>(__a, __v); };  };
         let _ = self.SfxInitModuleState();
     }
 
     // u0111_SFX_InitSystem.cs
     pub fn SfxInitModuleStateNewContext(&mut self, mut context: u64) -> i64 {
-        if self.tracing { self.trace("SfxInitModuleStateNewContext"); }
+        sfx_fn!(self, "SfxInitModuleStateNewContext", context);
         { let __d = context; let __v = (0u8) as u8; let __n = (0x2ec0u32) as usize; self.m.fill(__d, __v, __n); };
         return self.PsxCallContextCtor(((context) as i64));
         #[allow(unreachable_code)]
@@ -19118,7 +19136,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0112_CamLookAtMatrix.cs
     pub fn CamPushTrackKey(&mut self, mut a1: i64, mut a2: i64) -> i16 {
-        if self.tracing { self.trace("CamPushTrackKey"); }
+        sfx_fn!(self, "CamPushTrackKey", a1, a2);
         let mut shape_CamPushTrackKey_a2: u64 = ((a2) as u64);
         let mut geoSlicePart: u64 = ((a1) as u64);
         let mut key: u64 = ((a1) as u64);
@@ -19163,7 +19181,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0112_CamLookAtMatrix.cs
     pub fn CamShakeTarget(&mut self, mut a1: u64) -> i64 {
-        if self.tracing { self.trace("CamShakeTarget"); }
+        sfx_fn!(self, "CamShakeTarget", a1);
         let mut count: i32 = (self.ld::<i32>(0x18021ff28u64)).wrapping_sub(1i32);
         {  let __t0: i32 = count; { let __a = 0x18021ff28u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         let mut t: f64 = (((count) as f64) / ((self.ld::<i32>(0x18021ff24u64)) as f64));
@@ -19198,7 +19216,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
 
     // u0112_CamLookAtMatrix.cs
     pub fn CamApplyWave(&mut self, mut a1: u64, mut a2: u64) -> () {
-        if self.tracing { self.trace("CamApplyWave"); }
+        sfx_fn!(self, "CamApplyWave", a1, a2);
         let mut dx: i32 = (((self.ld::<i16>(pa(a1, (0i32) as i64, 2))) as i32)).wrapping_sub(((self.ld::<i16>(pa(a2, (0i32) as i64, 2))) as i32));
         let mut dz: i32 = (((self.ld::<i16>(pa(a1, (2i32) as i64, 2))) as i32)).wrapping_sub(((self.ld::<i16>(pa(a2, (2i32) as i64, 2))) as i32));
         let mut distance: i32 = cvttsd2si((((((dz).wrapping_mul(dz)).wrapping_add((dx).wrapping_mul(dx))) as f64)).sqrt());
@@ -19228,7 +19246,7 @@ let __t3: u64 = self.salloc(((4i32 as i64) * 8) as usize);
         __r
     }
     fn CamLookAtMatrix__body(&mut self, mut a1: i64, mut a2: u64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("CamLookAtMatrix"); }
+        sfx_fn!(self, "CamLookAtMatrix", a1, a2, a3);
         let mut matrix: u64 = ((a1) as u64);
         let mut ir2: u64 = 0x180211fe8u64;
         let mut ir3: u64 = 0x180211fecu64;
@@ -19336,7 +19354,7 @@ let __t55: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
 
     // u0112_CamLookAtMatrix.cs
     pub fn CamLookAtMatrixWaveOffset(&mut self, mut wave: i32, mut phase: i32, mut distance: i32) -> i32 {
-        if self.tracing { self.trace("CamLookAtMatrixWaveOffset"); }
+        sfx_fn!(self, "CamLookAtMatrixWaveOffset", wave, phase, distance);
         let mut sine: i32 = cvttsd2si(((((((((phase).wrapping_shl((6i32) as u32)) as f64) / f64::from_bits(0x40b000cccccccccdu64)) * f64::from_bits(0x4000000000000000u64)) * f64::from_bits(0x400921fb54442d18u64))).sin() * f64::from_bits(0x40b000cccccccccdu64)));
         return (((((((((((sine).wrapping_mul(distance)).wrapping_shr((0xdi32) as u32))).wrapping_mul(((wave & 0xf0i32))))) as u32)).wrapping_shr((0xbi32) as u32))) as i32);
         #[allow(unreachable_code)]
@@ -19351,7 +19369,7 @@ let __t55: u64 = self.salloc(((0x10i32 as i64) * 2) as usize);
         __r
     }
     fn CamScriptTick__body(&mut self) -> i64 {
-        if self.tracing { self.trace("CamScriptTick"); }
+        sfx_fn!(self, "CamScriptTick");
         let mut frame: u32 = ((self.ld::<i32>(0x18021ff08u64)) as u32);
         let mut tracks: u64 = 0x1802200c8u64;
         let mut pair: u64 = 0x1802200beu64;
@@ -19546,7 +19564,7 @@ let __t75: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0113_SFX_UpdateCamera_0.cs
     pub fn CamScriptTickEndBlock(&mut self, mut tracks: u64, mut pair: u64) -> i64 {
-        if self.tracing { self.trace("CamScriptTickEndBlock"); }
+        sfx_fn!(self, "CamScriptTickEndBlock", tracks, pair);
         let mut track: u64 = tracks;
         {
         let mut i: i32 = 0i32;
@@ -19592,7 +19610,7 @@ let __t75: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0113_SFX_UpdateCamera_0.cs
     pub fn SFX_SkipCameraAnimation(&mut self, mut skip: i32) -> () {
-        if self.tracing { self.trace("SFX_SkipCameraAnimation"); }
+        sfx_fn!(self, "SFX_SkipCameraAnimation", skip);
         'l0: loop {
             if !(((self.ld::<i64>(0x18021ff00u64) != 0i64) && (skip != 0i32))) { break; }
                 if ((((self.CamScriptTick()) as u32) != 0u32)) {
@@ -19604,7 +19622,7 @@ let __t75: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0113_SFX_UpdateCamera_0.cs
     pub fn SFX_LateUpdate(&mut self) -> () {
-        if self.tracing { self.trace("SFX_LateUpdate"); }
+        sfx_fn!(self, "SFX_LateUpdate");
         if ((((self.ld::<i16>(0x180323170u64)) as i32) == (-1i32))) {
                 return;
         }
@@ -19620,7 +19638,7 @@ let __t75: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0113_SFX_UpdateCamera_0.cs
     pub fn SFX_SendFloatData(&mut self, mut r#type: i32, mut btl_id: i32, mut arg0: f32, mut arg1: f32, mut arg2: f32) -> i32 {
-        if self.tracing { self.trace("SFX_SendFloatData"); }
+        sfx_fn!(self, "SFX_SendFloatData", r#type, btl_id, arg0, arg1, arg2);
         if ((r#type == 1i32)) {
                 {  let __t0: i16 = ((cvttsd2si((arg0) as f64)) as i16); { let __a = 0x180069708u64; let __v = __t0; self.st::<i16>(__a, __v); };  };
                 {  let __t1: i16 = ((cvttsd2si((arg1) as f64)) as i16); { let __a = 0x18006970au64; let __v = __t1; self.st::<i16>(__a, __v); };  };
@@ -19633,7 +19651,7 @@ let __t75: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0113_SFX_UpdateCamera_0.cs
     pub fn SFX_UpdateCamera_0(&mut self, mut isDebug: i32) -> u64 {
-        if self.tracing { self.trace("SFX_UpdateCamera_0"); }
+        sfx_fn!(self, "SFX_UpdateCamera_0", isDebug);
         if ((((self.CamScriptTick()) as u32) != 0u32)) {
                 let _ = self.CamScriptTick();
         }
@@ -19686,7 +19704,7 @@ let __t75: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SFX_MoveFreeCamera_0__body(&mut self, mut r#type: i32, mut x: i32, mut y: i32) -> () {
-        if self.tracing { self.trace("SFX_MoveFreeCamera_0"); }
+        sfx_fn!(self, "SFX_MoveFreeCamera_0", r#type, x, y);
         if (((((self.ld::<i16>(0x180323170u64)) as i32) != (-1i32)) && (self.ld::<i32>(0x180211e24u64) != 1i32))) {
                 return;
         }
@@ -19757,7 +19775,7 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
 
     // u0114_SFX_MoveFreeCamera_0.cs
     pub fn SfxResetAndSelectBlock(&mut self, mut a1: i64, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("SfxResetAndSelectBlock"); }
+        sfx_fn!(self, "SfxResetAndSelectBlock", a1, a2);
         {  let __t0: i32 = a2; { let __a = 0x180211e4cu64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: u8 = 0u8; { let __a = 0x180220119u64; let __v = __t1; self.st::<u8>(__a, __v); };  };
         {  let __t2: u8 = 0u8; { let __a = 0x1802200b2u64; let __v = __t2; self.st::<u8>(__a, __v); };  };
@@ -19775,7 +19793,7 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
 
     // u0114_SFX_MoveFreeCamera_0.cs
     pub fn SFX_StartPlungeCamera_0(&mut self, mut btlseq: u64, mut btlseqLen: i32, mut camOffset: i32, mut projOffset: i32) -> () {
-        if self.tracing { self.trace("SFX_StartPlungeCamera_0"); }
+        sfx_fn!(self, "SFX_StartPlungeCamera_0", btlseq, btlseqLen, camOffset, projOffset);
         let mut offset: i64 = ((camOffset) as i64);
         let mut data: u64 = 0u64;
         if ((btlseq != 0u64)) {
@@ -19795,7 +19813,7 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
 
     // u0114_SFX_MoveFreeCamera_0.cs
     pub fn SFX_InitBattle_0(&mut self, mut param: u64) -> () {
-        if self.tracing { self.trace("SFX_InitBattle_0"); }
+        sfx_fn!(self, "SFX_InitBattle_0", param);
         let mut block: u64 = self.ld::<u64>(0x180211e60u64);
         let mut aux: u64 = 0x180069760u64;
         let mut src: u64 = (param).wrapping_add(8);
@@ -19852,7 +19870,7 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
 
     // u0114_SFX_MoveFreeCamera_0.cs
     pub fn SfxResolveActors(&mut self, mut req: u64) -> i64 {
-        if self.tracing { self.trace("SfxResolveActors"); }
+        sfx_fn!(self, "SfxResolveActors", req);
         {  let __t0: i16 = ((self.ld::<u16>((req).wrapping_add(68))) as i16); { let __a = 0x180211ec0u64; let __v = __t0; self.st::<i16>(__a, __v); };  };
         {  let __t1: i16 = self.ld::<i16>((req).wrapping_add(70)); { let __a = 0x180211ec2u64; let __v = __t1; self.st::<i16>(__a, __v); };  };
         {  let __t2: u8 = self.ld::<u8>((req).wrapping_add(58)); { let __a = 0x180211ea5u64; let __v = __t2; self.st::<u8>(__a, __v); };  };
@@ -19898,7 +19916,7 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
 
     // u0114_SFX_MoveFreeCamera_0.cs
     pub fn SfxResolveActorsFindSlot(&mut self, mut id: u16) -> u64 {
-        if self.tracing { self.trace("SfxResolveActorsFindSlot"); }
+        sfx_fn!(self, "SfxResolveActorsFindSlot", id);
         let mut table: u64 = 0x1800694f8u64;
         let mut end: u64 = 0x1800696f8u64;
         let mut p: u64 = table;
@@ -19916,7 +19934,7 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
 
     // u0115_SFX_Play_0.cs
     pub fn SFX_Play_0(&mut self, mut effnum: i32, mut bin: u64, mut size: i32, mut req: u64) -> () {
-        if self.tracing { self.trace("SFX_Play_0"); }
+        sfx_fn!(self, "SFX_Play_0", effnum, bin, size, req);
         if ((size != 0i32)) {
                 { let __s = bin; let __d = 0x1803678f0u64; let __n = (((size) as i64)) as usize; self.m.copy(__d, __s, __n); };
         }
@@ -19932,7 +19950,7 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
 
     // u0116_SFX_SendIntData_0.cs
     pub fn SfxStartTrackForEntry(&mut self, mut a1: i64, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("SfxStartTrackForEntry"); }
+        sfx_fn!(self, "SfxStartTrackForEntry", a1, a2);
         { let __s = Sp(0x18021ff00u64, 0x68i32); self.m.fill(__s.0, 0, __s.1 as usize * 1); };
         {  let __t0: i32 = ((0x41c64e6di32).wrapping_mul(self.ld::<i32>(0x1803231dcu64))).wrapping_add(0x3039i32); { let __a = 0x1803231dcu64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: u8 = ((((((((self.ld::<i32>(0x1803231dcu64)) as u32)).wrapping_shr((0x10i32) as u32)) & 1u32))) as u8); { let __a = 0x1802200b3u64; let __v = __t1; self.st::<u8>(__a, __v); };  };
@@ -19948,7 +19966,7 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
 
     // u0116_SFX_SendIntData_0.cs
     pub fn SfxSendIntDataFindEntry(&mut self, mut id: u32) -> u64 {
-        if self.tracing { self.trace("SfxSendIntDataFindEntry"); }
+        sfx_fn!(self, "SfxSendIntDataFindEntry", id);
         let mut end: u64 = 0x1800696f8u64;
         {
         let mut entry: u64 = 0x1800694f8u64;
@@ -19969,7 +19987,7 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
 
     // u0116_SFX_SendIntData_0.cs
     pub fn SfxSendIntDataSlot(&mut self, mut index: i32) -> u64 {
-        if self.tracing { self.trace("SfxSendIntDataSlot"); }
+        sfx_fn!(self, "SfxSendIntDataSlot", index);
         return (({ let __t0 = { let __a: u64 = pa((((self.ld::<i64>(0x180066c68u64)) as u64)), (index) as i64, 4); self.ld::<u32>(__a) }; self.PsxAddrToPtr(((0x180576a10u64) as i64), __t0) }) as u64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -19977,7 +19995,7 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
 
     // u0116_SFX_SendIntData_0.cs
     pub fn SFX_SendIntData_0(&mut self, mut r#type: i32, mut arg0: i32, mut arg1: i32, mut arg2: i32) -> i32 {
-        if self.tracing { self.trace("SFX_SendIntData_0"); }
+        sfx_fn!(self, "SFX_SendIntData_0", r#type, arg0, arg1, arg2);
         's0: {
             let __t1: i32 = r#type;
             if (__t1 == 1i32) {
@@ -20063,7 +20081,7 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
 
     // u0116_SFX_SendIntData_0.cs
     pub fn MipsJumpTargetOffset(&mut self, mut a1: i64, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("MipsJumpTargetOffset"); }
+        sfx_fn!(self, "MipsJumpTargetOffset", a1, a2);
         return ((((((((a2 & 0x3ffffffi32))).wrapping_shl((2i32) as u32))) as u32)) as i64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -20071,7 +20089,7 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
 
     // u0116_SFX_SendIntData_0.cs
     pub fn MipsDecodeImm16Rs(&mut self, mut a1: i64, mut a2: i32, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("MipsDecodeImm16Rs"); }
+        sfx_fn!(self, "MipsDecodeImm16Rs", a1, a2, a3);
         let mut result: u32 = ((((a2) as u16)) as u32);
         if ((((a2 & 0x8000i32)) != 0i32)) {
                 {  let __t0: u32 = (result | 0xffff0000u32); result = __t0;  };
@@ -20084,7 +20102,7 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
 
     // u0116_SFX_SendIntData_0.cs
     pub fn SfxBufferReset(&mut self, mut a1: u64) -> u64 {
-        if self.tracing { self.trace("SfxBufferReset"); }
+        sfx_fn!(self, "SfxBufferReset", a1);
         { let __t0: u64 = pa(a1, (1i32) as i64, 8); let __t1: u64 = 0u64; { let __a = __t0; let __v = __t1; self.st::<u64>(__a, __v); };  };
         { let __t2: u64 = pa(a1, (3i32) as i64, 8); let __t3: u64 = 0u64; { let __a = __t2; let __v = __t3; self.st::<u64>(__a, __v); };  };
         return a1;
@@ -20094,13 +20112,13 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
 
     // u0116_SFX_SendIntData_0.cs
     pub fn SfxBufferFreeData(&mut self, mut a1: i64) -> () {
-        if self.tracing { self.trace("SfxBufferFreeData"); }
+        sfx_fn!(self, "SfxBufferFreeData", a1);
         { let _ = self.ld::<u64>(((((a1).wrapping_add(0x18i64))) as u64)); };
     }
 
     // u0117_PsxCallScriptEntry.cs
     pub fn PsxResetBankFrame(&mut self, mut a1: i64, mut a2: i8) -> i64 {
-        if self.tracing { self.trace("PsxResetBankFrame"); }
+        sfx_fn!(self, "PsxResetBankFrame", a1, a2);
         let mut ctx: u64 = ((a1) as u64);
         let mut bank: i64 = (((((a2) as i32) & 1i32)) as i64);
         let mut gpr: u64 = (pa(((ctx).wrapping_add(3224)), (((bank).wrapping_shl((7i32) as u32))) as i64, 1));
@@ -20125,7 +20143,7 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
 
     // u0117_PsxCallScriptEntry.cs
     pub fn PsxSetCallArgs5(&mut self, mut a1: i64, mut a2: i32, mut a3: i64, mut a4: i64, mut a5: i64, mut a6: i64) -> i64 {
-        if self.tracing { self.trace("PsxSetCallArgs5"); }
+        sfx_fn!(self, "PsxSetCallArgs5", a1, a2, a3, a4, a5, a6);
         let mut ctx: u64 = ((a1) as u64);
         { let __t0: u64 = self.PsxSetCallArgs5Gpr(ctx, 4i32); let __t1: u32 = ((a2) as u32); { let __a = __t0; let __v = __t1; self.st::<u32>(__a, __v); };  };
         { let __t2: u64 = self.PsxSetCallArgs5Gpr(ctx, 5i32); let __t3: u32 = self.PsxSetCallArgs5Map(ctx, a3); { let __a = __t2; let __v = __t3; self.st::<u32>(__a, __v); };  };
@@ -20141,7 +20159,7 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
 
     // u0117_PsxCallScriptEntry.cs
     pub fn PsxSetCallArgs5Gpr(&mut self, mut ctx: u64, mut index: i32) -> u64 {
-        if self.tracing { self.trace("PsxSetCallArgs5Gpr"); }
+        sfx_fn!(self, "PsxSetCallArgs5Gpr", ctx, index);
         return pa(((pa(((ctx).wrapping_add(3224)), (((((self.ld::<i32>((ctx).wrapping_add(3488))) as i64)).wrapping_shl((7i32) as u32))) as i64, 1))), (index) as i64, 4);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -20149,7 +20167,7 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
 
     // u0117_PsxCallScriptEntry.cs
     pub fn PsxSetCallArgs5Map(&mut self, mut ctx: u64, mut host: i64) -> u32 {
-        if self.tracing { self.trace("PsxSetCallArgs5Map"); }
+        sfx_fn!(self, "PsxSetCallArgs5Map", ctx, host);
         if ((host == 0i64)) {
                 return 0u32;
         }
@@ -20161,7 +20179,7 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
 
     // u0117_PsxCallScriptEntry.cs
     pub fn PsxCallScriptEntry(&mut self, mut a1: i64, mut a2: i32, mut a3: i32, mut a4: i64, mut a5: i64, mut a6: i64, mut a7: i64) -> i64 {
-        if self.tracing { self.trace("PsxCallScriptEntry"); }
+        sfx_fn!(self, "PsxCallScriptEntry", a1, a2, a3, a4, a5, a6, a7);
         let mut ctx: i64 = self.ld::<i64>(0x1803678e0u64);
         let mut context: u64 = ((ctx) as u64);
         { let __t0 = (((self.ld::<i16>(((((a6).wrapping_add(8i64))) as u64))) as i32) & 1i32); self.Part106bSelectRamBank(ctx, __t0) };
@@ -20187,7 +20205,7 @@ let __t11: u64 = self.salloc(((0xai32 as i64) * 2) as usize);
         __r
     }
     fn SfxObjStepToFacingPoint__body(&mut self, mut a1: i32, mut a2: u32, mut a3: i32) -> i64 {
-        if self.tracing { self.trace("SfxObjStepToFacingPoint"); }
+        sfx_fn!(self, "SfxObjStepToFacingPoint", a1, a2, a3);
         let start: u64 = self.salloc(8);
         let moved: u64 = self.salloc(8);
 let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
@@ -20242,7 +20260,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxObjTurnTowardsPoint__body(&mut self, mut a1: i32, mut a2: u64, mut a3: u64, mut a4: i8, mut a5: i16, mut a6: i32, mut a7: i32) -> i64 {
-        if self.tracing { self.trace("SfxObjTurnTowardsPoint"); }
+        sfx_fn!(self, "SfxObjTurnTowardsPoint", a1, a2, a3, a4, a5, a6, a7);
         if ((a6 > a7)) {
                 return 0i64;
         }
@@ -20286,7 +20304,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0118_SfxObjStepToFacingPoint.cs
     pub fn SfxObjFaceTowards(&mut self, mut a1: i32, mut a2: u64, mut a3: u64, mut a4: i32) -> i64 {
-        if self.tracing { self.trace("SfxObjFaceTowards"); }
+        sfx_fn!(self, "SfxObjFaceTowards", a1, a2, a3, a4);
         let _ = self.HostObjCmd09(((a1) as i64));
         return self.SfxObjTurnTowardsPoint(a1, a2, a3, 2i8, 0i16, a4, 3i32);
         #[allow(unreachable_code)]
@@ -20301,7 +20319,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxObjStepToPoint__body(&mut self, mut a1: i32, mut a2: i32, mut a3: u64, mut a4: i32) -> i64 {
-        if self.tracing { self.trace("SfxObjStepToPoint"); }
+        sfx_fn!(self, "SfxObjStepToPoint", a1, a2, a3, a4);
         let anchor: u64 = self.salloc(8);
 let __t0: u64 = self.salloc(((2i32 as i64) * 4) as usize);
         let mut rotation: Sp = Sp(__t0, (2i32 as i64) as i32);
@@ -20355,7 +20373,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0118_SfxObjStepToFacingPoint.cs
     pub fn SfxOpSetParamBytes01(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpSetParamBytes01"); }
+        sfx_fn!(self, "SfxOpSetParamBytes01", a1, a2, a3, a4, a5);
         if ((a1 == 1i32)) {
                 {  let __t0: u8 = self.ld::<u8>(pa(a5, (0i32) as i64, 1)); { let __a = 0x180620b84u64; let __v = __t0; self.st::<u8>(__a, __v); };  };
                 {  let __t1: u8 = self.ld::<u8>(pa(a5, (4i32) as i64, 1)); { let __a = 0x180620b85u64; let __v = __t1; self.st::<u8>(__a, __v); };  };
@@ -20367,7 +20385,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0118_SfxObjStepToFacingPoint.cs
     pub fn SfxOpSetParamBytes23(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpSetParamBytes23"); }
+        sfx_fn!(self, "SfxOpSetParamBytes23", a1, a2, a3, a4, a5);
         if ((a1 == 1i32)) {
                 {  let __t0: u8 = self.ld::<u8>(pa(a5, (0i32) as i64, 1)); { let __a = 0x180620b86u64; let __v = __t0; self.st::<u8>(__a, __v); };  };
                 {  let __t1: u8 = self.ld::<u8>(pa(a5, (4i32) as i64, 1)); { let __a = 0x180620b87u64; let __v = __t1; self.st::<u8>(__a, __v); };  };
@@ -20379,7 +20397,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0118_SfxObjStepToFacingPoint.cs
     pub fn SfxOpSetHostFrameRate(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpSetHostFrameRate"); }
+        sfx_fn!(self, "SfxOpSetHostFrameRate", a1, a2, a3, a4, a5);
         if (((a1 == 1i32) && (self.ld::<u64>(0x1801c1de8u64) != 0u64))) {
                 let _ = { let __t0 = ((((((0x3ci32).wrapping_div(((self.ld::<u32>(a5)) as i32)))) as u32)) as u64); self.HostObjCallback(0x7d000000u64, __t0, 0u64, 0u64, 0u32, 0u64) };
         }
@@ -20390,7 +20408,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0118_SfxObjStepToFacingPoint.cs
     pub fn SfxAllocVoices(&mut self, mut a1: u32, mut a2: u32) -> u64 {
-        if self.tracing { self.trace("SfxAllocVoices"); }
+        sfx_fn!(self, "SfxAllocVoices", a1, a2);
         let mut slots: u64 = 0x1803231a4u64;
         let mut result: i64 = 0i64;
         {
@@ -20452,7 +20470,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0118_SfxObjStepToFacingPoint.cs
     pub fn SfxQueryListObjPose(&mut self, mut a1: i32, mut a2: i64, mut a3: i64) -> i64 {
-        if self.tracing { self.trace("SfxQueryListObjPose"); }
+        sfx_fn!(self, "SfxQueryListObjPose", a1, a2, a3);
         let mut address: u32 = { let __a: u64 = pa((((self.ld::<i64>(0x180066c68u64)) as u64)), (3i32) as i64, 4); self.ld::<u32>(__a) };
         let mut obj: i64 = { let __a: u64 = (pa(pa(self.ResolveGlobalPsxAddress(address), ((8i64).wrapping_mul(((a1) as i64))) as i64, 1), (0x98i32) as i64, 1)); self.ld::<i64>(__a) };
         if ((a1 >= (((({ let __a: u64 = pa(self.ResolveGlobalPsxAddress(address), (0x27i32) as i64, 1); self.ld::<u8>(__a) }) as i8)) as i32))) {
@@ -20469,7 +20487,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0118_SfxObjStepToFacingPoint.cs
     pub fn SfxStartIdleTrack(&mut self) -> () {
-        if self.tracing { self.trace("SfxStartIdleTrack"); }
+        sfx_fn!(self, "SfxStartIdleTrack");
         if ((self.ld::<i32>(0x180323268u64) == 0i32)) {
                 return;
         }
@@ -20488,7 +20506,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0118_SfxObjStepToFacingPoint.cs
     pub fn SfxObjStepToFacingPointInterpolate(&mut self, mut step: i32, mut duration: i32, mut x0: i16, mut y0: i16, mut z0: i16, mut x1: i16, mut y1: i16, mut z1: i16) -> () {
-        if self.tracing { self.trace("SfxObjStepToFacingPointInterpolate"); }
+        sfx_fn!(self, "SfxObjStepToFacingPointInterpolate", step, duration, x0, y0, z0, x1, y1, z1);
         let mut t: i32 = ((((step).wrapping_add(1i32))).wrapping_shl((0xci32) as u32)).wrapping_div(duration);
         if ((t > 0x1000i32)) {
                 {  let __t0: i32 = 0x1000i32; t = __t0;  };
@@ -20505,7 +20523,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0119_SfxTrailSequenceHandler.cs
     pub fn SfxTrailSequenceHandler(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: u64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxTrailSequenceHandler"); }
+        sfx_fn!(self, "SfxTrailSequenceHandler", a1, a2, a3, a4, a5);
         let mut shape_SfxTrailSequenceHandler_a2: u64 = a2;
         let mut shape_SfxTrailSequenceHandler_a3: u64 = ((a3) as u64);
         if ((a1 == 0i32)) {
@@ -20595,7 +20613,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0119_SfxTrailSequenceHandler.cs
     pub fn SfxSpawnTrailEffect(&mut self, mut a1: u32, mut a2: i32, mut a3: u64, mut a4: u64) -> i64 {
-        if self.tracing { self.trace("SfxSpawnTrailEffect"); }
+        sfx_fn!(self, "SfxSpawnTrailEffect", a1, a2, a3, a4);
         {  let __t0: u32 = self.ld::<u32>(pa(a3, (0i32) as i64, 4)); { let __a = a4; let __v = __t0; self.st::<u32>(__a, __v); };  };
         { let __t1: u64 = ((a4).wrapping_add(4u64)); let __t2: u32 = self.ld::<u32>(pa(a3, (1i32) as i64, 4)); { let __a = __t1; let __v = __t2; self.st::<u32>(__a, __v); };  };
         let mut table: i64 = 0i64;
@@ -20653,7 +20671,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0119_SfxTrailSequenceHandler.cs
     pub fn SfxTrailAttachSubBlock(&mut self, mut slots: u64, mut index: i32, mut tableOffset: i32, mut field: i32) -> () {
-        if self.tracing { self.trace("SfxTrailAttachSubBlock"); }
+        sfx_fn!(self, "SfxTrailAttachSubBlock", slots, index, tableOffset, field);
         if ((self.ld::<i64>(pa(slots, (index) as i64, 8)) == 0i64)) {
                 return;
         }
@@ -20664,7 +20682,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0119_SfxTrailSequenceHandler.cs
     pub fn SfxTrailWriteSubBlocks(&mut self, mut slot: i64, mut first: i64) -> () {
-        if self.tracing { self.trace("SfxTrailWriteSubBlocks"); }
+        sfx_fn!(self, "SfxTrailWriteSubBlocks", slot, first);
         let mut firstAddress: u32 = ((self.PsxAddrMapperRegister(((0x180576a10u64) as i64), ((first) as u64))) as u32);
         { let __t1: u64 = (((({ let __t0 = self.ld::<u32>(((((slot).wrapping_add(0x18i64))) as u64)); self.PsxAddrToPtr(((0x180576a10u64) as i64), __t0) }).wrapping_add(0x1ci64))) as u64); let __t2: u32 = firstAddress; { let __a = __t1; let __v = __t2; self.st::<u32>(__a, __v); };  };
         let mut table: i64 = self.ld::<i64>(0x1803231e0u64);
@@ -20675,7 +20693,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0120_sub_18003A5F0.cs
     pub fn HostObjCmd1C(&mut self, mut a1: i64, mut a2: u32, mut a3: u32) -> i64 {
-        if self.tracing { self.trace("HostObjCmd1C"); }
+        sfx_fn!(self, "HostObjCmd1C", a1, a2, a3);
         let mut index: u32 = ((a1) as u32);
         let mut result: i64 = self.PsxGetContextQword(((a1) as i32));
         if ((((self.ld::<u8>(((((result).wrapping_add(0x10i64))) as u64))) as i32) != 0i32)) {
@@ -20691,7 +20709,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0120_sub_18003A5F0.cs
     pub fn MarkNoExtraObjects(&mut self) -> i64 {
-        if self.tracing { self.trace("MarkNoExtraObjects"); }
+        sfx_fn!(self, "MarkNoExtraObjects");
         let mut context: u64 = { let __t0 = self.ContextAddress(3i32); self.ResolveGlobalPsxAddress(__t0) };
         let mut result: i64 = ((self.ld::<u8>(0x180323195u64)) as i64);
         if ((((self.ld::<u8>(pa(context, (0x27i32) as i64, 1))) as i32) == 0i32)) {
@@ -20705,7 +20723,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0120_sub_18003A5F0.cs
     pub fn HostCmd71IfObj16Flag(&mut self) -> u64 {
-        if self.tracing { self.trace("HostCmd71IfObj16Flag"); }
+        sfx_fn!(self, "HostCmd71IfObj16Flag");
         let mut result: u64 = ((self.PsxGetContextQword(0x10i32)) as u64);
         if ((((self.ld::<u8>(pa(result, (0x10i32) as i64, 1))) as i32) != 0i32)) {
                 {  let __t0: u64 = self.ld::<u64>(0x1801c1de8u64); result = __t0;  };
@@ -20726,7 +20744,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxObjectStrikeSequence__body(&mut self, mut a1: i32, mut a2: u64, mut a3: u64, mut a4: u64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxObjectStrikeSequence"); }
+        sfx_fn!(self, "SfxObjectStrikeSequence", a1, a2, a3, a4, a5);
         let mut shape_SfxObjectStrikeSequence_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 0x30u32; { let __a = shape_SfxObjectStrikeSequence_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -20780,7 +20798,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0121_SfxObjectStrikeSequence.cs
     pub fn SfxObjectStrikeSequenceInit(&mut self, mut a2: u64, mut a3: u64, mut a5: u64) -> () {
-        if self.tracing { self.trace("SfxObjectStrikeSequenceInit"); }
+        sfx_fn!(self, "SfxObjectStrikeSequenceInit", a2, a3, a5);
         let mut shape_SfxObjectStrikeSequence_a5: u64 = a5;
         { let __t0: u64 = pa(a2, (1i32) as i64, 1); let __t1: u8 = 0u8; { let __a = __t0; let __v = __t1; self.st::<u8>(__a, __v); };  };
         { let __t2: u64 = (pa(a2, (6i32) as i64, 1)); let __t3: u16 = 0u16; { let __a = __t2; let __v = __t3; self.st::<u16>(__a, __v); };  };
@@ -20841,7 +20859,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxObjectStrikeSequenceWindUp__body(&mut self, mut a2: u64, mut frame: i32) -> i32 {
-        if self.tracing { self.trace("SfxObjectStrikeSequenceWindUp"); }
+        sfx_fn!(self, "SfxObjectStrikeSequenceWindUp", a2, frame);
         if (((((self.ld::<u8>(pa(a2, (3i32) as i64, 1))) as i32) != 0xffi32) && (((self.ld::<i16>(0x180323172u64)) as i32) != 0xedi32))) {
 let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
                 let mut target: u64 = __t0;
@@ -20864,7 +20882,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0121_SfxObjectStrikeSequence.cs
     pub fn SfxObjectStrikeSequenceHold(&mut self, mut a2: u64, mut a3: u64, mut frame: u64) -> bool {
-        if self.tracing { self.trace("SfxObjectStrikeSequenceHold"); }
+        sfx_fn!(self, "SfxObjectStrikeSequenceHold", a2, a3, frame);
         let mut slot: i64 = self.ld::<i64>((pa(a2, (0x28i32) as i64, 1)));
         if (((slot != 0i64) && (((self.ld::<u16>(((((slot).wrapping_add(0x30i64))) as u64))) as i32) == 0xffffi32))) {
                 { let __t0: u64 = (pa(a2, (0x28i32) as i64, 1)); let __t1: i64 = 0i64; { let __a = __t0; let __v = __t1; self.st::<i64>(__a, __v); };  };
@@ -20932,7 +20950,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0121_SfxObjectStrikeSequence.cs
     pub fn SfxObjectStrikeSequenceFade(&mut self, mut a2: u64, mut a3: u64, mut frame: i32) -> () {
-        if self.tracing { self.trace("SfxObjectStrikeSequenceFade"); }
+        sfx_fn!(self, "SfxObjectStrikeSequenceFade", a2, a3, frame);
         let mut step: i32 = (frame).wrapping_sub(9i32);
         if ((step < 0i32)) {
                 return;
@@ -21002,7 +21020,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxObjectStrikeSequenceRecover__body(&mut self, mut a2: u64, mut a3: u64, mut frame: i32) -> bool {
-        if self.tracing { self.trace("SfxObjectStrikeSequenceRecover"); }
+        sfx_fn!(self, "SfxObjectStrikeSequenceRecover", a2, a3, frame);
         if (((frame == 0i32) && (((self.ld::<u8>(pa(a2, (5i32) as i64, 1))) as i32) != 1i32))) {
                 { let __t1: u64 = (((({ let __t0 = self.ld::<u32>(pa(a3, (0xbi32) as i64, 4)); self.PsxAddrToPtr(((0x180576a10u64) as i64), __t0) }).wrapping_add(0x52i64))) as u64); let __t2: u8 = 0u8; { let __a = __t1; let __v = __t2; self.st::<u8>(__a, __v); };  };
                 let _ = { let __t3 = ((self.ld::<u8>(pa(a2, (2i32) as i64, 1))) as i64); self.HostObjCmd1C(__t3, 0u32, 1u32) };
@@ -21058,7 +21076,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0122_sub_18003B0D0.cs
     pub fn SfxOpMoveObjToPoint(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: u64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpMoveObjToPoint"); }
+        sfx_fn!(self, "SfxOpMoveObjToPoint", a1, a2, a3, a4, a5);
         let mut shape_SfxObjCallKindScriptHandler_a5: u64 = a5;
         let mut shape_SfxOpMoveObjToPoint_a3: u64 = ((a3) as u64);
         let mut state: u64 = ((a2) as u64);
@@ -21117,7 +21135,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0122_sub_18003B0D0.cs
     pub fn SfxOpStoreArgBytes(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpStoreArgBytes"); }
+        sfx_fn!(self, "SfxOpStoreArgBytes", a1, a2, a3, a4, a5);
         if ((a1 == 1i32)) {
                 {  let __t0: u8 = self.ld::<u8>(pa(a5, (0i32) as i64, 1)); { let __a = 0x180620b80u64; let __v = __t0; self.st::<u8>(__a, __v); };  };
                 {  let __t1: u8 = self.ld::<u8>(pa(a5, (4i32) as i64, 1)); { let __a = 0x180620b81u64; let __v = __t1; self.st::<u8>(__a, __v); };  };
@@ -21129,7 +21147,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0122_sub_18003B0D0.cs
     pub fn SfxOpCopyVarToEntry(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpCopyVarToEntry"); }
+        sfx_fn!(self, "SfxOpCopyVarToEntry", a1, a2, a3, a4, a5);
         if ((a1 == 1i32)) {
                 let mut table: u64 = 0x1802228d0u64;
                 let mut offset: i64 = (({ let __a: u64 = pa((table), (self.ld::<i32>(pa(a5, (0i32) as i64, 4))) as i64, 4); self.ld::<i32>(__a) }) as i64);
@@ -21156,7 +21174,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxObjectEffectHandler__body(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxObjectEffectHandler"); }
+        sfx_fn!(self, "SfxObjectEffectHandler", a1, a2, a3, a4, a5);
         let mut state2: u64 = ((a2) as u64);
         let mut shape_SfxObjectEffectHandler_a3: u64 = ((a3) as u64);
         if ((a1 == 0i32)) {
@@ -21281,7 +21299,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0123_SfxObjectEffectHandler.cs
     pub fn SfxObjectEffectHandlerBindSprite(&mut self, mut state: u64, mut spriteTable: u64, mut first: i64, mut second: i32, mut byteOffset: i32) -> () {
-        if self.tracing { self.trace("SfxObjectEffectHandlerBindSprite"); }
+        sfx_fn!(self, "SfxObjectEffectHandlerBindSprite", state, spriteTable, first, second, byteOffset);
         let mut state2: u64 = state;
         let mut sprite: i64 = ((((self.ld::<u8>(pa((0x180620b84u64), (1i32) as i64, 1))) as i8)) as i64);
         { let __t0: u64 = (state2).wrapping_add(12); let __t1: u16 = (((((first) as i16))) as u16); { let __a = __t0; let __v = __t1; self.st::<u16>(__a, __v); };  };
@@ -21295,7 +21313,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0123_SfxObjectEffectHandler.cs
     pub fn SfxObjectEffectHandlerSpawnTrail(&mut self, mut state: u64, mut a2: i64, mut target: Sp) -> bool {
-        if self.tracing { self.trace("SfxObjectEffectHandlerSpawnTrail"); }
+        sfx_fn!(self, "SfxObjectEffectHandlerSpawnTrail", state, a2, target);
         let mut targetAddress: u64 = (target).0;
         let mut state2: u64 = state;
         let mut objectId: u8 = self.ld::<u8>(pa(state, (1i32) as i64, 1));
@@ -21359,7 +21377,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0124_sub_18003BD10.cs
     pub fn SfxOpObjMessage(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpObjMessage"); }
+        sfx_fn!(self, "SfxOpObjMessage", a1, a2, a3, a4, a5);
         if ((a1 != 1i32)) {
                 return 1i64;
         }
@@ -21389,7 +21407,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0124_sub_18003BD10.cs
     pub fn SfxOpPushVariantId(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpPushVariantId"); }
+        sfx_fn!(self, "SfxOpPushVariantId", a1, a2, a3, a4, a5);
         if ((a1 == 1i32)) {
                 let mut value: u32 = self.ld::<u32>(pa(a5, (0i32) as i64, 4));
                 if ((value == 0xffu32)) {
@@ -21409,7 +21427,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0124_sub_18003BD10.cs
     pub fn SfxOpStartTrackBlock(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpStartTrackBlock"); }
+        sfx_fn!(self, "SfxOpStartTrackBlock", a1, a2, a3, a4, a5);
         let mut shape_SfxOpStartTrackBlock_a4: u64 = ((a4) as u64);
         if ((a1 != 1i32)) {
                 return 1i64;
@@ -21456,7 +21474,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0124_sub_18003BD10.cs
     pub fn SfxOpHostLevelFade(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: u64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpHostLevelFade"); }
+        sfx_fn!(self, "SfxOpHostLevelFade", a1, a2, a3, a4, a5);
         let mut shape_SfxOpHostLevelFade_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 8u32; { let __a = shape_SfxOpHostLevelFade_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -21504,7 +21522,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0124_sub_18003BD10.cs
     pub fn SfxOpMotionFade(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: u64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpMotionFade"); }
+        sfx_fn!(self, "SfxOpMotionFade", a1, a2, a3, a4, a5);
         let mut shape_SfxOpMotionFade_a2: u64 = ((a2) as u64);
         if ((a1 == 0i32)) {
                 {  let __t0: i32 = 0xci32; { let __a = a5; let __v = __t0; self.st::<i32>(__a, __v); };  };
@@ -21536,7 +21554,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0124_sub_18003BD10.cs
     pub fn SfxOpVoicePlay(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpVoicePlay"); }
+        sfx_fn!(self, "SfxOpVoicePlay", a1, a2, a3, a4, a5);
         if ((a1 == 1i32)) {
                 let mut parameter: u32 = (if ((self.ld::<i32>(pa(a5, (1i32) as i64, 4)) != 0xffi32)) { ((self.ld::<i32>(pa(a5, (1i32) as i64, 4))) as u32) } else { 0xffffffffu32 });
                 let _ = { let __t0 = self.ld::<i32>(pa(a5, (0i32) as i64, 4)); let __t1 = ((self.ld::<i16>(((((a4).wrapping_add(8i64))) as u64))) as u32); self.SfxVoicePlay(__t0, __t1, parameter) };
@@ -21548,7 +21566,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0124_sub_18003BD10.cs
     pub fn SfxOpScreenTilesFade(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: u64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpScreenTilesFade"); }
+        sfx_fn!(self, "SfxOpScreenTilesFade", a1, a2, a3, a4, a5);
         if ((a1 == 0i32)) {
                 {  let __t0: i32 = 0xci32; { let __a = a5; let __v = __t0; self.st::<i32>(__a, __v); };  };
                 return 0i64;
@@ -21591,7 +21609,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0125_PsxTaskScriptHandler.cs
     pub fn PsxTaskScriptHandler(&mut self, mut a1: i64, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: i64) -> i64 {
-        if self.tracing { self.trace("PsxTaskScriptHandler"); }
+        sfx_fn!(self, "PsxTaskScriptHandler", a1, a2, a3, a4, a5);
         return { let __t0 = ((self.ld::<u32>(((((a4) as u64))).wrapping_add(20))) as i32); self.PsxCallScriptEntry(a1, __t0, ((a1) as i32), a2, a3, a4, a5) };
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -21599,7 +21617,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn InitMapperTable(&mut self) -> i64 {
-        if self.tracing { self.trace("InitMapperTable"); }
+        sfx_fn!(self, "InitMapperTable");
         let mut slot: u64 = (0x180576a10u64);
         let mut end: u64 = 0x1805789d0u64;
         'l0: loop {
@@ -21618,7 +21636,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn InitE7Packet(&mut self, mut a1: i64, mut a2: u64, mut a3: i16, mut a4: i16) -> i64 {
-        if self.tracing { self.trace("InitE7Packet"); }
+        sfx_fn!(self, "InitE7Packet", a1, a2, a3, a4);
         let mut psgModel: u64 = ((a1) as u64);
         let mut packet: u64 = ((a1) as u64);
         { let __t0: u64 = pa(packet, (3i32) as i64, 1); let __t1: u8 = 5u8; { let __a = __t0; let __v = __t1; self.st::<u8>(__a, __v); };  };
@@ -21633,7 +21651,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn PsxRcos(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("PsxRcos"); }
+        sfx_fn!(self, "PsxRcos", a1);
         return ((((cvttsd2si((((((((a1) as f64) / f64::from_bits(0x40b000cccccccccdu64)) * f64::from_bits(0x4000000000000000u64)) * f64::from_bits(0x400921fb54442d18u64))).cos() * f64::from_bits(0x40b000cccccccccdu64)))) as u32)) as i64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -21641,7 +21659,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn PsxRsin(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("PsxRsin"); }
+        sfx_fn!(self, "PsxRsin", a1);
         return ((((cvttsd2si((((((((a1) as f64) / f64::from_bits(0x40b000cccccccccdu64)) * f64::from_bits(0x4000000000000000u64)) * f64::from_bits(0x400921fb54442d18u64))).sin() * f64::from_bits(0x40b000cccccccccdu64)))) as u32)) as i64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -21649,7 +21667,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn PsxRatan2(&mut self, mut a1: i32, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("PsxRatan2"); }
+        sfx_fn!(self, "PsxRatan2", a1, a2);
         return ((((((0x400i32).wrapping_sub(cvttsd2si((((-(((a2) as f64)).atan2(((a1) as f64))) / f64::from_bits(0x401921fb54442d18u64)) * f64::from_bits(0xc0b0000000000000u64)))))) as u32)) as i64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -21657,7 +21675,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn GteSetRotMatrix(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("GteSetRotMatrix"); }
+        sfx_fn!(self, "GteSetRotMatrix", a1);
         let mut shape_GteSetRotMatrix_a1: u64 = ((a1) as u64);
         let mut m: u64 = ((a1) as u64);
         {  let __t0: i32 = self.ld::<i32>(pa(m, (0i32) as i64, 4)); { let __a = 0x180211f40u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
@@ -21673,7 +21691,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn GteSetTransMatrix(&mut self, mut a1: u64) -> i64 {
-        if self.tracing { self.trace("GteSetTransMatrix"); }
+        sfx_fn!(self, "GteSetTransMatrix", a1);
         {  let __t0: i32 = ((self.ld::<u32>(pa(a1, (5i32) as i64, 4))) as i32); { let __a = 0x180211f54u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i32 = ((self.ld::<u32>(pa(a1, (6i32) as i64, 4))) as i32); { let __a = 0x180211f58u64; let __v = __t1; self.st::<i32>(__a, __v); };  };
         {  let __t2: i32 = ((self.ld::<u32>(pa(a1, (7i32) as i64, 4))) as i32); { let __a = 0x180211f5cu64; let __v = __t2; self.st::<i32>(__a, __v); };  };
@@ -21684,7 +21702,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn PsxSquareRoot0(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("PsxSquareRoot0"); }
+        sfx_fn!(self, "PsxSquareRoot0", a1);
         return ((((cvttsd2si((((a1) as f64)).sqrt())) as u32)) as i64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -21692,7 +21710,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn MipsDecodeRs(&mut self, mut a1: i64, mut a2: u32) -> i64 {
-        if self.tracing { self.trace("MipsDecodeRs"); }
+        sfx_fn!(self, "MipsDecodeRs", a1, a2);
         return (((((a2).wrapping_shr((0x15i32) as u32)) & 0x1fu32)) as i64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -21700,7 +21718,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn MipsDecodeRt(&mut self, mut a1: i64, mut a2: u32) -> i64 {
-        if self.tracing { self.trace("MipsDecodeRt"); }
+        sfx_fn!(self, "MipsDecodeRt", a1, a2);
         return (((((a2).wrapping_shr((0x10i32) as u32)) & 0x1fu32)) as i64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -21708,7 +21726,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn MipsDecodeRd(&mut self, mut a1: i64, mut a2: u16) -> i64 {
-        if self.tracing { self.trace("MipsDecodeRd"); }
+        sfx_fn!(self, "MipsDecodeRd", a1, a2);
         return (((((((a2) as i32)).wrapping_shr((0xbi32) as u32)) & 0x1fi32)) as i64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -21716,7 +21734,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn MipsDecodeShamt(&mut self, mut a1: i64, mut a2: u32) -> i64 {
-        if self.tracing { self.trace("MipsDecodeShamt"); }
+        sfx_fn!(self, "MipsDecodeShamt", a1, a2);
         return (((((a2).wrapping_shr((6i32) as u32)) & 0x1fu32)) as i64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -21724,7 +21742,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn MipsDecodeCode20(&mut self, mut a1: i64, mut a2: u32) -> i64 {
-        if self.tracing { self.trace("MipsDecodeCode20"); }
+        sfx_fn!(self, "MipsDecodeCode20", a1, a2);
         return (((((a2).wrapping_shr((6i32) as u32)) & 0xfffffu32)) as i64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -21732,7 +21750,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn MipsDecodeSimm16(&mut self, mut a1: i64, mut a2: u16) -> i64 {
-        if self.tracing { self.trace("MipsDecodeSimm16"); }
+        sfx_fn!(self, "MipsDecodeSimm16", a1, a2);
         return ((((((((a2) as i16)) as i32)) as u32)) as i64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -21740,7 +21758,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn MipsDecodeImm16(&mut self, mut a1: i64, mut a2: u16) -> i64 {
-        if self.tracing { self.trace("MipsDecodeImm16"); }
+        sfx_fn!(self, "MipsDecodeImm16", a1, a2);
         return ((a2) as i64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -21748,7 +21766,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn MipsDecodeImm25(&mut self, mut a1: i64, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("MipsDecodeImm25"); }
+        sfx_fn!(self, "MipsDecodeImm25", a1, a2);
         return (((a2 & 0x1ffffffi32)) as i64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -21756,7 +21774,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn MipsBranchTarget(&mut self, mut a1: i32, mut a2: u16) -> i64 {
-        if self.tracing { self.trace("MipsBranchTarget"); }
+        sfx_fn!(self, "MipsBranchTarget", a1, a2);
         return ((((((a1).wrapping_add((4i32).wrapping_mul(((((((a2) as i16)) as i32)).wrapping_add(1i32)))))) as u32)) as i64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -21764,7 +21782,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn ResetSummonSlot(&mut self) -> i64 {
-        if self.tracing { self.trace("ResetSummonSlot"); }
+        sfx_fn!(self, "ResetSummonSlot");
         {  let __t0: i32 = 0i32; { let __a = 0x180220880u64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         {  let __t1: i64 = 0i64; { let __a = 0x180220830u64; let __v = __t1; self.st::<i64>(__a, __v); };  };
         return 0i64;
@@ -21774,7 +21792,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0154_InitE7Packet.cs
     pub fn nullsub_1(&mut self) -> () {
-        if self.tracing { self.trace("nullsub_1"); }
+        sfx_fn!(self, "nullsub_1");
     }
 
     // u0155_LerpObj16PosStep.cs
@@ -21785,7 +21803,7 @@ let __t43: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn LerpObjPosStep__body(&mut self, mut a1: i64, mut a2: u64, mut a3: i32, mut a4: i32, mut a5: i32, mut a6: u64) -> i64 {
-        if self.tracing { self.trace("LerpObjPosStep"); }
+        sfx_fn!(self, "LerpObjPosStep", a1, a2, a3, a4, a5, a6);
         if ((a3 == 1i32)) {
                 let _ = self.HostQueryObjPositionById(((a1) as i32), ((a6) as i64));
         }
@@ -21806,7 +21824,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn LerpObj16PosStep__body(&mut self, mut a1: i64, mut a2: u64, mut a3: i32, mut a4: i32, mut a5: u64, mut a6: i32) -> i64 {
-        if self.tracing { self.trace("LerpObj16PosStep"); }
+        sfx_fn!(self, "LerpObj16PosStep", a1, a2, a3, a4, a5, a6);
         let mut steps: i32 = (if ((a4 != 0i32)) { a4 } else { 1i32 });
         if ((a3 == 0i32)) {
                 if ((a6 == 0i32)) {
@@ -21834,7 +21852,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0156_StoreBytePairA.cs
     pub fn StoreBytePairA(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("StoreBytePairA"); }
+        sfx_fn!(self, "StoreBytePairA", a1, a2, a3, a4, a5);
         if ((a1 == 1i32)) {
                 {  let __t0: u8 = self.ld::<u8>(pa(a5, (0i32) as i64, 1)); { let __a = 0x180578e00u64; let __v = __t0; self.st::<u8>(__a, __v); };  };
                 {  let __t1: u8 = self.ld::<u8>(pa(a5, (4i32) as i64, 1)); { let __a = 0x180578e01u64; let __v = __t1; self.st::<u8>(__a, __v); };  };
@@ -21846,7 +21864,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0156_StoreBytePairA.cs
     pub fn StoreBytePairB(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("StoreBytePairB"); }
+        sfx_fn!(self, "StoreBytePairB", a1, a2, a3, a4, a5);
         if ((a1 == 1i32)) {
                 {  let __t0: u8 = self.ld::<u8>(pa(a5, (0i32) as i64, 1)); { let __a = 0x180578e02u64; let __v = __t0; self.st::<u8>(__a, __v); };  };
                 {  let __t1: u8 = self.ld::<u8>(pa(a5, (4i32) as i64, 1)); { let __a = 0x180578e03u64; let __v = __t1; self.st::<u8>(__a, __v); };  };
@@ -21858,7 +21876,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn HostObjCmd1EIfFlag(&mut self, mut a1: i64) -> i64 {
-        if self.tracing { self.trace("HostObjCmd1EIfFlag"); }
+        sfx_fn!(self, "HostObjCmd1EIfFlag", a1);
         return self.HostObjCmd1EIfFlagCommand(((a1) as u32), 0x1e000000u32, ((((a1) as u32)) as u64), 0u64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -21866,7 +21884,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn SfxObjCmd1EHandler(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxObjCmd1EHandler"); }
+        sfx_fn!(self, "SfxObjCmd1EHandler", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 4u32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -21889,7 +21907,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn HostObjCmd1FIfFlag(&mut self, mut a1: i64, mut a2: u32, mut a3: u32) -> u64 {
-        if self.tracing { self.trace("HostObjCmd1FIfFlag"); }
+        sfx_fn!(self, "HostObjCmd1FIfFlag", a1, a2, a3);
         let mut index: u32 = ((a1) as u32);
         let mut obj: i64 = self.PsxGetContextQword(((index) as i32));
         let mut result: u64 = ((self.PsxGetContextQword((if ((index == 0xffu32)) { 0i32 } else { ((index) as i32) }))) as u64);
@@ -21907,7 +21925,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn SfxObjCmd1FHandler(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxObjCmd1FHandler"); }
+        sfx_fn!(self, "SfxObjCmd1FHandler", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         let mut shape_SfxObjCmd1FHandler_a2: u64 = a2;
         if ((a1 == 0i32)) {
@@ -21932,7 +21950,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn HostObjCmd1DSelect(&mut self, mut a1: u64) -> i64 {
-        if self.tracing { self.trace("HostObjCmd1DSelect"); }
+        sfx_fn!(self, "HostObjCmd1DSelect", a1);
         let mut obj: i64 = { let __t0 = ((self.ld::<u8>(a1)) as i32); self.PsxGetContextQword(__t0) };
         let mut value: u64 = 0u64;
         if ((((self.ld::<u8>(pa(a1, (1i32) as i64, 1))) as i32) == 0i32)) {
@@ -21954,7 +21972,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn SfxObjCmd1DHandler(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxObjCmd1DHandler"); }
+        sfx_fn!(self, "SfxObjCmd1DHandler", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 4u32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -21972,7 +21990,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn SfxObjCmd0CHandler(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxObjCmd0CHandler"); }
+        sfx_fn!(self, "SfxObjCmd0CHandler", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 4u32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -21991,7 +22009,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn SfxWaitObjCmd09(&mut self, mut a1: u64, mut a2: i64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxWaitObjCmd09"); }
+        sfx_fn!(self, "SfxWaitObjCmd09", a1, a2, a3);
         let mut state3: u64 = a1;
         let mut frame: i32 = self.ld::<i32>(a3);
         if ((frame == 0i32)) {
@@ -22009,7 +22027,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn SfxWaitObjCmd09Handler(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxWaitObjCmd09Handler"); }
+        sfx_fn!(self, "SfxWaitObjCmd09Handler", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 8u32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -22028,7 +22046,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn SfxWaitObjCmd09Offset(&mut self, mut a1: u64, mut a2: i64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxWaitObjCmd09Offset"); }
+        sfx_fn!(self, "SfxWaitObjCmd09Offset", a1, a2, a3);
         let mut frame: i32 = self.ld::<i32>(a3);
         if ((frame == 0i32)) {
                 let _ = { let __t0 = ((self.ld::<u8>(pa(a1, (0i32) as i64, 1))) as i64); let __t1 = self.ld::<u8>(pa(a1, (1i32) as i64, 1)); self.HostObjCmd0CIfFlag(__t0, __t1) };
@@ -22046,7 +22064,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn SfxWaitObjCmd09OffsetHandler(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxWaitObjCmd09OffsetHandler"); }
+        sfx_fn!(self, "SfxWaitObjCmd09OffsetHandler", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 8u32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -22066,7 +22084,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn SfxWaitObjCmd0C17(&mut self, mut a1: u64, mut a2: i64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxWaitObjCmd0C17"); }
+        sfx_fn!(self, "SfxWaitObjCmd0C17", a1, a2, a3);
         let mut state3: u64 = a1;
         let mut frame: i32 = self.ld::<i32>(a3);
         if ((frame == 0i32)) {
@@ -22084,7 +22102,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn SfxWaitObjCmd0C17Handler(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxWaitObjCmd0C17Handler"); }
+        sfx_fn!(self, "SfxWaitObjCmd0C17Handler", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 8u32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -22103,7 +22121,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn SfxWaitObjCmd0C17Offset(&mut self, mut a1: u64, mut a2: i64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxWaitObjCmd0C17Offset"); }
+        sfx_fn!(self, "SfxWaitObjCmd0C17Offset", a1, a2, a3);
         let mut shape_SfxWaitObjCmd0C17Offset_a1: u64 = a1;
         let mut frame: i32 = self.ld::<i32>(a3);
         if ((frame == 0i32)) {
@@ -22122,7 +22140,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn SfxWaitObjCmd0C17OffsetHandler(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxWaitObjCmd0C17OffsetHandler"); }
+        sfx_fn!(self, "SfxWaitObjCmd0C17OffsetHandler", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 8u32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -22142,7 +22160,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn SfxWaitObjCmd0C19(&mut self, mut a1: u64, mut a2: i64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxWaitObjCmd0C19"); }
+        sfx_fn!(self, "SfxWaitObjCmd0C19", a1, a2, a3);
         let mut state3: u64 = a1;
         let mut frame: i32 = self.ld::<i32>(a3);
         let mut gate: u8 = self.ld::<u8>(pa(a1, (1i32) as i64, 1));
@@ -22163,7 +22181,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn SfxWaitObjCmd0C19Handler(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxWaitObjCmd0C19Handler"); }
+        sfx_fn!(self, "SfxWaitObjCmd0C19Handler", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 8u32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -22182,7 +22200,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn SfxObjResetHandler(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxObjResetHandler"); }
+        sfx_fn!(self, "SfxObjResetHandler", a1, a2, a3, a4, a5);
         let mut shape_SfxObjCallKindScriptHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 8u32; { let __a = shape_SfxObjCallKindScriptHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -22200,7 +22218,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn HostObjCmd21IfFlag(&mut self, mut a1: i64, mut a2: u32, mut a3: u32) -> i64 {
-        if self.tracing { self.trace("HostObjCmd21IfFlag"); }
+        sfx_fn!(self, "HostObjCmd21IfFlag", a1, a2, a3);
         return { let __t0 = ((((self.ld::<i32>(0x1803678e8u64)) as u32)) as u64); self.HostObjCmd1EIfFlagCommand(a2, 0x21000000u32, ((a3) as u64), __t0) };
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -22208,7 +22226,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn SfxObjCmd21Handler(&mut self, mut a1: i64, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxObjCmd21Handler"); }
+        sfx_fn!(self, "SfxObjCmd21Handler", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((((a1) as u32) == 0u32)) {
                 {  let __t0: u32 = 4u32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -22227,7 +22245,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0157_SfxObjResetHandler.cs
     pub fn HostObjCmd1EIfFlagCommand(&mut self, mut index: u32, mut command: u32, mut a: u64, mut b: u64) -> i64 {
-        if self.tracing { self.trace("HostObjCmd1EIfFlagCommand"); }
+        sfx_fn!(self, "HostObjCmd1EIfFlagCommand", index, command, a, b);
         let mut result: i64 = self.PsxGetContextQword((if ((index == 0xffu32)) { 0i32 } else { ((index) as i32) }));
         if ((((self.ld::<u8>(((((result).wrapping_add(0x10i64))) as u64))) as i32) != 0i32)) {
                 {  let __t0: i64 = self.PsxGetContextQword(((index) as i32)); result = __t0;  };
@@ -22242,7 +22260,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0158_SfxOpCtx16Advance.cs
     pub fn SfxOpCmd09WaitStep(&mut self, mut a1: u64, mut a2: i64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpCmd09WaitStep"); }
+        sfx_fn!(self, "SfxOpCmd09WaitStep", a1, a2, a3);
         let mut state3: u64 = a1;
         let mut frame: i32 = self.ld::<i32>(a3);
         if ((frame == 0i32)) {
@@ -22260,7 +22278,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0158_SfxOpCtx16Advance.cs
     pub fn SfxOpCmd09Wait(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpCmd09Wait"); }
+        sfx_fn!(self, "SfxOpCmd09Wait", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 8u32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -22279,7 +22297,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0158_SfxOpCtx16Advance.cs
     pub fn SfxOpHostCmd0D(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpHostCmd0D"); }
+        sfx_fn!(self, "SfxOpHostCmd0D", a1, a2, a3, a4, a5);
         let mut shape_SfxObjCallKindScriptHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 4u32; { let __a = shape_SfxObjCallKindScriptHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -22303,7 +22321,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxOpMoveObjToObjStep__body(&mut self, mut a1: u64, mut a2: i64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpMoveObjToObjStep"); }
+        sfx_fn!(self, "SfxOpMoveObjToObjStep", a1, a2, a3);
         let mut frame: i32 = self.ld::<i32>(a3);
         let mut flagIndex: i32 = (if ((((self.ld::<u8>(pa(a1, (1i32) as i64, 1))) as i32) == 0xffi32)) { 0i32 } else { ((self.ld::<u8>(pa(a1, (1i32) as i64, 1))) as i32) });
         if (((({ let __a: u64 = ((((self.PsxGetContextQword(flagIndex)).wrapping_add(0x10i64))) as u64); self.ld::<u8>(__a) }) as i32) != 0i32)) {
@@ -22343,7 +22361,7 @@ let __t2: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0158_SfxOpCtx16Advance.cs
     pub fn SfxOpMoveObjToObj(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpMoveObjToObj"); }
+        sfx_fn!(self, "SfxOpMoveObjToObj", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 0x18u32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -22374,7 +22392,7 @@ let __t2: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxOpMoveObjToQueryPosStep__body(&mut self, mut a1: u64, mut a2: i64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpMoveObjToQueryPosStep"); }
+        sfx_fn!(self, "SfxOpMoveObjToQueryPosStep", a1, a2, a3);
         let mut state3: u64 = a1;
         let mut frame: i32 = self.ld::<i32>(a3);
 let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
@@ -22404,7 +22422,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0158_SfxOpCtx16Advance.cs
     pub fn SfxOpMoveObjToQueryPos(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpMoveObjToQueryPos"); }
+        sfx_fn!(self, "SfxOpMoveObjToQueryPos", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 0x10u32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -22429,7 +22447,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxOpMoveCtx16ToObjStep__body(&mut self, mut a1: u64, mut a2: i64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpMoveCtx16ToObjStep"); }
+        sfx_fn!(self, "SfxOpMoveCtx16ToObjStep", a1, a2, a3);
         let mut frame: i32 = self.ld::<i32>(a3);
         if ((frame == 0i32)) {
 let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
@@ -22464,7 +22482,7 @@ let __t2: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0158_SfxOpCtx16Advance.cs
     pub fn SfxOpMoveCtx16ToObj(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpMoveCtx16ToObj"); }
+        sfx_fn!(self, "SfxOpMoveCtx16ToObj", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 0x1cu32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -22502,7 +22520,7 @@ let __t2: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxOpCtx16AdvanceStep__body(&mut self, mut a1: u64, mut a2: i64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpCtx16AdvanceStep"); }
+        sfx_fn!(self, "SfxOpCtx16AdvanceStep", a1, a2, a3);
         let mut frame: i32 = self.ld::<i32>(a3);
         if ((frame == 0i32)) {
 let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
@@ -22528,7 +22546,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0158_SfxOpCtx16Advance.cs
     pub fn SfxOpCtx16Advance(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpCtx16Advance"); }
+        sfx_fn!(self, "SfxOpCtx16Advance", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 0x1cu32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -22560,7 +22578,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0158_SfxOpCtx16Advance.cs
     pub fn SfxOpCtx16ToQueryPosStep(&mut self, mut a1: u64, mut a2: i64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpCtx16ToQueryPosStep"); }
+        sfx_fn!(self, "SfxOpCtx16ToQueryPosStep", a1, a2, a3);
         let mut frame: i32 = self.ld::<i32>(a3);
         if ((frame == 0i32)) {
                 let _ = { let __t0 = ((self.ld::<u8>(a1)) as i32); self.HostGetObjectPositionById(__t0, (((pa(a1, (0x10i32) as i64, 1))) as i64)) };
@@ -22580,7 +22598,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0158_SfxOpCtx16Advance.cs
     pub fn SfxOpCtx16ToQueryPos(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpCtx16ToQueryPos"); }
+        sfx_fn!(self, "SfxOpCtx16ToQueryPos", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 0x18u32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -22616,7 +22634,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxOpMoveObjToAnchorStep__body(&mut self, mut a1: u64, mut a2: i64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpMoveObjToAnchorStep"); }
+        sfx_fn!(self, "SfxOpMoveObjToAnchorStep", a1, a2, a3);
         let mut state3: u64 = a1;
         let mut frame: i32 = self.ld::<i32>(a3);
 let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
@@ -22654,7 +22672,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0159_SfxOpCtx16BlendNearObj.cs
     pub fn SfxOpMoveObjToAnchor(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpMoveObjToAnchor"); }
+        sfx_fn!(self, "SfxOpMoveObjToAnchor", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         let mut state3: u64 = ((a2) as u64);
         if ((a1 == 0i32)) {
@@ -22682,7 +22700,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxOpCtx16BlendNearObjStep__body(&mut self, mut a1: u64, mut a2: i64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpCtx16BlendNearObjStep"); }
+        sfx_fn!(self, "SfxOpCtx16BlendNearObjStep", a1, a2, a3);
         let mut frame: i32 = self.ld::<i32>(a3);
         if ((frame == 0i32)) {
 let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
@@ -22711,7 +22729,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0159_SfxOpCtx16BlendNearObj.cs
     pub fn SfxOpCtx16BlendNearObj(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpCtx16BlendNearObj"); }
+        sfx_fn!(self, "SfxOpCtx16BlendNearObj", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 0x1cu32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -22750,7 +22768,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxOpCtx16MoveNearObjStep__body(&mut self, mut a1: u64, mut a2: i64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpCtx16MoveNearObjStep"); }
+        sfx_fn!(self, "SfxOpCtx16MoveNearObjStep", a1, a2, a3);
         let mut frame: i32 = self.ld::<i32>(a3);
         if ((frame == 0i32)) {
 let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
@@ -22774,7 +22792,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0159_SfxOpCtx16BlendNearObj.cs
     pub fn SfxOpCtx16MoveNearObj(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpCtx16MoveNearObj"); }
+        sfx_fn!(self, "SfxOpCtx16MoveNearObj", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 0x1cu32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -22811,7 +22829,7 @@ let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxOpTurnTowardsStep__body(&mut self, mut a1: u64, mut a2: i64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxOpTurnTowardsStep"); }
+        sfx_fn!(self, "SfxOpTurnTowardsStep", a1, a2, a3);
         let mut scratch2: u64 = a1;
         let mut frame: i32 = self.ld::<i32>(a3);
 let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
@@ -22868,7 +22886,7 @@ let __t8: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxOpCtx16BlendNearObjAimTarget__body(&mut self, mut a1: u64, mut from: Sp) -> () {
-        if self.tracing { self.trace("SfxOpCtx16BlendNearObjAimTarget"); }
+        sfx_fn!(self, "SfxOpCtx16BlendNearObjAimTarget", a1, from);
         let mut fromAddress: u64 = (from).0;
 let __t0: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         let mut aim: Sp = Sp(__t0, (4i32 as i64) as i32);
@@ -22884,7 +22902,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0159_SfxOpCtx16BlendNearObj.cs
     pub fn SfxOpCtx16BlendNearObjAnchor(&mut self, mut a2: i64, mut target: Sp) -> () {
-        if self.tracing { self.trace("SfxOpCtx16BlendNearObjAnchor"); }
+        sfx_fn!(self, "SfxOpCtx16BlendNearObjAnchor", a2, target);
         let mut record: u64 = (({ let __t0 = self.ld::<u32>(((((a2).wrapping_add(0xci64))) as u64)); self.PsxAddrToPtr(((0x180576a10u64) as i64), __t0) }) as u64);
         { let __t1: u64 = pa((target).0, (0i32) as i64, 2); let __t2: i16 = self.ld::<i16>(pa(record, (0x1ci32) as i64, 2)); { let __a = __t1; let __v = __t2; self.st::<i16>(__a, __v); };  };
         { let __t3: u64 = pa((target).0, (1i32) as i64, 2); let __t4: i16 = self.ld::<i16>(pa(record, (0x1di32) as i64, 2)); { let __a = __t3; let __v = __t4; self.st::<i16>(__a, __v); };  };
@@ -22893,7 +22911,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0159_SfxOpCtx16BlendNearObj.cs
     pub fn SfxOpCtx16BlendNearObjTurnTarget(&mut self, mut a1: u64, mut a2: i64, mut target: Sp) -> () {
-        if self.tracing { self.trace("SfxOpCtx16BlendNearObjTurnTarget"); }
+        sfx_fn!(self, "SfxOpCtx16BlendNearObjTurnTarget", a1, a2, target);
         let mut targetAddress: u64 = (target).0;
         if ((((self.ld::<u8>(pa(a1, (1i32) as i64, 1))) as i32) == 0xffi32)) {
                 self.SfxOpCtx16BlendNearObjAnchor(a2, target);
@@ -22904,7 +22922,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0160_SfxObjPairTaskHandler.cs
     pub fn SfxObjPairTaskHandler(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxObjPairTaskHandler"); }
+        sfx_fn!(self, "SfxObjPairTaskHandler", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         let mut scratch2: u64 = ((a2) as u64);
         if ((a1 == 0i32)) {
@@ -22942,7 +22960,7 @@ let __t1: u64 = self.salloc(((4i32 as i64) * 2) as usize);
         __r
     }
     fn SfxObjRotateStep__body(&mut self, mut a1: u64, mut a2: i64, mut a3: u64) -> i64 {
-        if self.tracing { self.trace("SfxObjRotateStep"); }
+        sfx_fn!(self, "SfxObjRotateStep", a1, a2, a3);
         let mut scratch: u64 = a1;
         let mut frame: i32 = self.ld::<i32>(a3);
         let mut obj: i64 = { let __t0 = ((self.ld::<u8>(a1)) as i32); self.PsxGetContextQword(__t0) };
@@ -22986,7 +23004,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0160_SfxObjPairTaskHandler.cs
     pub fn SfxObjRotateHandler(&mut self, mut a1: i32, mut a2: i64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxObjRotateHandler"); }
+        sfx_fn!(self, "SfxObjRotateHandler", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         let mut shape_SfxObjRotateStep_a1: u64 = ((a2) as u64);
         if ((a1 == 0i32)) {
@@ -23015,7 +23033,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0160_SfxObjPairTaskHandler.cs
     pub fn SfxObjSetFacingHandler(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxObjSetFacingHandler"); }
+        sfx_fn!(self, "SfxObjSetFacingHandler", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 4u32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -23035,7 +23053,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0160_SfxObjPairTaskHandler.cs
     pub fn ObjFlagsMatch(&mut self, mut a1: i64, mut a2: u32) -> i64 {
-        if self.tracing { self.trace("ObjFlagsMatch"); }
+        sfx_fn!(self, "ObjFlagsMatch", a1, a2);
         let mut first: u32 = ((a1) as u32);
         let mut flag: u8 = { let __a: u64 = ((((self.PsxGetContextQword((if ((first == 0xffu32)) { 0i32 } else { ((first) as i32) }))).wrapping_add(0x10i64))) as u64); self.ld::<u8>(__a) };
         return (((if ((((flag) as i32) == (({ let __a: u64 = ((((self.PsxGetContextQword((if ((a2 == 0xffu32)) { 0i32 } else { ((a2) as i32) }))).wrapping_add(0x10i64))) as u64); self.ld::<u8>(__a) }) as i32))) { 1i32 } else { 0i32 })) as i64);
@@ -23045,7 +23063,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0160_SfxObjPairTaskHandler.cs
     pub fn SfxObjAnimWaitHandler(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: u64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxObjAnimWaitHandler"); }
+        sfx_fn!(self, "SfxObjAnimWaitHandler", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 4u32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -23076,7 +23094,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0160_SfxObjPairTaskHandler.cs
     pub fn SfxObjFlagsDifferWaitHandler(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: u64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxObjFlagsDifferWaitHandler"); }
+        sfx_fn!(self, "SfxObjFlagsDifferWaitHandler", a1, a2, a3, a4, a5);
         return self.SfxObjFlagsDifferWaitHandlerBody(a1, a2, a4, a5, 0u8);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -23084,7 +23102,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0160_SfxObjPairTaskHandler.cs
     pub fn SfxObjFlagsMatchWaitHandler(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: u64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxObjFlagsMatchWaitHandler"); }
+        sfx_fn!(self, "SfxObjFlagsMatchWaitHandler", a1, a2, a3, a4, a5);
         return self.SfxObjFlagsDifferWaitHandlerBody(a1, a2, a4, a5, 1u8);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -23092,7 +23110,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0160_SfxObjPairTaskHandler.cs
     pub fn SfxObjCallKindScriptHandler(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxObjCallKindScriptHandler"); }
+        sfx_fn!(self, "SfxObjCallKindScriptHandler", a1, a2, a3, a4, a5);
         let mut shape_SfxObjCallKindScriptHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 4u32; { let __a = shape_SfxObjCallKindScriptHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -23119,7 +23137,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0160_SfxObjPairTaskHandler.cs
     pub fn SfxObjFlagsMatchHandler(&mut self, mut a1: i32, mut a2: u64, mut a3: i64, mut a4: i64, mut a5: u64) -> i64 {
-        if self.tracing { self.trace("SfxObjFlagsMatchHandler"); }
+        sfx_fn!(self, "SfxObjFlagsMatchHandler", a1, a2, a3, a4, a5);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 4u32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -23139,7 +23157,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0160_SfxObjPairTaskHandler.cs
     pub fn SfxObjAnimWaitHandlerLength(&mut self, mut anim: u64, mut obj: i64) -> i32 {
-        if self.tracing { self.trace("SfxObjAnimWaitHandlerLength"); }
+        sfx_fn!(self, "SfxObjAnimWaitHandlerLength", anim, obj);
         return (({ let __a: u64 = pa((0x18004af30u64), (((0x13u64).wrapping_mul(anim)).wrapping_add(((self.ld::<u8>(((((obj).wrapping_add(0x20i64))) as u64))) as u64))) as i64, 2); self.ld::<u16>(__a) }) as i32);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -23147,7 +23165,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0160_SfxObjPairTaskHandler.cs
     pub fn SfxObjFlagsDifferWaitHandlerBody(&mut self, mut a1: i32, mut a2: u64, mut a4: u64, mut a5: u64, mut matchResult: u8) -> i64 {
-        if self.tracing { self.trace("SfxObjFlagsDifferWaitHandlerBody"); }
+        sfx_fn!(self, "SfxObjFlagsDifferWaitHandlerBody", a1, a2, a4, a5, matchResult);
         let mut shape_SfxObjAnimWaitHandler_a5: u64 = a5;
         if ((a1 == 0i32)) {
                 {  let __t0: u32 = 4u32; { let __a = shape_SfxObjAnimWaitHandler_a5; let __v = __t0; self.st::<u32>(__a, __v); };  };
@@ -23175,7 +23193,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0161_PsxRandCentered.cs
     pub fn ReturnArg2(&mut self, mut a1: i64, mut a2: i32) -> i64 {
-        if self.tracing { self.trace("ReturnArg2"); }
+        sfx_fn!(self, "ReturnArg2", a1, a2);
         return ((a2) as i64);
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -23183,7 +23201,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0161_PsxRandCentered.cs
     pub fn ReturnMinusOne(&mut self) -> i64 {
-        if self.tracing { self.trace("ReturnMinusOne"); }
+        sfx_fn!(self, "ReturnMinusOne");
         return 0xffffffffi64;
         #[allow(unreachable_code)]
         { unreachable!() }
@@ -23191,7 +23209,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0161_PsxRandCentered.cs
     pub fn PsxRand(&mut self) -> i64 {
-        if self.tracing { self.trace("PsxRand"); }
+        sfx_fn!(self, "PsxRand");
         {  let __t0: i32 = ((0x41c64e6di32).wrapping_mul(self.ld::<i32>(0x1803231dcu64))).wrapping_add(0x3039i32); { let __a = 0x1803231dcu64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         return (((((self.ld::<i32>(0x1803231dcu64)) as u32)).wrapping_shr((0x10i32) as u32)) as i64);
         #[allow(unreachable_code)]
@@ -23200,7 +23218,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0161_PsxRandCentered.cs
     pub fn PsxRandCentered(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("PsxRandCentered"); }
+        sfx_fn!(self, "PsxRandCentered", a1);
         let mut divisor: i32 = (if ((a1 != 0i32)) { a1 } else { 1i32 });
         {  let __t0: i32 = ((0x41c64e6di32).wrapping_mul(self.ld::<i32>(0x1803231dcu64))).wrapping_add(0x3039i32); { let __a = 0x1803231dcu64; let __v = __t0; self.st::<i32>(__a, __v); };  };
         let mut value: i32 = ((((((self.ld::<i32>(0x1803231dcu64)) as u32)).wrapping_shr((0x10i32) as u32))) as i32);
@@ -23211,7 +23229,7 @@ let __t5: u64 = self.salloc(((4i32 as i64) * 2) as usize);
 
     // u0161_PsxRandCentered.cs
     pub fn PsxAlignUp4(&mut self, mut a1: i32) -> i64 {
-        if self.tracing { self.trace("PsxAlignUp4"); }
+        sfx_fn!(self, "PsxAlignUp4", a1);
         let mut result: u32 = (((a1) as u32) & 0xfffffffcu32);
         if ((((a1 & 3i32)) != 0i32)) {
                 {  let __t0: u32 = (result).wrapping_add(4u32); result = __t0;  };
