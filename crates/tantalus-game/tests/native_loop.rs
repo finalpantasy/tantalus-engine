@@ -382,6 +382,33 @@ fn walk_input_moves_the_player_by_the_configured_direction_bits() {
     assert!((after[0] - before[0] - 30.0).abs() < 1e-3);
 }
 
+/// The Config Movement row (`FieldMapActorController.HonoUpdate`: running is
+/// `Control.Cancel ^ cfg.move == 1`): Run (the default) runs and Cancel walks; Walk walks and
+/// Cancel runs; `DASHOFF` walks in both.
+#[test]
+fn the_movement_setting_decides_what_the_walk_button_does() {
+    let step_with = |move_: u64, hold: bool, dash_off: bool| {
+        let mut director = FieldDirector::new(FieldWorld::new());
+        director.world_mut().add_actor(EntityId::new(1), [0.0; 3]);
+        director.set_player(EntityId::new(1));
+        director.set_walk_bits(Some((0x01, 0x02, 0x04, 0x08)));
+        director.set_walk_hold_bit(Some(0x10));
+        director.world_mut().user_control = true;
+        director.world_mut().settings.move_ = move_;
+        director.world_mut().run_disabled = dash_off;
+        director.set_input_mask(0x08 | if hold { 0x10 } else { 0 });
+        director.step().unwrap();
+        let actor = &director.world().actors[&EntityId::new(1)];
+        (actor.position[0], actor.input_running)
+    };
+    assert_eq!(step_with(1, false, false), (60.0, true));
+    assert_eq!(step_with(1, true, false), (30.0, false));
+    assert_eq!(step_with(0, false, false), (30.0, false));
+    assert_eq!(step_with(0, true, false), (60.0, true));
+    assert_eq!(step_with(1, false, true), (30.0, false));
+    assert_eq!(step_with(0, true, true), (30.0, false));
+}
+
 #[test]
 fn walk_input_eases_the_turn_the_short_way() {
     let mut director = FieldDirector::new(FieldWorld::new());

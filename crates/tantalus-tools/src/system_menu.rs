@@ -5,16 +5,10 @@
 //!   back row. The party order is `FieldWorld::party`, the rows are
 //!   `FieldWorld::back_row`; a battle reads both. Stand-in: only slots that hold
 //!   a member can be picked (the world keeps no empty slots between members).
-//! * Config (`ConfigUI`): the rules for each row come from
-//!   `tantalus_legacy::party_menu::config`; the values live in
-//!   `FieldWorld::settings` and are saved with the game.
+//! * Config (`ConfigUI`) moved to `field_menu/config.rs`.
 //! * Card (`CardUI`): see [`crate::card_menu`].
 
 use tantalus_game::FieldWorld;
-use tantalus_game::field::GameSettings;
-use tantalus_legacy::party_menu::config::{
-    Configurator, is_slider, nudge_slider, slider_from_atb_mode,
-};
 use tantalus_legacy::party_menu::main_menu::{OrderMember, toggle_order};
 
 use crate::field_menu::{MenuFrame, MenuText, ROW, Tint, step, window};
@@ -148,162 +142,6 @@ fn apply_order(world: &mut FieldWorld, current: usize, target: usize) {
     }
 }
 
-// --- Config -----------------------------------------------------------------------------
-
-/// The rows shown, top to bottom.
-const CONFIG_ROWS: [(&str, Configurator); 13] = [
-    ("Music Volume", Configurator::MusicVolume),
-    ("Sound Volume", Configurator::SoundVolume),
-    ("Movie Volume", Configurator::MovieVolume),
-    ("Cursor", Configurator::Cursor),
-    ("ATB", Configurator::Atb),
-    ("ATB Mode", Configurator::AtbMode),
-    ("Battle Speed", Configurator::BattleSpeed),
-    ("Battle Camera", Configurator::BattleCamera),
-    ("Field Message", Configurator::FieldMessage),
-    ("Movement", Configurator::Movement),
-    ("Here Icon", Configurator::HereIcon),
-    ("Window", Configurator::WindowColor),
-    ("Vibration", Configurator::Vibration),
-];
-const CONFIG_VISIBLE: usize = 9;
-
-/// Slider step of one arrow press.
-fn slider_step(row: Configurator) -> f32 {
-    match row {
-        Configurator::FieldMessage => 1.0 / 6.0,
-        Configurator::BattleSpeed => 1.0 / 2.0,
-        Configurator::AtbMode => 1.0 / 3.0,
-        _ => 1.0 / 20.0,
-    }
-}
-
-/// The two choice names of a toggle row (value 0, value 1), from what the
-/// reference code does with each value.
-fn choice_names(row: Configurator) -> (&'static str, &'static str) {
-    match row {
-        Configurator::Cursor => ("Initial", "Memory"),
-        Configurator::Atb => ("Active", "Wait"),
-        Configurator::BattleCamera => ("Auto", "Fixed"),
-        Configurator::Movement => ("Walk", "Run"),
-        Configurator::HereIcon => ("On", "Off"),
-        Configurator::WindowColor => ("Gray", "Blue"),
-        Configurator::Vibration => ("On", "Off"),
-        _ => ("0", "1"),
-    }
-}
-
-fn slider_text(settings: &GameSettings, row: Configurator) -> String {
-    match row {
-        Configurator::MusicVolume => format!("{}%", settings.music_volume),
-        Configurator::SoundVolume => format!("{}%", settings.sound_volume),
-        Configurator::MovieVolume => format!("{}%", settings.movie_volume),
-        Configurator::BattleSpeed => ["Slow", "Normal", "Fast"]
-            .get(usize::try_from(settings.btl_speed).unwrap_or(1))
-            .copied()
-            .unwrap_or("Normal")
-            .to_owned(),
-        Configurator::FieldMessage => match settings.fld_msg {
-            0 => "Fast".to_owned(),
-            6 => "Slow".to_owned(),
-            n => (n + 1).to_string(),
-        },
-        Configurator::AtbMode => {
-            let index = (slider_from_atb_mode(settings.atb_mode) * 3.0).round() as usize;
-            ["Normal", "Fast", "Turn-based", "Simultaneous"][index.min(3)].to_owned()
-        }
-        _ => String::new(),
-    }
-}
-
-/// The Config screen cursor.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct ConfigState {
-    cursor: usize,
-}
-
-impl ConfigState {
-    pub fn press(&mut self, pressed: i32, world: &mut FieldWorld) -> Exit {
-        self.cursor = step(self.cursor, CONFIG_ROWS.len(), pressed);
-        if pressed & (pad::CANCEL | pad::CROSS) != 0 {
-            return Exit::Back;
-        }
-        let left = pressed & pad::LEFT != 0;
-        let right = pressed & pad::RIGHT != 0;
-        let confirm = pressed & (pad::CONFIRM | pad::CIRCLE) != 0;
-        if !(left || right || confirm) {
-            return Exit::Stay;
-        }
-        let row = CONFIG_ROWS[self.cursor].1;
-        let mut settings = world.settings.to_legacy();
-        let Some(value) = settings.ui_value(row) else {
-            return Exit::Stay;
-        };
-        let new = if is_slider(row) {
-            if confirm {
-                return Exit::Stay;
-            }
-            nudge_slider(value, slider_step(row), right)
-        } else {
-            1.0 - value.clamp(0.0, 1.0).round()
-        };
-        // The ATB mode slider truncates, so nudge it onto the stop.
-        let new = if row == Configurator::AtbMode {
-            ((new * 3.0).round() / 3.0 + 0.01).min(1.0)
-        } else {
-            new
-        };
-        settings.set_ui_value(row, new);
-        world.settings = settings.into();
-        Exit::Stay
-    }
-
-    pub fn frame(&self, frame: &mut MenuFrame, world: &FieldWorld) {
-        let settings = world.settings.to_legacy();
-        let top = self
-            .cursor
-            .saturating_sub(CONFIG_VISIBLE - 1)
-            .min(CONFIG_ROWS.len() - CONFIG_VISIBLE);
-        let mut texts = Vec::new();
-        for (index, (label, row)) in CONFIG_ROWS
-            .iter()
-            .enumerate()
-            .skip(top)
-            .take(CONFIG_VISIBLE)
-        {
-            let line = (index - top) as f32;
-            let value = if is_slider(*row) {
-                slider_text(&world.settings, *row)
-            } else {
-                let (off, on) = choice_names(*row);
-                if settings.ui_value(*row).unwrap_or(0.0) >= 0.5 {
-                    on.to_owned()
-                } else {
-                    off.to_owned()
-                }
-            };
-            texts.push(text(12.0, line, *label, Tint::White));
-            texts.push(right(292.0, line, value, Tint::Yellow));
-        }
-        frame
-            .windows
-            .push(window(8.0, 8.0, 304.0, CONFIG_VISIBLE as f32, texts));
-        frame.windows.push(window(
-            8.0,
-            8.0 + CONFIG_VISIBLE as f32 * ROW + 12.0,
-            304.0,
-            1.0,
-            vec![text(
-                8.0,
-                0.0,
-                "Left and right change a setting.",
-                Tint::White,
-            )],
-        ));
-        frame.pointer = Some((10.0, 8.0 + 3.0 + ((self.cursor - top) as f32 + 0.5) * ROW));
-    }
-}
-
 pub use crate::card_menu::CardState;
 
 #[cfg(test)]
@@ -336,36 +174,6 @@ mod tests {
         order.press(pad::CONFIRM, &mut world);
         assert_eq!(order.press(pad::CANCEL, &mut world), Exit::Stay);
         assert_eq!(order.press(pad::CANCEL, &mut world), Exit::Back);
-    }
-
-    #[test]
-    fn config_changes_save_with_the_world() {
-        let mut world = world();
-        let mut config = ConfigState::default();
-        // Music volume steps down by 5 per left press.
-        config.press(pad::LEFT, &mut world);
-        config.press(pad::LEFT, &mut world);
-        assert_eq!(world.settings.music_volume, 90);
-        // Down to Cursor (row 3), toggle with confirm.
-        for _ in 0..3 {
-            config.press(pad::DOWN, &mut world);
-        }
-        config.press(pad::CONFIRM, &mut world);
-        assert_eq!(world.settings.cursor, 1);
-        // Battle Speed (row 6) goes from Normal to Fast.
-        for _ in 0..3 {
-            config.press(pad::DOWN, &mut world);
-        }
-        config.press(pad::RIGHT, &mut world);
-        assert_eq!(world.settings.btl_speed, 2);
-        // ATB Mode (row 5) steps to Fast.
-        config.press(pad::UP, &mut world);
-        config.press(pad::RIGHT, &mut world);
-        assert_eq!(world.settings.atb_mode, 1);
-        let text = serde_json::to_string(&world).unwrap();
-        let back: FieldWorld = serde_json::from_str(&text).unwrap();
-        assert_eq!(back.settings, world.settings);
-        assert_eq!(config.press(pad::CANCEL, &mut world), Exit::Back);
     }
 
     /// Runs only with `FFIX_GAME_DATA` (the install's `FF9_Data`) and `FFIX_MEMORIA` set.

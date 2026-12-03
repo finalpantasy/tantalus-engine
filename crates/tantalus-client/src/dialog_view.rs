@@ -236,6 +236,12 @@ pub fn sync_dialogs(
         .next()
         .map(|(entity, transform)| (entity, transform.translation.truncate()));
     let mut view = world.remove_non_send::<DialogView>().unwrap_or_default();
+    // The Config screen's Window Color (`FF9UIDataTool.WindowAtlas`): new window art.
+    if crate::ui_skin::set_window_type(game.world().settings.win_type) && view.assets.is_some() {
+        view.assets = None;
+        view.cache.clear();
+        view.shown.clear();
+    }
     let cursor = usize::try_from(game.cursor.max(0)).unwrap_or(0);
     let anchors: Vec<Option<[f32; 2]>> = dialogs
         .iter()

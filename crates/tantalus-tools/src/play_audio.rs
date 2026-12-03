@@ -99,7 +99,7 @@ pub enum AudioCue {
     /// A sound effect by resource name (a spell effect's own sounds, `SFX.SoundPlay`).
     EffectSound { resource: String, pitch: f32 },
     /// The Config screen's music and sound volumes, 0 to 100 (`Configuration.Audio`).
-    Volumes { music: i32, sound: i32 },
+    Volumes { music: i32, sound: i32, movie: i32 },
     /// A movie's sound starts (`Some`: the sound resource) or stops (`None`).
     Movie { resource: Option<String> },
     /// The title screen came up (`TitleUI.Show` with `SplashScreenEnabled`, as at launch and
@@ -186,7 +186,11 @@ pub fn describe_cue(cue: &AudioCue, bank: &SoundBank) -> String {
         AudioCue::CardEnded => "card game over: the field song returns".to_owned(),
         AudioCue::Effect { id } => format!("play {}", effect(*id)),
         AudioCue::EffectSound { resource, .. } => format!("effect sound {resource}"),
-        AudioCue::Volumes { music, sound } => format!("music volume {music}, sound volume {sound}"),
+        AudioCue::Volumes {
+            music,
+            sound,
+            movie,
+        } => format!("music volume {music}, sound volume {sound}, movie volume {movie}"),
         AudioCue::BattleEffect { id, volume } => {
             format!("battle {} at volume {volume}", effect(*id))
         }
@@ -327,10 +331,16 @@ impl AudioDirector {
             AudioCue::CardStarted => self.card_started(),
             AudioCue::CardEnded => self.card_ended(),
             AudioCue::TitleShown => self.title_shown(),
-            AudioCue::Volumes { music, sound } => {
+            AudioCue::Volumes {
+                music,
+                sound,
+                movie,
+            } => {
                 // `SoundLib.TryUpdateMusicVolume` / `TryUpdateSoundVolume`.
                 self.system.settings.music_volume = *music as f32 / 100.0;
                 self.system.settings.sound_volume = *sound as f32 / 100.0;
+                // `MovieAudioPlayer.Volume`.
+                self.system.settings.movie_volume = *movie as f32 / 100.0;
                 self.system.update_playing_music_volume();
                 self.system.update_playing_sound_effect_volume();
             }
@@ -376,7 +386,7 @@ impl AudioDirector {
                         .metadata
                         .song
                         .insert(MOVIE_STREAM_ID, resource.clone());
-                    self.system.stream_play(MOVIE_STREAM_ID, 0, 0);
+                    self.system.movie_stream_play(MOVIE_STREAM_ID);
                 }
                 None => self.system.stream_stop(),
             },

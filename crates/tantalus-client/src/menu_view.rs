@@ -70,6 +70,11 @@ fn color(tint: Tint) -> [f32; 4] {
 /// Draws the open menu of `game`, or removes the drawing when it closed.
 pub fn sync_menu(world: &mut World, game: &PlayGame) {
     let mut view = world.remove_non_send::<MenuView>().unwrap_or_default();
+    // The Config screen's Window Color (`FF9UIDataTool.WindowAtlas`): new window art.
+    if crate::ui_skin::set_window_type(game.world().settings.win_type) && view.assets.is_some() {
+        view.assets = None;
+        view.revision = None;
+    }
     // The world script's windows (the moogle's) draw as a frame when no screen is up.
     let shown = game.menu_frame().or_else(|| game.world_dialog_frame());
     let revision = shown.as_ref().map(|(revision, _)| *revision);

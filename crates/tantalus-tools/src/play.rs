@@ -185,6 +185,7 @@ impl PlayData {
             .map(std::sync::Arc::new);
         menu.card_tables = cards.clone();
         menu.chocograph_text = text.names("etc/ff9choco").unwrap_or_default();
+        menu.ui_text = text.ui_text().unwrap_or_default();
         menu.item_help = text.menu_text("item/itm_help").unwrap_or_default();
         menu.abilities.active_help = text.menu_text("ability/aa_help").unwrap_or_default();
         menu.abilities.support_help = text.menu_text("ability/sa_help").unwrap_or_default();
@@ -497,7 +498,9 @@ pub struct PlayGame {
     sound_camera: Option<tantalus_contracts::LegacyFieldCamera>,
     battle_sounds: crate::battle_sound::BattleSounds,
     /// The volumes last handed to the audio, so a change is sent once.
-    sent_volumes: Option<(i32, i32)>,
+    sent_volumes: Option<(i32, i32, i32)>,
+    /// The Config screen switched Vibration on: the window pulses the gamepad once.
+    rumble_pending: bool,
     /// The battles a field tick started, while [`Self::live_battles`]
     /// fights them; the field waits until they are over.
     pending: Option<PendingBattles>,
@@ -714,6 +717,7 @@ impl PlayGame {
             sound_camera: None,
             battle_sounds: crate::battle_sound::BattleSounds::default(),
             sent_volumes: None,
+            rumble_pending: false,
             pending: None,
             audio: Vec::new(),
             card: None,
@@ -1058,6 +1062,9 @@ impl PlayGame {
                 };
                 let before = menu.revision;
                 open = menu.press(pressed, world, tables);
+                if std::mem::take(&mut menu.rumble) {
+                    self.rumble_pending = true;
+                }
                 // `FF9SFX_Play(103)` moves the cursor and confirms, `101` goes back, `102` refuses.
                 let sound = if std::mem::take(&mut menu.refused) {
                     Some(menu_sound::REFUSE)
@@ -1745,16 +1752,35 @@ impl PlayGame {
         }
     }
 
+    /// True once after the Config screen switched Vibration on (`ConfigUI.setConfigValue`
+    /// starts a short rumble as a test); the window pulses the gamepad.
+    pub fn take_rumble_test(&mut self) -> bool {
+        std::mem::take(&mut self.rumble_pending)
+    }
+
     /// Drains the sound requests made so far (script opcodes, field changes, battles, menu and
     /// choice presses), each with the game tick it happened on.
     pub fn take_audio(&mut self) -> Vec<(u64, AudioCue)> {
         let settings = &self.world().settings;
-        let volumes = (settings.music_volume, settings.sound_volume);
+        let volumes = (
+            settings.music_volume,
+            settings.sound_volume,
+            settings.movie_volume,
+        );
         if self.sent_volumes != Some(volumes) {
             self.sent_volumes = Some(volumes);
-            let (music, sound) = volumes;
-            self.audio
-                .insert(0, (self.ticks, AudioCue::Volumes { music, sound }));
+            let (music, sound, movie) = volumes;
+            self.audio.insert(
+                0,
+                (
+                    self.ticks,
+                    AudioCue::Volumes {
+                        music,
+                        sound,
+                        movie,
+                    },
+                ),
+            );
         }
         if let Some(started) = self.field_ready_due
             && self.ticks > started

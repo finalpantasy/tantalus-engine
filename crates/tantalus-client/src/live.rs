@@ -689,6 +689,32 @@ fn step_overlay_motion(
     motion.tick(&game.world().overlay_motion, at);
 }
 
+/// The Config screen's Vibration test: `ConfigUI.setConfigValue` runs both actuators for 9
+/// frames (`vib.VIB_actuatorSet(0|1, 0.0039, 1)` then `VIB_actuatorReset` after `vibe_tick > 8`,
+/// about 0.3 s at 30 frames a second) when Vibration is switched on. Here every connected pad
+/// gets a 0.3 s rumble through Bevy's `GamepadRumbleRequest` (the backend is gilrs: a pad
+/// without force feedback ignores it). The game's own rumble (`vib.cs` tracks started by
+/// scripts) is not played.
+fn pulse_gamepads(world: &mut World) {
+    use bevy::input::gamepad::{GamepadRumbleIntensity, GamepadRumbleRequest};
+    let pads: Vec<Entity> = world
+        .query_filtered::<Entity, With<Gamepad>>()
+        .iter(world)
+        .collect();
+    for gamepad in pads {
+        world.write_message(GamepadRumbleRequest::Add {
+            gamepad,
+            duration: std::time::Duration::from_millis(300),
+            intensity: GamepadRumbleIntensity {
+                // `VIB_actuatorSet(index, low = 1/255, high = 1)`: the strong motor barely
+                // runs, the weak (high-frequency) one at full.
+                strong_motor: 0.004,
+                weak_motor: 1.0,
+            },
+        });
+    }
+}
+
 /// Hands the sound requests a game step made (script sounds, menu presses, battle songs) to the
 /// audio thread.
 fn send_audio(audio: Option<&Sound>, game: &mut PlayGame) {
@@ -908,6 +934,7 @@ fn live_tick_inner(world: &mut World) {
     live.elapsed += delta;
     let step = 1.0 / TICKS_PER_SECOND;
     let mut steps = 0;
+    let mut rumble = false;
     {
         let mut game = live.game.lock().expect("game lock");
         while crate::smooth::tick_due(live.elapsed, delta, live.fps.interpolate) && steps < 4 {
@@ -925,6 +952,7 @@ fn live_tick_inner(world: &mut World) {
                 }
             }
             send_audio(live.audio.as_ref(), &mut game);
+            rumble |= game.take_rumble_test();
             observe_view(&mut live.view, &game);
             step_overlay_motion(
                 &live.field,
@@ -943,6 +971,15 @@ fn live_tick_inner(world: &mut World) {
         if game.battle().is_some() {
             live.elapsed = 0.0;
             let mut hud = live.battle_hud.lock().expect("hud lock");
+            // The window art follows the Config screen's Window Color.
+            crate::ui_skin::set_window_type(game.world().settings.win_type);
+            if hud
+                .as_ref()
+                .and_then(Option::as_ref)
+                .is_some_and(|hud| hud.window_type != game.world().settings.win_type)
+            {
+                *hud = None;
+            }
             let hud = hud.get_or_insert_with(|| {
                 crate::battle_hud::BattleHud::load(game.game_data())
                     .map_err(|error| println!("!! battle font and window art: {error}"))
@@ -957,6 +994,9 @@ fn live_tick_inner(world: &mut World) {
                 )
             });
         }
+    }
+    if rumble {
+        pulse_gamepads(world);
     }
     {
         let mut game = live.game.lock().expect("game lock");

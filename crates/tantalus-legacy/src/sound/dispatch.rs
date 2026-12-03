@@ -230,6 +230,8 @@ pub struct SoundSettings {
     pub sound_volume: f32,
     /// `HonoBehaviorSystem.GetFastForwardFactor()`.
     pub fast_forward_factor: i32,
+    /// `Configuration.Audio.MovieVolume / 100` (`MovieAudioPlayer.Volume`).
+    pub movie_volume: f32,
     /// `FF9StateSystem.Settings.cfg.sound` (1 suppresses `SONG_VOL_INTPLALL`).
     pub cfg_sound: u64,
     /// `SoundLib.SoundEffectIsMute`.
@@ -241,6 +243,7 @@ impl Default for SoundSettings {
         Self {
             music_volume: 1.0,
             sound_volume: 1.0,
+            movie_volume: 1.0,
             fast_forward_factor: 1,
             cfg_sound: 0,
             sound_effect_is_mute: false,
@@ -1321,6 +1324,24 @@ impl SoundSystem {
             let index = self.with_profile(stream_id, ProfileType::Song, |be, p, s| {
                 Self::static_create_sound(be, p);
                 be.set_volume(p.sound_id, s.sound_volume, 0);
+                be.start(p.sound_id, 0);
+                p.sound_index
+            });
+            if let Some(index) = index {
+                self.current_song_id = index;
+            }
+        }
+    }
+
+    /// A movie's sound stream: `MovieAudioPlayer` starts the profile at
+    /// `SoundProfile.SoundVolume * Volume`, with `Volume` the Config screen's Movie Volume
+    /// (`MovieAudioPlayer.cs:8`), not the sound effect volume `stream_play` uses.
+    pub fn movie_stream_play(&mut self, stream_id: i32) {
+        self.stream_stop();
+        if self.ensure_profile(stream_id, ProfileType::Song) {
+            let index = self.with_profile(stream_id, ProfileType::Song, |be, p, s| {
+                Self::static_create_sound(be, p);
+                be.set_volume(p.sound_id, p.sound_volume * s.movie_volume, 0);
                 be.start(p.sound_id, 0);
                 p.sound_index
             });

@@ -251,6 +251,68 @@ fn fast_vs_slow_first_ready_ticks() {
     assert_eq!(b.ready_players, vec![2, 0, 3, 1]);
 }
 
+fn battle_in_atb_mode(units: Vec<BattleUnit>, atb_mode: u8) -> Battle {
+    Battle::new(
+        units,
+        BattleConfig {
+            atb_mode,
+            ..BattleConfig::default()
+        },
+        table(),
+    )
+}
+
+/// The Config screen's ATB Mode (`Configuration.Battle.Speed`, `ProcessActiveTime`): Normal is
+/// the plain per-tick fill (ready on tick 80); Fast loops the pass within one tick while a
+/// party member has ATB and none is full, so the wait is skipped; Turn-based does the same and
+/// also stops every gauge while a player's menu waits (`FF9BMenu_IsEnableAtb`).
+#[test]
+fn atb_mode_fast_skips_the_wait_and_turn_based_also_freezes_the_others() {
+    let party = || vec![unit(1, true, 40), unit(2, true, 20), unit(16, false, 0)];
+    let ready =
+        |b: &Battle, u: usize| first_tick(b, |e| *e == BattleEvent::PlayerReady { unit: u });
+
+    let mut normal = battle_in_atb_mode(party(), 0);
+    let (mut h, mut r) = (hooks(), no_draws());
+    run(&mut normal, &mut h, &mut r, 200);
+    assert_eq!(
+        (ready(&normal, 0), ready(&normal, 1)),
+        (Some(80), Some(160))
+    );
+
+    // Dynamic (5) has no ATB rules of its own here: it is the Normal pass.
+    let mut dynamic = battle_in_atb_mode(party(), 5);
+    run(&mut dynamic, &mut h, &mut r, 200);
+    assert_eq!(ready(&dynamic, 0), Some(80));
+
+    let mut fast = battle_in_atb_mode(party(), 1);
+    run(&mut fast, &mut h, &mut r, 3);
+    assert!(
+        ready(&fast, 0).is_some_and(|tick| tick <= 3),
+        "{:?}",
+        ready(&fast, 0)
+    );
+    // A full gauge that waits stops the skipping (`needContinue = false`): the second member
+    // fills at the normal rate from there, well before tick 160 and after tick 60.
+    run(&mut fast, &mut h, &mut r, 120);
+    assert!(
+        ready(&fast, 1).is_some_and(|tick| (60..120).contains(&tick)),
+        "{:?}",
+        ready(&fast, 1)
+    );
+
+    let mut turn = battle_in_atb_mode(party(), 2);
+    run(&mut turn, &mut h, &mut r, 200);
+    assert!(ready(&turn, 0).is_some_and(|tick| tick <= 3));
+    // Member 0 waits for its command, so member 1's gauge stopped where it was.
+    assert_eq!(turn.ready_players, vec![0]);
+    assert_eq!(ready(&turn, 1), None);
+    assert!(turn.units[1].cur_atb < turn.sched[1].max_atb);
+    let frozen = turn.units[1].cur_atb;
+    run(&mut turn, &mut h, &mut r, 50);
+    assert_eq!(turn.units[1].cur_atb, frozen);
+}
+
 /// Derivation: players dex 40 (max 3200) and enemy dex 0 (max 9600). Draws in
 /// unit order: 5000 % 3200 = 1800; 20000 % 9600 = 800. The player then needs
 /// (3200 - 1800) / 40 = 35 ticks. A first attack sets players to max - 1 =

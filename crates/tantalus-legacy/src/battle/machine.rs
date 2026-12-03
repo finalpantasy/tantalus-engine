@@ -8,8 +8,9 @@
 //! Scope and assumptions (all from the pinned Memoria `c716e1fa`):
 //!
 //! * Battle speed mode `Configuration.Battle.Speed = 0` (the shipped default,
-//!   `Memoria.ini`). Modes 1 to 5 change dequeue and ATB rules and are not
-//!   ported.
+//!   `Memoria.ini`). The ATB rules of modes 1 (Fast) and 2 (Turn-based) are
+//!   ported ([`BattleConfig::atb_mode`]); the dequeue rules of modes 1 to 5 and
+//!   the whole of 3 to 5 are not.
 //! * `btl_scene.Info.WinPose = false` (no victory camera), no
 //!   `NoGameOver` rules, `IsDebug = false`, no cheats.
 //! * Animation, VFX and sequencer timing is not ported. Where the source waits
@@ -242,6 +243,9 @@ pub struct BattleConfig {
     pub atb_speed_factor: f32,
     /// `FF9StateSystem.Settings.cfg.btl_speed` (0, 1 or 2).
     pub btl_speed_config: u8,
+    /// `Configuration.Battle.Speed` (the Config screen's ATB Mode): 0 Normal, 1 Fast,
+    /// 2 Turn-based, 5 Dynamic. Only the ATB rules of 0, 1 and 2 are ported.
+    pub atb_mode: u8,
     /// `Configuration.Battle.IsKeepRestTimeInBattle`.
     pub keep_rest_time: bool,
     /// `btl_scene.Info.Runaway`.
@@ -272,6 +276,7 @@ impl Default for BattleConfig {
         Self {
             atb_speed_factor: atb::DEFAULT_ATB_SPEED_FACTOR,
             btl_speed_config: atb::DEFAULT_BTL_SPEED_CONFIG,
+            atb_mode: 0,
             keep_rest_time: KEEP_REST_TIME_DEFAULT.load(std::sync::atomic::Ordering::Relaxed),
             runaway: true,
             timing: Timing::default(),
@@ -2149,53 +2154,114 @@ impl Battle {
 
     // -- ATB add ------------------------------------------------------------------------
 
-    /// `HonoluluBattleMain.ProcessActiveTime` (`HonoluluBattleMain.cs:413-562`)
-    /// at battle speed 0: a single pass (no turn-based re-loop).
+    /// `FF9BMenu_IsEnableAtb` (`BattleHUD.Public.cs:776-793`) for the ATB mode
+    /// (`Configuration.Battle.Speed`). Modes 0 and 1 run the gauges whenever the
+    /// battle menu is on and the ATB is not on Wait; Turn-based (2) also stops
+    /// them while a player's menu is open (a ready player) or a command waits in
+    /// the queue (`isMenuing || hasQueue`). `ForceNextTurn` (the skip button) is
+    /// not ported.
+    fn atb_advances(&self) -> bool {
+        if !self.atb_runs() {
+            return false;
+        }
+        if self.config.atb_mode != 2 {
+            return true;
+        }
+        self.ready_players.is_empty() && self.cmds.queue.is_empty()
+    }
+
+    /// `HonoluluBattleMain.ProcessActiveTime` (`HonoluluBattleMain.cs:413-562`).
+    /// ATB mode 0 (Normal) and 5 (Dynamic, whose other rules are not ported) are a
+    /// single pass. Modes 1 (Fast) and 2 (Turn-based) repeat the pass, with a
+    /// status tick between passes, while a player's gauge is still filling
+    /// (`canContinue`) and some party member has ATB but nobody has filled yet
+    /// (`needContinue`), so the idle wait is skipped.
     fn process_active_time(
         &mut self,
         hooks: &mut dyn BattleHooks,
         rng: &mut dyn BattleRandom,
     ) -> Result<(), BattleError> {
-        let advance = self.atb_runs();
+        let mode = self.config.atb_mode;
+        let looping = mode == 1 || mode == 2;
         let factor = atb::clamp_speed_factor(self.config.atb_speed_factor);
-        for i in 0..self.units.len() {
-            if !self.sched[i].in_list {
-                continue;
+        let mut can_continue = false;
+        let mut max_loop = 1000;
+        loop {
+            let mut need_continue = false;
+            if looping {
+                need_continue = (0..self.units.len())
+                    .any(|i| self.units[i].is_player && self.units[i].cur_atb > 0);
             }
-            let g = GaugeInput {
-                max_atb: self.sched[i].max_atb,
-                coef: self.sched[i].atb_coef,
-                speed_factor: factor,
-                advance,
-                keep_rest_time: self.config.keep_rest_time,
-                hp: self.units[i].cur_hp,
-                sel_mode: self.sched[i].sel_mode,
-                atb_active: self.sched[i].atb_active,
-            };
-            let step = atb::step_gauge(&mut self.units[i].cur_atb, g);
-            if step != GaugeStep::Full {
-                continue;
-            }
-            self.emit(BattleEvent::AtbFull { unit: i });
-            if self.units[i].is_under_any_status(st::PREVENT_ATB_CONFIRM) {
-                continue;
-            }
-            if self.units[i].is_player {
-                let main = self.cmds.slot_of(i, 0);
-                if self.cmds.is_using(main, &self.running) {
+            let advance = self.atb_advances();
+            for i in 0..self.units.len() {
+                if !self.sched[i].in_list {
                     continue;
                 }
-                if self.player_auto_attack(i, hooks, rng)? {
-                    self.sched[i].sel_mode = 1;
-                } else if !self.ready_players.contains(&i) {
-                    self.ready_players.push(i);
-                    self.emit(BattleEvent::PlayerReady { unit: i });
+                let g = GaugeInput {
+                    max_atb: self.sched[i].max_atb,
+                    coef: self.sched[i].atb_coef,
+                    speed_factor: factor,
+                    advance,
+                    keep_rest_time: self.config.keep_rest_time,
+                    hp: self.units[i].cur_hp,
+                    sel_mode: self.sched[i].sel_mode,
+                    atb_active: self.sched[i].atb_active,
+                };
+                let was_filling = self.units[i].cur_atb < self.sched[i].max_atb
+                    && self.units[i].cur_hp != 0
+                    && self.sched[i].sel_mode == 0
+                    && self.sched[i].atb_active;
+                if was_filling {
+                    if self.units[i].is_player {
+                        can_continue = true;
+                    }
+                    if !advance {
+                        need_continue = false;
+                    }
                 }
-            } else if let Some(action) = hooks.enemy_atb(self, i) {
-                // Source order: the request runs the AI (which may reject and
-                // reset `sel_mode`), then a true return sets `sel_mode = 1`.
-                self.set_enemy_command(i, action, hooks)?;
-                self.sched[i].sel_mode = 1;
+                let step = atb::step_gauge(&mut self.units[i].cur_atb, g);
+                if step != GaugeStep::Full {
+                    continue;
+                }
+                let prevented = self.units[i].is_under_any_status(st::PREVENT_ATB_CONFIRM);
+                if mode == 2 {
+                    if (was_filling || !self.units[i].is_player)
+                        && (self.units[i].is_player || !prevented)
+                    {
+                        need_continue = false;
+                    }
+                } else if mode != 1 || !prevented {
+                    need_continue = false;
+                }
+                self.emit(BattleEvent::AtbFull { unit: i });
+                if prevented {
+                    continue;
+                }
+                if self.units[i].is_player {
+                    let main = self.cmds.slot_of(i, 0);
+                    if self.cmds.is_using(main, &self.running) {
+                        continue;
+                    }
+                    if self.player_auto_attack(i, hooks, rng)? {
+                        self.sched[i].sel_mode = 1;
+                    } else if !self.ready_players.contains(&i) {
+                        self.ready_players.push(i);
+                        self.emit(BattleEvent::PlayerReady { unit: i });
+                    }
+                } else if let Some(action) = hooks.enemy_atb(self, i) {
+                    // Source order: the request runs the AI (which may reject and
+                    // reset `sel_mode`), then a true return sets `sel_mode = 1`.
+                    self.set_enemy_command(i, action, hooks)?;
+                    self.sched[i].sel_mode = 1;
+                }
+            }
+            max_loop -= 1;
+            if max_loop <= 0 || !(looping && can_continue && need_continue) {
+                break;
+            }
+            // `btl_para.CheckPointData` and `btl_stat.CheckStatusLoop` before looping.
+            for i in 0..self.units.len() {
+                self.check_status_loop(i, rng);
             }
         }
         Ok(())

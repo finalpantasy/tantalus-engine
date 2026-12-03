@@ -1552,13 +1552,14 @@ impl FieldWorld {
         if length == 0.0 {
             return;
         }
-        // `FieldMapActorController.Update`: the player runs unless the walk
-        // button is held or `DASHOFF` is on; a run is two walk steps of
-        // `speed` (30) in one frame.
-        let walking = self.run_disabled
-            || self
-                .walk_hold_bit
-                .is_some_and(|bit| self.input_mask & bit != 0);
+        // `FieldMapActorController.HonoUpdate` (`Control.Cancel ^ cfg.move == 1`): the
+        // Config Movement row (`move_`, 1 = Run, the default) decides whether the player
+        // runs by default; holding the walk button (Cancel) flips it. `DASHOFF`
+        // (`GetDashInh`) always walks. A run is two walk steps of `speed` (30) in one frame.
+        let held = self
+            .walk_hold_bit
+            .is_some_and(|bit| self.input_mask & bit != 0);
+        let walking = self.run_disabled || held == (self.settings.move_ == 1);
         let step = PLAYER_WALK_SPEED * if walking { 1.0 } else { 2.0 };
         // Unity's `Quaternion.Euler(0, y, 0) * v`.
         let (sin, cos) = self.control_twist.to_radians().sin_cos();
