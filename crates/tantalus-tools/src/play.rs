@@ -418,8 +418,8 @@ fn keyword_character(keyword: &str) -> i32 {
     }
 }
 
-/// Default name of a `CharacterId` (`CharacterParameters.csv`; the game has
-/// no rename screen here).
+/// Default name of a `CharacterId` (`CharacterParameters.csv`). Show a name
+/// through [`crate::name_menu::display_name`], which prefers the chosen one.
 pub fn character_name(id: i32) -> &'static str {
     match id {
         1 => "Vivi",
@@ -813,7 +813,7 @@ impl PlayGame {
     /// Replaces the tags that name game state with their text
     /// (`DialogBoxSymbols.ParseSingleConstantTextReplaceTag` and
     /// `ParseVariableTextReplaceTags`).
-    fn fill_tags(
+    pub fn fill_tags(
         &self,
         tokens: &[tantalus_assets::pc::mes::MesToken],
     ) -> Vec<tantalus_assets::pc::mes::MesToken> {
@@ -1541,6 +1541,13 @@ impl PlayGame {
     }
 
     /// Asks for the naming screen as `MENU(1, character)` does (a test aid).
+    /// Stores a chosen name as the naming screen would (a test aid).
+    pub fn set_character_name(&mut self, id: i32, name: &str) {
+        self.world_mut_any()
+            .character_names
+            .insert(id, name.to_owned());
+    }
+
     pub fn open_name(&mut self, id: i32) {
         self.world_mut_any().name_requested = Some(id);
     }
@@ -2620,6 +2627,7 @@ impl PlayGame {
                     if let Ok(text) = self.data.text.battle_text(request.battle) {
                         fight.name_enemies(&text);
                     }
+                    fight.name_party(session.director.world());
                     fight.apply_settings(&session.director.world().settings);
                     pending.fight = Some(fight);
                     self.audio.push((

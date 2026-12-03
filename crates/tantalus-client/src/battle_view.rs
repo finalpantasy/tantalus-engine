@@ -56,12 +56,6 @@ pub const HOLD_SECONDS: f64 = 2.0;
 /// Clear color behind the background (`Battle Camera` clears to black).
 const CLEAR: [u8; 4] = [0, 0, 0, 255];
 
-/// `CharacterId` names.
-const CHARACTERS: [&str; 12] = [
-    "Zidane", "Vivi", "Dagger", "Steiner", "Freya", "Quina", "Eiko", "Amarant", "Cinna", "Marcus",
-    "Blank", "Beatrix",
-];
-
 /// What one unit draws with.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct UnitLook {
@@ -927,9 +921,11 @@ fn display_name(unit: &tantalus_tools::battle_stage::StageUnit, enemy: usize) ->
 /// A unit's readout name.
 fn unit_name(model: &StageModel, enemy: usize) -> String {
     match model {
-        StageModel::Player { character, .. } => CHARACTERS
-            .get(usize::from(*character))
-            .map_or_else(|| format!("Player {character}"), |name| (*name).to_owned()),
+        // Fallback only: a live fight names its party from the world's
+        // character names ([`BattleStage::name_party`]).
+        StageModel::Player { character, .. } => {
+            tantalus_tools::play::character_name(i32::from(*character)).to_owned()
+        }
         _ => format!("Enemy {}", enemy + 1),
     }
 }
@@ -1355,7 +1351,7 @@ fn hud_draw(
                         }
                     });
             PartyRow {
-                name: unit_name(&unit.model, 0),
+                name: display_name(unit, 0),
                 hp: (hp(index).unwrap_or(unit.max_hp), unit.max_hp),
                 mp: (
                     record
@@ -1500,7 +1496,7 @@ fn readout(frame: &mut Frame, stage: &BattleStage, record: Option<&StageFrame>, 
             .unwrap_or(unit.max_mp);
         let text = format!(
             "{:<8} HP {:>4}/{:<4} MP {:>3}/{:<3}",
-            unit_name(&unit.model, 0),
+            display_name(unit, 0),
             now,
             unit.max_hp,
             mp,
@@ -2968,6 +2964,16 @@ mod tests {
         };
         stage.record(0, &[], &[], &[], "x");
         stage
+    }
+
+    /// The party row and the target list read a unit's chosen name; an unnamed
+    /// unit falls back to the default.
+    #[test]
+    fn the_party_name_is_the_chosen_name_or_the_default() {
+        let mut stage = stage();
+        assert_eq!(display_name(&stage.units[0], 0), "Zidane");
+        stage.units[0].name = Some("Bobo".into());
+        assert_eq!(display_name(&stage.units[0], 0), "Bobo");
     }
 
     #[test]

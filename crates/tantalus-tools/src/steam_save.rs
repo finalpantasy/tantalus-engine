@@ -268,6 +268,12 @@ pub fn apply(
             world.back_row.insert(id);
         }
         apply_abilities(world, tables, id, record);
+        // `PLAYER.name`: a name other than the stock one is a chosen name.
+        if record.name.is_empty() || record.name == crate::play::character_name(id) {
+            world.character_names.remove(&id);
+        } else {
+            world.character_names.insert(id, record.name.clone());
+        }
     }
     let cards = &state.cards;
     world.cards.clear();
@@ -350,7 +356,7 @@ fn default_record(id: i32, slot: usize, tables: &MenuTables) -> CharacterState {
         .copied()
         .unwrap_or_default();
     let mut record = SaveState::empty().party.characters[slot].clone();
-    record.name = character_title(id).to_owned();
+    record.name = crate::play::character_name(id).to_owned();
     record.category = defaults.category;
     record.info.slot_no = slot as u8;
     record.info.serial_no = DEFAULT_SERIAL.get(id as usize).copied().unwrap_or(0);
@@ -362,24 +368,6 @@ fn default_record(id: i32, slot: usize, tables: &MenuTables) -> CharacterState {
     }
     record.ability_ap = vec![0; 48];
     record
-}
-
-/// Default names of the 12 characters (`FF9TextTool.CharacterDefaultName`).
-fn character_title(id: i32) -> &'static str {
-    match id {
-        0 => "Zidane",
-        1 => "Vivi",
-        2 => "Dagger",
-        3 => "Steiner",
-        4 => "Freya",
-        5 => "Quina",
-        6 => "Eiko",
-        7 => "Amarant",
-        8 => "Cinna",
-        9 => "Marcus",
-        10 => "Blank",
-        _ => "Beatrix",
-    }
 }
 
 /// The state to write for the running game: `base` (what the game was loaded from, or
@@ -540,8 +528,12 @@ fn update_record(record: &mut CharacterState, world: &FieldWorld, tables: &MenuT
         }
     }
     record.support_abilities = support;
-    if record.name.is_empty() {
-        record.name = character_title(id).to_owned();
+    // `PLAYER.name` is the chosen name (`NameSettingUI` writes it); the save
+    // slot preview (`SaveSlotPreview`) shows it.
+    if world.character_names.contains_key(&id) {
+        record.name = crate::name_menu::display_name(world, id);
+    } else if record.name.is_empty() {
+        record.name = crate::play::character_name(id).to_owned();
     }
 }
 
@@ -710,6 +702,20 @@ mod tests {
             std::env::temp_dir().join(format!("tantalus-steam-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir.join("SavedData_ww.dat")
+    }
+
+    /// The save slot preview shows the chosen name; an unset name keeps the
+    /// default (`PLAYER.name`, `SaveSlotPreview`).
+    #[test]
+    fn a_record_carries_the_chosen_name() {
+        let mut world = FieldWorld::new();
+        world.character_names.insert(1, "Bobo".into());
+        let mut record = SaveState::empty().party.characters[0].clone();
+        update_record(&mut record, &world, &tables(), 1);
+        assert_eq!(record.name, "Bobo");
+        let mut record = SaveState::empty().party.characters[0].clone();
+        update_record(&mut record, &world, &tables(), 0);
+        assert_eq!(record.name, "Zidane");
     }
 
     #[test]

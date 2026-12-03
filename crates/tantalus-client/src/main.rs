@@ -374,7 +374,8 @@ fn run_track_capture(args: &[std::ffi::OsString]) -> ExitCode {
     }
 }
 
-const PLAY_FLAGS: [&str; 17] = [
+const PLAY_FLAGS: [&str; 18] = [
+    "--names",
     "--ui-skin",
     "--psx-discs",
     "--world-map",
@@ -460,6 +461,17 @@ fn load_game(
     }
     if let Some(dir) = values.get("--save-dir") {
         game.set_save_dir(PathBuf::from(dir));
+    }
+    // `--names ID=Name,...`: chosen character names (a test aid; the field's
+    // `MENU(1, id)` opens the real naming screen).
+    if let Some(list) = values.get("--names") {
+        for entry in list.split(',') {
+            let (id, name) = entry
+                .split_once('=')
+                .and_then(|(id, name)| Some((id.parse::<i32>().ok()?, name)))
+                .ok_or_else(|| format!("bad --names entry `{entry}`, want ID=NAME"))?;
+            game.set_character_name(id, name);
+        }
     }
     match values.get("--load").map(String::as_str) {
         None => {}

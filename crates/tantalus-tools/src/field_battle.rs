@@ -2359,6 +2359,13 @@ impl LiveFight {
         self.stage.name_enemies(text);
     }
 
+    /// Names the party from the field world's character names
+    /// ([`crate::battle_stage::BattleStage::name_party`]).
+    pub fn name_party(&mut self, world: &FieldWorld) {
+        self.stage
+            .name_party(&|id| crate::name_menu::display_name(world, id));
+    }
+
     pub fn ticks(&self) -> u64 {
         self.tick
     }

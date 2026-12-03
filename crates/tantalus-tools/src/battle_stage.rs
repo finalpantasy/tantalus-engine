@@ -699,6 +699,18 @@ impl BattleStage {
         }
     }
 
+    /// Names the party from the player's chosen names (`btl_init`
+    /// `btl.name = FF9StateSystem.Common.FF9.GetPlayer(...).Name`; the
+    /// battle HUD, `BattleHUD.cs` name rows, read it). `name_of` is the one
+    /// lookup, [`crate::name_menu::display_name`].
+    pub fn name_party(&mut self, name_of: &dyn Fn(i32) -> String) {
+        for unit in &mut self.units {
+            if let StageModel::Player { character, .. } = unit.model {
+                unit.name = Some(name_of(i32::from(character)));
+            }
+        }
+    }
+
     /// Seconds the record lasts.
     pub fn duration(&self) -> f64 {
         self.frames.len() as f64 / BATTLE_TICKS_PER_SECOND
@@ -753,6 +765,35 @@ mod tests {
         assert_eq!(player_position(0, 4, 1), [948.0, 0.0, -1560.0]);
         // Back row stands 400 further back.
         assert_eq!(player_position(1, 2, 0), [-316.0, 0.0, -1960.0]);
+    }
+
+    /// The party takes the player's chosen names (`display_name`); an unset
+    /// name keeps the default, and enemies are left alone.
+    #[test]
+    fn name_party_uses_the_chosen_names_and_the_default_otherwise() {
+        let unit = |model| StageUnit {
+            model,
+            position: [0.0; 3],
+            turn: 0.0,
+            max_hp: 1,
+            max_mp: 0,
+            type_no: None,
+            name: None,
+        };
+        let player = |character| StageModel::Player {
+            character,
+            serial: 0,
+        };
+        let mut stage = BattleStage {
+            units: vec![unit(player(0)), unit(player(1)), unit(StageModel::None)],
+            ..BattleStage::default()
+        };
+        let mut world = tantalus_game::FieldWorld::new();
+        world.character_names.insert(1, "Bobo".into());
+        stage.name_party(&|id| crate::name_menu::display_name(&world, id));
+        assert_eq!(stage.units[0].name.as_deref(), Some("Zidane"));
+        assert_eq!(stage.units[1].name.as_deref(), Some("Bobo"));
+        assert_eq!(stage.units[2].name, None);
     }
 
     #[test]

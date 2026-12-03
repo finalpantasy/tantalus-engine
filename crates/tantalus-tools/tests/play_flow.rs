@@ -369,6 +369,31 @@ fn the_naming_screen_pauses_the_field_and_stores_the_name() {
         game.world().character_names.get(&1).map(String::as_str),
         Some("Bobo")
     );
+    // A dialog name token reads the chosen name; an unset name falls back to
+    // the default (`DialogBoxSymbols` name replacement, `[VIVI]`, `[ZDNE]`).
+    {
+        use tantalus_assets::pc::mes::{MesTag, MesToken};
+        let tag = |keyword: &str| {
+            MesToken::Tag(MesTag {
+                code: "CharacterName".into(),
+                params: vec![keyword.into()],
+                closing: false,
+                raw: format!("[{keyword}]"),
+            })
+        };
+        let filled = game.fill_tags(&[tag("VIVI"), tag("ZDNE")]);
+        assert_eq!(
+            filled,
+            vec![
+                MesToken::Text {
+                    text: "Bobo".into()
+                },
+                MesToken::Text {
+                    text: "Zidane".into()
+                }
+            ]
+        );
+    }
     let dir = temp_dir("name");
     game.set_save_dir(dir.clone());
     game.save_slot(1).expect("save");
