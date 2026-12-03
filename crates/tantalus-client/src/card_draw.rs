@@ -99,6 +99,31 @@ impl CardArt {
         origin: (i32, i32),
         size: (i32, i32),
     ) {
+        self.draw_card(frame, card, side, origin, size, true);
+    }
+
+    /// A card as `card` draws it without arrows or stats: the copies stacked behind the shown
+    /// one in the Card menu (`FF9UIDataTool.DisplayCard` with `subCard`).
+    pub fn card_plain(
+        &self,
+        frame: &mut Frame,
+        card: &Card,
+        side: u8,
+        origin: (i32, i32),
+        size: (i32, i32),
+    ) {
+        self.draw_card(frame, card, side, origin, size, false);
+    }
+
+    fn draw_card(
+        &self,
+        frame: &mut Frame,
+        card: &Card,
+        side: u8,
+        origin: (i32, i32),
+        size: (i32, i32),
+        details: bool,
+    ) {
         let (x, y) = origin;
         let (width, height) = size;
         let (bg, rim) = if side == 0 {
@@ -119,6 +144,9 @@ impl CardArt {
             at(208, ky),
         );
         self.blit(frame, rim, x, y, width, height);
+        if !details {
+            return;
+        }
         for dir in 0..8 {
             if card.arrow >> dir & 1 != 0 {
                 let (name, ax, ay) = arrow_slot(dir);

@@ -8,8 +8,7 @@
 //! * Config (`ConfigUI`): the rules for each row come from
 //!   `tantalus_legacy::party_menu::config`; the values live in
 //!   `FieldWorld::settings` and are saved with the game.
-//! * Card (`CardUI`): the Tetra Master collection, with the collector's points and the
-//!   win, lose and draw counts the card games keep (`tantalus_game::cards`).
+//! * Card (`CardUI`): see [`crate::card_menu`].
 
 use tantalus_game::FieldWorld;
 use tantalus_game::field::GameSettings;
@@ -18,7 +17,7 @@ use tantalus_legacy::party_menu::config::{
 };
 use tantalus_legacy::party_menu::main_menu::{OrderMember, toggle_order};
 
-use crate::field_menu::{MenuFrame, MenuTables, MenuText, ROW, Tint, step, window};
+use crate::field_menu::{MenuFrame, MenuText, ROW, Tint, step, window};
 use crate::play::pad;
 
 /// Outcome of a press on one of these screens.
@@ -305,162 +304,7 @@ impl ConfigState {
     }
 }
 
-// --- Card -------------------------------------------------------------------------------
-
-/// `TetraMasterCardId` count.
-pub const CARD_KINDS: usize = 100;
-const CARD_VISIBLE: usize = 9;
-
-/// Cards owned of one kind.
-fn owned(world: &FieldWorld, id: usize) -> usize {
-    world
-        .cards
-        .iter()
-        .filter(|card| usize::try_from(**card) == Ok(id))
-        .count()
-}
-
-/// Collector points (`tantalus_game::cards::collector_points`).
-pub fn collector_points(world: &FieldWorld) -> i32 {
-    tantalus_game::cards::collector_points(world)
-}
-
-/// `MiniGame_GetCollectorLevel`.
-pub fn collector_level(points: i32) -> usize {
-    tantalus_game::cards::collector_level(points)
-}
-
-/// The Card screen: the card kind under the cursor and which copy is shown.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct CardState {
-    cursor: usize,
-    copy: usize,
-}
-
-impl CardState {
-    pub fn press(&mut self, pressed: i32, world: &FieldWorld) -> Exit {
-        if pressed & (pad::CANCEL | pad::CROSS) != 0 {
-            return Exit::Back;
-        }
-        let before = self.cursor;
-        self.cursor = step(self.cursor, CARD_KINDS, pressed);
-        if self.cursor != before {
-            self.copy = 0;
-        }
-        let count = owned(world, self.cursor);
-        if count > 1 {
-            if pressed & pad::LEFT != 0 {
-                self.copy = (self.copy + count - 1) % count;
-            } else if pressed & pad::RIGHT != 0 {
-                self.copy = (self.copy + 1) % count;
-            }
-        }
-        Exit::Stay
-    }
-
-    pub fn frame(&self, frame: &mut MenuFrame, world: &FieldWorld, tables: &MenuTables) {
-        let points = collector_points(world);
-        let level = collector_level(points);
-        let class = tables
-            .card_levels
-            .get(&(level as i32))
-            .cloned()
-            .unwrap_or_default();
-        frame.windows.push(window(
-            8.0,
-            8.0,
-            304.0,
-            2.0,
-            vec![
-                text(
-                    8.0,
-                    0.0,
-                    format!("Level {level}   {points} points"),
-                    Tint::White,
-                ),
-                right(292.0, 0.0, class, Tint::Yellow),
-                text(
-                    8.0,
-                    1.0,
-                    format!(
-                        "Win {}   Lose {}   Draw {}",
-                        world.card_stats.win, world.card_stats.lose, world.card_stats.draw
-                    ),
-                    Tint::White,
-                ),
-            ],
-        ));
-        let top = self
-            .cursor
-            .saturating_sub(CARD_VISIBLE - 1)
-            .min(CARD_KINDS - CARD_VISIBLE);
-        let mut texts = Vec::new();
-        for id in top..top + CARD_VISIBLE {
-            let line = (id - top) as f32;
-            let count = owned(world, id);
-            let label = if count > 0 {
-                tables
-                    .card_names
-                    .get(&(id as i32))
-                    .cloned()
-                    .unwrap_or_default()
-            } else {
-                "-----".to_owned()
-            };
-            let tint = if count > 0 { Tint::White } else { Tint::Dim };
-            texts.push(text(12.0, line, format!("{:>3} {label}", id + 1), tint));
-            if count > 1 {
-                texts.push(right(172.0, line, format!("x{count}"), Tint::Yellow));
-            }
-        }
-        let list_top = 8.0 + 2.0 * ROW + 12.0;
-        frame
-            .windows
-            .push(window(8.0, list_top, 184.0, CARD_VISIBLE as f32, texts));
-        let count = owned(world, self.cursor);
-        let mut detail = vec![
-            text(8.0, 0.0, "Cards", Tint::White),
-            right(100.0, 0.0, world.cards.len().to_string(), Tint::Yellow),
-            text(8.0, 1.0, "Types", Tint::White),
-            right(
-                100.0,
-                1.0,
-                (0..CARD_KINDS)
-                    .filter(|id| owned(world, *id) > 0)
-                    .count()
-                    .to_string(),
-                Tint::Yellow,
-            ),
-        ];
-        if count > 0 {
-            detail.push(text(
-                8.0,
-                3.0,
-                tables
-                    .card_names
-                    .get(&(self.cursor as i32))
-                    .cloned()
-                    .unwrap_or_default(),
-                Tint::White,
-            ));
-            if count > 1 {
-                detail.push(text(
-                    8.0,
-                    4.0,
-                    format!("{} / {count}", self.copy + 1),
-                    Tint::Yellow,
-                ));
-            }
-        }
-        frame
-            .windows
-            .push(window(196.0, list_top, 116.0, CARD_VISIBLE as f32, detail));
-        frame.pointer = Some((
-            10.0,
-            list_top + 3.0 + ((self.cursor - top) as f32 + 0.5) * ROW,
-        ));
-    }
-}
+pub use crate::card_menu::CardState;
 
 #[cfg(test)]
 mod tests {
@@ -522,32 +366,6 @@ mod tests {
         let back: FieldWorld = serde_json::from_str(&text).unwrap();
         assert_eq!(back.settings, world.settings);
         assert_eq!(config.press(pad::CANCEL, &mut world), Exit::Back);
-    }
-
-    #[test]
-    fn the_card_list_counts_kinds_and_copies() {
-        let mut world = world();
-        world.cards = vec![3, 3, 7];
-        let mut tables = MenuTables::default();
-        tables.card_names.insert(3, "Goblin".to_owned());
-        let mut card = CardState::default();
-        for _ in 0..3 {
-            card.press(pad::DOWN, &world);
-        }
-        card.press(pad::RIGHT, &world);
-        let mut frame = MenuFrame::default();
-        card.frame(&mut frame, &world, &tables);
-        let all: Vec<&str> = frame
-            .windows
-            .iter()
-            .flat_map(|w| w.texts.iter().map(|t| t.text.as_str()))
-            .collect();
-        assert!(all.iter().any(|t| t.contains("Goblin")));
-        assert!(all.contains(&"x2"));
-        assert!(all.contains(&"2 / 2"));
-        assert_eq!(collector_points(&world), 20);
-        assert_eq!(collector_level(0), 0);
-        assert_eq!(collector_level(300), 1);
     }
 
     /// Runs only with `FFIX_GAME_DATA` (the install's `FF9_Data`) and `FFIX_MEMORIA` set.

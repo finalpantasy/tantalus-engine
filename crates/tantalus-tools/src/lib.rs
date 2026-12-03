@@ -11,6 +11,7 @@ pub mod battle_scene_rewards;
 pub mod battle_sound;
 pub mod battle_stage;
 pub mod card_auto;
+pub mod card_menu;
 pub mod card_play;
 pub mod chocograph_menu;
 pub mod field_animation_cli;

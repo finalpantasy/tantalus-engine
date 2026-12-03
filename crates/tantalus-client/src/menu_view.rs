@@ -37,6 +37,18 @@ pub struct MenuView {
     faces: Option<FaceArt>,
     /// Item icons by (shape, color), with their pixel size.
     icons: Option<IconArt>,
+    /// Tetra Master cards drawn for the Card screen.
+    cards: Option<CardImages>,
+}
+
+/// A card picture by `card_key`.
+type CardPictures = HashMap<[u8; 8], (Handle<Image>, Vec2)>;
+
+/// The Tetra Master card pictures the Card screen shows, made once per card and stack role.
+struct CardImages {
+    /// None when the install's card art did not load.
+    art: Option<crate::card_view::CardArt>,
+    made: CardPictures,
 }
 
 type FaceArt = HashMap<i32, (Handle<Image>, Vec2)>;
@@ -113,6 +125,20 @@ pub fn sync_menu(world: &mut World, game: &PlayGame) {
             let mut images = world.resource_mut::<Assets<Image>>();
             view.icons = Some(load_icons(game.game_data(), &mut images));
         }
+        if frame
+            .images
+            .iter()
+            .any(|image| matches!(image.art, MenuArt::Card { .. }))
+        {
+            let mut images = world.resource_mut::<Assets<Image>>();
+            let cards = view.cards.get_or_insert_with(|| CardImages {
+                art: crate::card_view::CardArt::load(game.game_data())
+                    .map_err(|error| println!("!! card art: {error}"))
+                    .ok(),
+                made: HashMap::new(),
+            });
+            cards.make_missing(&frame, &mut images);
+        }
         if let Some(Some(assets)) = view.assets.as_ref() {
             // The world map's camera sits with its frame picture at z 0; draw in front of it.
             let z = if layers.is_some() { 10.0 } else { WINDOW_Z };
@@ -127,6 +153,7 @@ pub fn sync_menu(world: &mut World, game: &PlayGame) {
                 hand: view.hand.clone().flatten(),
                 faces: view.faces.as_ref(),
                 icons: view.icons.as_ref(),
+                cards: view.cards.as_ref().map(|cards| &cards.made),
             };
             spawn_frame(world, assets, root, &frame, layers.as_ref(), &art);
             view.root = Some(root);
@@ -140,6 +167,7 @@ struct Art<'a> {
     hand: Option<(Handle<Image>, Vec2)>,
     faces: Option<&'a FaceArt>,
     icons: Option<&'a IconArt>,
+    cards: Option<&'a CardPictures>,
 }
 
 fn spawn_frame(
@@ -264,6 +292,78 @@ fn spawn_frame(
                     ));
                 }
             }
+            MenuArt::Swatch { rgb, lit, count } => {
+                let z = over + index as f32 * 0.01;
+                let [r, g, b] = rgb.map(|channel| f32::from(channel) / 255.0);
+                let mut tile = |x: f32, y: f32, w: f32, h: f32, color: Color, z: f32| {
+                    world.spawn((
+                        Sprite::from_color(color, Vec2::new(w, h)),
+                        Anchor::TOP_LEFT,
+                        Transform::from_translation(local(x, y) + Vec3::Z * z),
+                        layers.clone(),
+                        ChildOf(root),
+                    ));
+                };
+                if lit {
+                    tile(
+                        image.x - 1.0,
+                        image.y - 1.0,
+                        image.w + 2.0,
+                        image.h + 2.0,
+                        Color::WHITE,
+                        z - 0.004,
+                    );
+                }
+                tile(image.x, image.y, image.w, image.h, Color::srgb(r, g, b), z);
+                if count > 1 {
+                    // The copy count in 3 by 5 pixel digits, two pixels a dot.
+                    let digits = count.to_string();
+                    let width = digits.len() as f32 * 8.0 - 2.0;
+                    let mut left = image.x + (image.w - width) / 2.0;
+                    let top = image.y + (image.h - 10.0) / 2.0;
+                    for digit in digits.bytes() {
+                        for (row, bits) in
+                            PIXEL_DIGITS[usize::from(digit - b'0')].iter().enumerate()
+                        {
+                            for column in 0..3 {
+                                if bits >> (2 - column) & 1 != 0 {
+                                    tile(
+                                        left + column as f32 * 2.0,
+                                        top + row as f32 * 2.0,
+                                        2.0,
+                                        2.0,
+                                        Color::srgb(0.06, 0.06, 0.16),
+                                        z + 0.002,
+                                    );
+                                }
+                            }
+                        }
+                        left += 8.0;
+                    }
+                }
+            }
+            MenuArt::Card { record, sub } => {
+                let Some((handle, size)) = art
+                    .cards
+                    .and_then(|cards| cards.get(&card_key(&record, sub)))
+                else {
+                    continue;
+                };
+                let shown = fit(*size, image.w, image.h);
+                world.spawn((
+                    Sprite {
+                        image: handle.clone(),
+                        custom_size: Some(shown),
+                        ..default()
+                    },
+                    Anchor::TOP_LEFT,
+                    Transform::from_translation(
+                        local(image.x, image.y) + Vec3::Z * (over + index as f32 * 0.01),
+                    ),
+                    layers.clone(),
+                    ChildOf(root),
+                ));
+            }
             MenuArt::Icon { shape, color, dim } => {
                 let Some((handle, size)) = art.icons.and_then(|icons| icons.get(&(shape, color)))
                 else {
@@ -324,6 +424,103 @@ fn spawn_frame(
         }
     }
 }
+
+/// 3 by 5 pixel digits, one row a byte (bit 2 the left dot).
+const PIXEL_DIGITS: [[u8; 5]; 10] = [
+    [0b111, 0b101, 0b101, 0b101, 0b111],
+    [0b010, 0b110, 0b010, 0b010, 0b111],
+    [0b111, 0b001, 0b111, 0b100, 0b111],
+    [0b111, 0b001, 0b111, 0b001, 0b111],
+    [0b101, 0b101, 0b111, 0b001, 0b001],
+    [0b111, 0b100, 0b111, 0b001, 0b111],
+    [0b111, 0b100, 0b111, 0b101, 0b111],
+    [0b111, 0b001, 0b010, 0b010, 0b010],
+    [0b111, 0b101, 0b111, 0b101, 0b111],
+    [0b111, 0b101, 0b111, 0b001, 0b111],
+];
+
+/// The key of a card picture: its stats and whether it is a copy behind.
+fn card_key(record: &tantalus_game::cards::CardRecord, sub: bool) -> [u8; 8] {
+    [
+        record.id,
+        record.atk,
+        record.kind,
+        record.pdef,
+        record.mdef,
+        record.arrow,
+        u8::from(sub),
+        0,
+    ]
+}
+
+impl CardImages {
+    /// Draws each card of `frame` not made yet with the game's card art (`CardArt::card`).
+    fn make_missing(&mut self, frame: &MenuFrame, images: &mut Assets<Image>) {
+        let Some(art) = &self.art else {
+            return;
+        };
+        for image in &frame.images {
+            let MenuArt::Card { record, sub } = image.art else {
+                continue;
+            };
+            let key = card_key(&record, sub);
+            if self.made.contains_key(&key) {
+                continue;
+            }
+            let card = record.to_card();
+            // The art is drawn on black and on white; the difference is its alpha.
+            let draw = |clear: u8| {
+                let mut canvas = crate::battle_raster::Frame::new(
+                    CARD_PIXELS.0,
+                    CARD_PIXELS.1,
+                    [clear, clear, clear, 255],
+                );
+                let size = (CARD_PIXELS.0 as i32, CARD_PIXELS.1 as i32);
+                if sub {
+                    art.card_plain(&mut canvas, &card, 0, (0, 0), size);
+                } else {
+                    art.card(&mut canvas, &card, 0, (0, 0), size);
+                }
+                canvas.rgba
+            };
+            let (dark, light) = (draw(0), draw(255));
+            let mut rgba = Vec::with_capacity(dark.len());
+            for (dark, light) in dark.chunks_exact(4).zip(light.chunks_exact(4)) {
+                let alpha = 255 - (i32::from(light[0]) - i32::from(dark[0])).clamp(0, 255);
+                let color = |at: usize| {
+                    if alpha == 0 {
+                        0
+                    } else {
+                        (i32::from(dark[at]) * 255 / alpha).clamp(0, 255) as u8
+                    }
+                };
+                rgba.extend_from_slice(&[color(0), color(1), color(2), alpha as u8]);
+            }
+            let mut picture = Image::new(
+                Extent3d {
+                    width: CARD_PIXELS.0,
+                    height: CARD_PIXELS.1,
+                    depth_or_array_layers: 1,
+                },
+                TextureDimension::D2,
+                rgba,
+                TextureFormat::Rgba8UnormSrgb,
+                RenderAssetUsages::default(),
+            );
+            picture.sampler = ImageSampler::linear();
+            self.made.insert(
+                key,
+                (
+                    images.add(picture),
+                    Vec2::new(CARD_PIXELS.0 as f32, CARD_PIXELS.1 as f32),
+                ),
+            );
+        }
+    }
+}
+
+/// A card picture's size: the art's own (204 by 248).
+const CARD_PIXELS: (u32, u32) = (204, 248);
 
 /// The skin's portraits (`ui_skin::faces`) as images by character id.
 fn load_faces(game_data: &std::path::Path, images: &mut Assets<Image>) -> FaceArt {

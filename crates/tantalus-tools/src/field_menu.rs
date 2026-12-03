@@ -107,6 +107,16 @@ pub enum MenuArt {
     /// An item's icon (`FF9UIDataTool.DisplayItem`: the sprite `item<shape>_<color>`), half
     /// transparent when `dim`.
     Icon { shape: u8, color: u8, dim: bool },
+    /// A tile of the Card grid (`CardUI.DisplayCardList`, the `card_type*` icons): `rgb`, a
+    /// bright edge when `lit` (the card under the cursor), the copy `count` over it when more
+    /// than one is held.
+    Swatch { rgb: [u8; 3], lit: bool, count: u8 },
+    /// A card drawn with the Tetra Master art (`FF9UIDataTool.DisplayCard`); `sub` is one of
+    /// the copies behind the shown one, which has no arrows or stats.
+    Card {
+        record: tantalus_game::cards::CardRecord,
+        sub: bool,
+    },
     /// A gauge: the Trance bar and the AP bars of the Status screen (`UISlider`), `fill` from 0
     /// to 1, drawn in the tint's color.
     Bar { fill: f32, tint: Tint },
@@ -164,6 +174,8 @@ pub struct MenuTables {
     /// (`ETC/minista.mes`, `ETC/card.mes`).
     pub card_names: BTreeMap<i32, String>,
     pub card_levels: BTreeMap<i32, String>,
+    /// The card stat tables, to give a held card the stats a game would (`CardUI` shows them).
+    pub card_tables: Option<std::sync::Arc<tantalus_game::cards::CardTables>>,
     /// The Chocograph list's text by id (`FF9TextTool.ChocoboUIText`, `etc/ff9choco`).
     pub chocograph_text: BTreeMap<i32, String>,
 }
@@ -359,6 +371,7 @@ impl MenuTables {
             abilities: AbilityTables::load(&data, active_names, support_names)?,
             card_names: BTreeMap::new(),
             card_levels: BTreeMap::new(),
+            card_tables: None,
             chocograph_text: BTreeMap::new(),
         })
     }
@@ -727,7 +740,10 @@ impl FieldMenu {
                             };
                         }
                         (4, _) if party > 0 => self.screen = Screen::Order(OrderState::default()),
-                        (5, _) => self.screen = Screen::Cards(CardState::default()),
+                        (5, _) => {
+                            crate::card_menu::ensure_records(world, tables);
+                            self.screen = Screen::Cards(CardState::default());
+                        }
                         (6, _) => self.screen = Screen::Config(ConfigState::default()),
                         (_, false) => {
                             self.refused = true;
@@ -770,7 +786,7 @@ impl FieldMenu {
                 };
             }
             Screen::Cards(mut state) => {
-                self.screen = match state.press(pressed, world) {
+                self.screen = match state.press(pressed, world, tables) {
                     SystemExit::Back => Screen::Main,
                     SystemExit::Stay => Screen::Cards(state),
                 };
@@ -1365,7 +1381,7 @@ mod tests {
             .iter()
             .map(|image| match image.art {
                 MenuArt::Face { character, .. } => character,
-                MenuArt::Icon { .. } | MenuArt::Bar { .. } => -1,
+                _ => -1,
             })
             .collect();
         assert_eq!(faces, vec![0, 5, 1, 2]);

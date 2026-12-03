@@ -180,6 +180,10 @@ impl PlayData {
         )?;
         menu.card_names = text.names("etc/minista").unwrap_or_default();
         menu.card_levels = text.names("etc/card").unwrap_or_default();
+        let cards = crate::card_play::load_tables(&paths.game_data)
+            .ok()
+            .map(std::sync::Arc::new);
+        menu.card_tables = cards.clone();
         menu.chocograph_text = text.names("etc/ff9choco").unwrap_or_default();
         menu.item_help = text.menu_text("item/itm_help").unwrap_or_default();
         menu.abilities.active_help = text.menu_text("ability/aa_help").unwrap_or_default();
@@ -243,9 +247,7 @@ impl PlayData {
             movies: std::fs::read_to_string(memoria.join("Assembly-CSharp/Global/MBG.cs"))
                 .map(|source| crate::movie::parse_disc_table(&source))
                 .unwrap_or_default(),
-            cards: crate::card_play::load_tables(&paths.game_data)
-                .ok()
-                .map(std::sync::Arc::new),
+            cards,
             sprites: memoria.join("Memoria.Patcher/FF9_Data/EmbeddedAsset/UI/Sprites"),
         })
     }
