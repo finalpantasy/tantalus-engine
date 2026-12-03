@@ -2264,6 +2264,9 @@ impl LiveFight {
         self.set_battle_speed(settings.btl_speed);
         self.stage.fixed_camera = settings.camera == 1;
         self.adapter.battle_mut().config.fixed_camera = settings.camera == 1;
+        // `Configuration.Battle.Speed`, the Config screen's ATB Mode (`Memoria.ini` `[Battle]
+        // Speed`: 0 Normal, 1 Fast, 2 Turn-based, 5 Dynamic).
+        self.adapter.battle_mut().config.atb_mode = u8::try_from(settings.atb_mode).unwrap_or(0);
     }
 
     /// Config `ATB: Wait` (`cfg.atb == 1`): `IsNativeEnableAtb` stops the

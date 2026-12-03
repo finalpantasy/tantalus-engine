@@ -33,13 +33,15 @@ use tantalus_legacy::shop::{
 use crate::ability_menu::AbilityTables;
 use crate::play::pad;
 use crate::play_save::SLOTS;
-use crate::system_menu::{CardState, ConfigState, Exit as SystemExit, OrderState};
+use crate::system_menu::{CardState, Exit as SystemExit, OrderState};
 
 mod abilities;
+mod config;
 mod equip;
 mod items;
 mod status;
 use abilities::AbilityState;
+use config::ConfigState;
 use equip::EquipState;
 pub(crate) use equip::icon_at;
 use items::ItemState;
@@ -166,6 +168,10 @@ pub struct MenuTables {
     pub card_levels: BTreeMap<i32, String>,
     /// The Chocograph list's text by id (`FF9TextTool.ChocoboUIText`, `etc/ff9choco`).
     pub chocograph_text: BTreeMap<i32, String>,
+    /// The game's UI text table by key (`Localization`: the Config screen's labels and help
+    /// lines `CursorHelpPC`, `Movement`, ...); empty without an install, then the screens use
+    /// typed English.
+    pub ui_text: BTreeMap<String, String>,
 }
 
 fn rows(text: &str) -> impl Iterator<Item = Vec<&str>> {
@@ -360,6 +366,7 @@ impl MenuTables {
             card_names: BTreeMap::new(),
             card_levels: BTreeMap::new(),
             chocograph_text: BTreeMap::new(),
+            ui_text: BTreeMap::new(),
         })
     }
 
@@ -462,6 +469,9 @@ pub struct FieldMenu {
     pub revision: u64,
     /// Set when the last press was refused (the game plays the refusal sound).
     pub refused: bool,
+    /// Set when the Config screen switched Vibration on (the game rumbles the pad once as a
+    /// test); the game takes it.
+    pub rumble: bool,
     /// Seconds played, for the main screen's clock (`FF9StateSystem.Settings.time`); the
     /// game sets it each tick.
     pub seconds: u64,
@@ -632,6 +642,7 @@ impl FieldMenu {
             main: 0,
             message: None,
             refused: false,
+            rumble: false,
             slot_rows: Vec::new(),
             slots_stale: false,
             action: None,
@@ -764,7 +775,11 @@ impl FieldMenu {
                 };
             }
             Screen::Config(mut state) => {
-                self.screen = match state.press(pressed, world) {
+                let exit = state.press(pressed, world);
+                if std::mem::take(&mut state.rumble) {
+                    self.rumble = true;
+                }
+                self.screen = match exit {
                     SystemExit::Back => Screen::Main,
                     SystemExit::Stay => Screen::Config(state),
                 };
@@ -892,7 +907,7 @@ impl FieldMenu {
                 abilities::abilities_frame(state, &mut frame, world, tables)
             }
             Screen::Order(state) => state.frame(&mut frame, world),
-            Screen::Config(state) => state.frame(&mut frame, world),
+            Screen::Config(state) => state.frame(&mut frame, world, tables),
             Screen::Cards(state) => state.frame(&mut frame, world, tables),
             Screen::Slots { save, cursor, .. } => {
                 let mut texts = Vec::new();

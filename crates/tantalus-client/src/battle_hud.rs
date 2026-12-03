@@ -123,6 +123,8 @@ pub struct HudDraw {
 
 /// The font and window art, and windows drawn so far.
 pub struct BattleHud {
+    /// The Config screen's Window Color the window art was loaded for (`cfg.win_type`).
+    pub window_type: u64,
     assets: DialogAssets,
     baseline: i32,
     windows: RefCell<HashMap<(i32, i32), Image>>,
@@ -235,6 +237,7 @@ impl BattleHud {
         let hand = crate::ui_skin::hand(game_data);
         let ps1 = crate::ui_skin::active() == crate::ui_skin::UiSkin::Ps1;
         Ok(Self {
+            window_type: crate::ui_skin::window_type(),
             assets,
             baseline,
             windows: RefCell::new(HashMap::new()),

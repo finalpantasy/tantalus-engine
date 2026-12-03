@@ -1686,6 +1686,7 @@ fn overlay_menu(
     let Some((_, frame)) = game.menu_frame().or_else(|| game.world_dialog_frame()) else {
         return Ok(());
     };
+    tantalus_client::ui_skin::set_window_type(game.world().settings.win_type);
     let assets = tantalus_client::ui_skin::dialog_assets(game.game_data())
         .map_err(|error| format!("menu art: {error}"))?;
     let mut base = image::open(output)

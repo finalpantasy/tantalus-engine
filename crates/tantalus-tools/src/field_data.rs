@@ -258,6 +258,39 @@ impl FieldText {
             .collect())
     }
 
+    /// The game's UI text table (`Localization`, the `Localization.txt` TextAsset in
+    /// `resources.assets`: `KEY,English(US),...` rows with a `Symbol` row naming each column) in
+    /// this language, by key. `\n` is a line break; button tags (`[DBTN=LEFT]`) become words
+    /// and other tags are dropped, as the plain text of the Config screen's help lines.
+    pub fn ui_text(&self) -> Result<BTreeMap<String, String>, String> {
+        use tantalus_assets::pc::serialized_inventory::StandaloneSerialized;
+        let (file_name, path_id) = self
+            .container
+            .iter()
+            .find(|(key, _)| {
+                key.rsplit('/')
+                    .next()
+                    .is_some_and(|name| name.starts_with("localization"))
+            })
+            .map(|(_, value)| value.clone())
+            .ok_or("no Localization text in the container")?;
+        let mut file = StandaloneSerialized::open(&self.data_dir.join(&file_name))
+            .map_err(|error| error.to_string())?;
+        let object = file
+            .objects()
+            .iter()
+            .find(|object| object.path_id == path_id)
+            .cloned()
+            .ok_or_else(|| format!("{file_name} has no object {path_id}"))?;
+        let asset = file
+            .read_text_asset(&object)
+            .map_err(|error| error.to_string())?;
+        Ok(parse_ui_text(
+            &String::from_utf8_lossy(&asset.script),
+            &self.language,
+        ))
+    }
+
     /// Like [`Self::names`] for texts with line breaks and name tags (item and key item help,
     /// `FF9TextTool.ItemHelpDescription`): the lines are kept, a character or party tag stands
     /// for the default name, other tags are dropped.
@@ -530,6 +563,79 @@ fn remove_op_codes(text: &str) -> String {
     out
 }
 
+/// `Localization.txt`'s `KEY,English(US),...` rows (quoted fields may hold line breaks) as
+/// plain text for `language` (`us`, `uk`, ...); see [`FieldText::ui_text`].
+pub fn parse_ui_text(csv: &str, language: &str) -> BTreeMap<String, String> {
+    let mut rows: Vec<Vec<String>> = Vec::new();
+    let (mut row, mut field, mut quoted) = (Vec::new(), String::new(), false);
+    let mut chars = csv.trim_start_matches('\u{feff}').chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '"' if quoted && chars.peek() == Some(&'"') => {
+                field.push('"');
+                chars.next();
+            }
+            '"' => quoted = !quoted,
+            ',' if !quoted => row.push(std::mem::take(&mut field)),
+            '\r' if !quoted => {}
+            '\n' if !quoted => {
+                row.push(std::mem::take(&mut field));
+                rows.push(std::mem::take(&mut row));
+            }
+            _ => field.push(c),
+        }
+    }
+    if !field.is_empty() || !row.is_empty() {
+        row.push(field);
+        rows.push(row);
+    }
+    let column = rows
+        .iter()
+        .find(|row| row.first().is_some_and(|key| key == "Symbol"))
+        .and_then(|row| {
+            row.iter()
+                .position(|symbol| symbol.eq_ignore_ascii_case(language))
+        })
+        .unwrap_or(1);
+    rows.iter()
+        .filter_map(|row| Some((row.first()?.clone(), plain_ui_text(row.get(column)?))))
+        .collect()
+}
+
+/// A UI text without its tags: `\n` breaks the line, a left/right pair of button tags reads
+/// "Left/Right", other button tags read as the button, everything else in brackets goes.
+fn plain_ui_text(text: &str) -> String {
+    let text = text
+        .replace("\\n", "\n")
+        .replace('\u{2b9}', "'")
+        .replace("[DBTN=LEFT] [DBTN=RIGHT]", "[DBTN=LEFT][DBTN=RIGHT]")
+        .replace("[DBTN=LEFT][DBTN=RIGHT]", "Left/Right");
+    let mut out = String::new();
+    let mut rest = text.as_str();
+    while let Some(start) = rest.find('[') {
+        out.push_str(&rest[..start]);
+        let Some(end) = rest[start..].find(']') else {
+            rest = "";
+            break;
+        };
+        let tag = &rest[start + 1..start + end];
+        if let Some(("CBTN" | "DBTN", name)) = tag.split_once('=') {
+            let name = name.to_ascii_lowercase();
+            let mut chars = name.chars();
+            if let Some(first) = chars.next() {
+                out.extend(first.to_uppercase());
+                out.push_str(chars.as_str());
+            }
+        }
+        rest = &rest[start + end + 1..];
+    }
+    out.push_str(rest);
+    out.lines()
+        .map(str::trim_end)
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 #[cfg(test)]
 mod layout_tests {
     use super::*;
@@ -564,5 +670,47 @@ mod layout_tests {
         let layout = text_layout(&tokenize("[IMME][C8B040]Hi[TIME=1] there[WAIT=30]"));
         assert_eq!(layout.rows, ["Hi there"]);
         assert_eq!(layout.choice_row, None);
+    }
+}
+
+#[cfg(test)]
+mod ui_text_tests {
+    use super::*;
+
+    #[test]
+    fn the_ui_table_reads_a_language_column_and_plain_help_text() {
+        let csv = "KEY,English(US),English(UK),Japanese\nSymbol,US,UK,JP\nName,English,English,x\n\
+                   CursorHelpPC,Press [DBTN=LEFT][DBTN=RIGHT] to set the cursor mode.\\nChoose Memory.,b,c\n\
+                   MovementHelpPC,\"Press [DBTN=LEFT] [DBTN=RIGHT] to set your character\u{2b9}s\\nmovement. Hold [CBTN=CIRCLE], ok\",b,c\n";
+        let us = parse_ui_text(csv, "us");
+        assert_eq!(
+            us["CursorHelpPC"],
+            "Press Left/Right to set the cursor mode.\nChoose Memory."
+        );
+        assert_eq!(
+            us["MovementHelpPC"],
+            "Press Left/Right to set your character's\nmovement. Hold Circle, ok"
+        );
+        assert_eq!(parse_ui_text(csv, "uk")["CursorHelpPC"], "b");
+    }
+
+    #[test]
+    fn the_real_config_texts_load_from_the_install() {
+        let (Some(data), Some(memoria)) = (
+            std::env::var_os("FFIX_GAME_DATA"),
+            std::env::var_os("FFIX_MEMORIA"),
+        ) else {
+            return;
+        };
+        let source = std::fs::read_to_string(
+            Path::new(&memoria).join("Assembly-CSharp/Global/Event/Engine/EventEngineUtils.cs"),
+        )
+        .unwrap();
+        let text = FieldText::open(Path::new(&data), &source, "us".to_owned()).unwrap();
+        let table = text.ui_text().unwrap();
+        assert_eq!(table["Movement"], "Movement");
+        assert_eq!(table["Run"], "Run");
+        assert!(table["CursorHelpPC"].starts_with("Press Left/Right to set the cursor mode."));
+        assert!(table["MovementHelpPC"].contains("Hold down Circle"));
     }
 }

@@ -284,7 +284,8 @@ impl GlyphSource for Ps1Font {
 /// Window sheet palettes: rows 0-3 color the frame (indices 1-7), rows 4-10 the grain (indices
 /// 1-14); row 7 is the gray-blue grain of the gray window, row 5 the blue one.
 const FRAME_CLUT: usize = 0;
-const GRAIN_CLUT: usize = 7;
+/// The grain palette of window type 0 (Gray) and 1 (Blue).
+const GRAIN_CLUTS: [usize; 2] = [7, 5];
 /// The window grain tile and the frame piece in the window sheet (PS1 pixels).
 const GRAIN: (usize, usize, usize, usize) = (32, 0, 96, 32);
 const FRAME: (usize, usize, usize, usize) = (128, 0, 24, 24);
@@ -311,8 +312,8 @@ fn sprite(name: &str, rect: (i32, i32, i32, i32), border: i32) -> UiSprite {
 
 /// The PS1 window as dialog window sprites: one texture with the grain tile on the left and
 /// the frame piece (its middle cleared) on the right.
-fn ps1_window(art: &UiArt) -> WindowSprites {
-    let grain = scaled(&art.window, GRAIN, GRAIN_CLUT);
+fn ps1_window(art: &UiArt, win_type: u64) -> WindowSprites {
+    let grain = scaled(&art.window, GRAIN, GRAIN_CLUTS[usize::from(win_type != 0)]);
     let mut frame = scaled(&art.window, FRAME, FRAME_CLUT);
     let corner = (FRAME_CORNER as f32 * S).round() as usize;
     for y in corner..frame.height.saturating_sub(corner) {
@@ -354,17 +355,40 @@ fn ps1_window(art: &UiArt) -> WindowSprites {
     }
 }
 
-/// The font and window art of the active skin.
+/// `FF9StateSystem.Settings.cfg.win_type`: 0 draws the Gray window atlas, anything else the Blue
+/// one (`FF9UIDataTool.WindowAtlas`). The play window sets it from the game's Config screen.
+static WINDOW_TYPE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// The window type [`dialog_assets`] draws.
+pub fn window_type() -> u64 {
+    WINDOW_TYPE.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Sets the window type [`dialog_assets`] draws; true when it changed.
+pub fn set_window_type(win_type: u64) -> bool {
+    WINDOW_TYPE.swap(win_type, std::sync::atomic::Ordering::Relaxed) != win_type
+}
+
+/// The font and window art of the active skin, with the window type of the Config screen.
 pub fn dialog_assets(game_data: &Path) -> Result<DialogAssets, String> {
+    let win_type = WINDOW_TYPE.load(std::sync::atomic::Ordering::Relaxed);
     if let Some(art) = ps1_art() {
         let font = Ps1Font {
             sheet: art.font.clone(),
             cells: art.glyphs.clone(),
             cache: RefCell::new(HashMap::new()),
         };
-        return Ok(DialogAssets::from_parts(Box::new(font), ps1_window(art)));
+        return Ok(DialogAssets::from_parts(
+            Box::new(font),
+            ps1_window(art, win_type),
+        ));
     }
-    DialogAssets::load(&game_data.join("resources.assets"), WindowAtlasChoice::Blue)
+    let atlas = if win_type == 0 {
+        WindowAtlasChoice::Gray
+    } else {
+        WindowAtlasChoice::Blue
+    };
+    DialogAssets::load(&game_data.join("resources.assets"), atlas)
         .map_err(|error| error.to_string())
 }
 
