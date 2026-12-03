@@ -215,6 +215,17 @@ impl WorldPlay {
             .filter(move |parked| Some(parked.ship) != flown)
     }
 
+    /// The moogle the world script shows, standing on the ground where it is. The script moves
+    /// only its X and Z (`WalkActor`); `w_moveActor` keeps it on the walk mesh.
+    pub fn moogle(&self) -> Option<crate::world_script::MoogleView> {
+        let mut moogle = self.script.as_ref()?.moogle()?;
+        let at = Vec3::new(moogle.pos[0], moogle.pos[1], moogle.pos[2]);
+        let mut walker = FootWalker::new(0, at, 0.0).ok()?;
+        walker.place(&self.walk, at);
+        moogle.pos = [walker.pos.x, walker.pos.y, walker.pos.z];
+        Some(moogle)
+    }
+
     /// What the world script's objects were given at the start: the
     /// controlled character's position (the saved one, or the script's
     /// new-game default), the chocobo's story-point position, and the ride
