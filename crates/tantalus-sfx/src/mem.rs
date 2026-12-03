@@ -32,8 +32,14 @@ pub struct Fault(pub u64);
 #[derive(Clone)]
 pub struct Memory {
     image: Vec<u8>,
-    /// Heap blocks by start address.
-    heap: std::collections::BTreeMap<u64, Vec<u8>>,
+    /// Heap blocks by start address, in address order ([`Memory::alloc`]
+    /// only hands out rising addresses, so pushing keeps them sorted).
+    heap: Vec<(u64, Vec<u8>)>,
+    /// For each [`HEAP_SPACING`] chunk of the heap, 1 + the index of the
+    /// block that covers it (0: none). Blocks start on chunk boundaries and
+    /// a gap of at least a chunk follows each, so a chunk has one block at
+    /// most and a heap access finds its block in one step.
+    chunks: Vec<u32>,
     heap_next: u64,
     stack: Vec<u8>,
 }
@@ -61,6 +67,7 @@ impl Memory {
         Some(Self {
             image,
             heap: Default::default(),
+            chunks: Default::default(),
             heap_next: HEAP_BASE,
             stack: vec![0; STACK_SIZE],
         })
@@ -71,6 +78,7 @@ impl Memory {
         Self {
             image: vec![0; size],
             heap: Default::default(),
+            chunks: Default::default(),
             heap_next: HEAP_BASE,
             stack: vec![0; STACK_SIZE],
         }
@@ -84,20 +92,35 @@ impl Memory {
     pub fn alloc(&mut self, size: usize) -> u64 {
         let start = self.heap_next;
         let size = size.max(1);
-        self.heap.insert(start, vec![0; size]);
+        let index = u32::try_from(self.heap.len() + 1).expect("heap blocks");
+        self.heap.push((start, vec![0; size]));
+        let first = ((start - HEAP_BASE) / HEAP_SPACING) as usize;
+        let last = ((start + size as u64 - 1 - HEAP_BASE) / HEAP_SPACING) as usize;
+        if self.chunks.len() <= last {
+            self.chunks.resize(last + 1, 0);
+        }
+        self.chunks[first..=last].fill(index);
         self.heap_next = (start + size as u64 + HEAP_SPACING).next_multiple_of(HEAP_SPACING);
         start
     }
 
+    /// The heap block whose chunk holds `address` (`address >= HEAP_BASE`);
+    /// the caller checks the offset against the block's length.
+    #[inline]
+    fn heap_block(&self, address: u64) -> Option<usize> {
+        let chunk = usize::try_from((address - HEAP_BASE) / HEAP_SPACING).ok()?;
+        match self.chunks.get(chunk) {
+            Some(&index) if index > 0 => Some(index as usize - 1),
+            _ => None,
+        }
+    }
+
+    #[inline]
     fn slice(&self, address: u64, len: usize) -> Result<&[u8], Fault> {
         let (region, offset) = if address >= STACK_BASE {
             (&self.stack, address - STACK_BASE)
         } else if address >= HEAP_BASE {
-            let (start, block) = self
-                .heap
-                .range(..=address)
-                .next_back()
-                .ok_or(Fault(address))?;
+            let (start, block) = &self.heap[self.heap_block(address).ok_or(Fault(address))?];
             (block, address - start)
         } else if address >= IMAGE_BASE {
             (&self.image, address - IMAGE_BASE)
@@ -108,16 +131,14 @@ impl Memory {
         region.get(offset..offset + len).ok_or(Fault(address))
     }
 
+    #[inline]
     fn slice_mut(&mut self, address: u64, len: usize) -> Result<&mut [u8], Fault> {
         let (region, offset) = if address >= STACK_BASE {
             (&mut self.stack, address - STACK_BASE)
         } else if address >= HEAP_BASE {
-            let (start, block) = self
-                .heap
-                .range_mut(..=address)
-                .next_back()
-                .ok_or(Fault(address))?;
-            (block, address - start)
+            let index = self.heap_block(address).ok_or(Fault(address))?;
+            let (start, block) = &mut self.heap[index];
+            (block, address - *start)
         } else if address >= IMAGE_BASE {
             (&mut self.image, address - IMAGE_BASE)
         } else {
@@ -127,10 +148,12 @@ impl Memory {
         region.get_mut(offset..offset + len).ok_or(Fault(address))
     }
 
+    #[inline]
     pub fn bytes(&self, address: u64, len: usize) -> Result<&[u8], Fault> {
         self.slice(address, len)
     }
 
+    #[inline]
     pub fn write_bytes(&mut self, address: u64, bytes: &[u8]) -> Result<(), Fault> {
         self.slice_mut(address, bytes.len())?.copy_from_slice(bytes);
         Ok(())
@@ -195,6 +218,20 @@ impl Memory {
 
     pub fn set_u64(&mut self, address: u64, value: u64) -> Result<(), Fault> {
         self.write_bytes(address, &value.to_le_bytes())
+    }
+
+    /// A hash of every byte (image, heap blocks with their addresses, stack),
+    /// for comparing two runs.
+    pub fn digest(&self) -> u64 {
+        use std::hash::{Hash, Hasher};
+        let mut hasher = std::collections::hash_map::DefaultHasher::new();
+        self.image.hash(&mut hasher);
+        for (start, block) in &self.heap {
+            start.hash(&mut hasher);
+            block.hash(&mut hasher);
+        }
+        self.stack.hash(&mut hasher);
+        hasher.finish()
     }
 }
 

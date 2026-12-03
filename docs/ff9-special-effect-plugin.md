@@ -253,7 +253,7 @@ test-only and never a runtime fallback; CI builds neither the feature nor the te
 | `PsxInterpreterRun` | `interp` | unit tests only; frame-level checks need the native calls |
 | Flat memory (module image at 0x180000000, heap), PSX address mapper | `mem` | unit tests only |
 
-| The whole plugin, translated from Memoria's rewrite | `plugin` | 358 of 372 effects give the same primitives, frame for frame, and the same host calls (`--test plugin sweep`) |
+| The whole plugin, translated from Memoria's rewrite | `plugin` | 480 of 480 effects give the same primitives, frame for frame, and the same host calls (`--test plugin sweep`, hand overrides on) |
 
 The `plugin` module is generated: `crates/tantalus-sfx/cs2rs` is a Roslyn translator that reads
 Memoria's C# rewrite (`.reference/Memoria/FF9SpecialEffectPlugin`) and writes
@@ -288,6 +288,35 @@ Checks (`cargo test -p tantalus-sfx --features dll-oracle --test plugin -- --ign
   Attack effects, 64 of 64 in 313-376 and 25 of 25 in 461-485 match the DLL.
 - Until the 32-byte `BTL_DATA_INIT` fix (the harness wrote 36-byte records), no effect found
   its target and every one played on the caster; the earlier 359 of 372 was for that case.
+
+Coverage (`cargo test -p tantalus-sfx --features instrument --test coverage -- --ignored --nocapture`)
+plays every effect through the battle view's path (`SfxRuntime::play`, `EffectRun::step`,
+`BattleHost`) and fails on an opcode, native call or GTE command the translation does not
+handle, on a host callback `BattleHost` leaves at its default where `SFX.BattleCallback`
+answers otherwise, and on any panic. All 480 effects (62,280 frames, 381 decoded scripts) run
+54 distinct opcodes, 141 native calls (20, 27 and 214 are the DLL's own empty table slots) and
+6 GTE commands, all handled, with no panic. Two host commands stay known gaps, answered 0:
+7 (geo flags, 16 effects) and 10 (the animation frame Unity advances, 8 effects); both need
+battle-scene state the effect runtime does not hold.
+
+Speed. `tests/profile.rs` (ignored; `TANTALUS_SFX_REPEAT`, `TANTALUS_SFX_OVERRIDES`) plays every
+effect through the same path and writes the frame cost per effect against 16.7 ms; with the
+`instrument` feature every translated function also counts calls and own time (`sfx_fn!` in
+`rt.rs`, `plugin/instrument.rs`). Before this work the interpreter (`PsxInterpreterRun`, its
+step and helpers) was 59% of instrumented time. Hand overrides in `src/plugin/overrides.rs`
+replace the hottest functions: `PsxAddrMapperMap`, `PsxClearOTagR`, `PsxInterpreterRun`, and
+`ScriptBlocks` (`src/plugin/blocks.rs`: straight-line runs of decoded records plus a folded
+branch and delay slot, cached per start record; the interpreter stays the reference). cs2rs
+reads `overrides.rs` and emits each overridden function as a switch on `Plugin::overrides`
+over the override and the kept translation (`X__generated`), so a regenerate keeps them and
+each can be turned off. `tests/overrides.rs` (ignored) plays every effect with all overrides
+off and on, and each one alone on every eighth effect, and compares every frame's primitives,
+every host call and the final memory: 0 of 480 differ. Release build, 3 runs per frame, the
+fastest kept: mean frame 0.71 ms with the overrides off, 0.53 ms with them on; the slowest
+frame (effect 432 frame 169, its set-up) 587 ms to 351 ms; effects with any frame over 16.7 ms
+4 to 3 (432, 438, 439). The release profile is fat LTO with one codegen unit; `cargo
+build-native` / `cargo test-native` (`.cargo/config.toml`) add `-C target-cpu=native` and
+measured the same as plain release (0.66 ms against 0.67 ms, one run each).
 
 Memory layout matters for matching: the PSX address mapper opens 3 MB windows over host
 blocks, so heap blocks start 4 MB apart and the stack grows down, as on Windows, or the port

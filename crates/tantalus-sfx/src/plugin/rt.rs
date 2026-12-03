@@ -26,6 +26,42 @@ pub trait Host: Send {
     ) -> i32;
 }
 
+/// The first line of every translated function (`cs2rs` emits it with the
+/// function's name and arguments): the debug trace, and with the
+/// `instrument` feature its profile scope and the coverage counts of the
+/// interpreter's opcodes, the native calls and the GTE commands.
+macro_rules! sfx_fn {
+    (@enter $s:ident, $name:literal) => {
+        if $s.tracing {
+            $s.trace($name);
+        }
+        #[cfg(feature = "instrument")]
+        let _scope = {
+            static SLOT: crate::plugin::instrument::Slot = crate::plugin::instrument::Slot::new($name);
+            crate::plugin::instrument::Scope::enter(&SLOT)
+        };
+    };
+    ($s:ident, "PsxInterpreterRunStep", $ctx:ident, $r:ident, $insn:ident) => {
+        sfx_fn!(@enter $s, "PsxInterpreterRunStep");
+        #[cfg(feature = "instrument")]
+        crate::plugin::instrument::opcode($s.ld::<u16>($insn));
+    };
+    ($s:ident, "SfxScriptDispatch", $ctx:ident, $call:ident, $host:ident) => {
+        sfx_fn!(@enter $s, "SfxScriptDispatch");
+        #[cfg(feature = "instrument")]
+        crate::plugin::instrument::native($call);
+    };
+    ($s:ident, "PsxInterpreterRunGteCommand", $command:ident) => {
+        sfx_fn!(@enter $s, "PsxInterpreterRunGteCommand");
+        #[cfg(feature = "instrument")]
+        crate::plugin::instrument::gte($command);
+    };
+    ($s:ident, $name:literal $(, $arg:ident)*) => {
+        sfx_fn!(@enter $s, $name);
+    };
+}
+pub(crate) use sfx_fn;
+
 /// A `Span<T>`: its first element's address and its length.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Sp(pub u64, pub i32);
@@ -107,6 +143,12 @@ pub struct Plugin {
     pub particle_pos: i64,
     /// Debugging: the byte a new stack frame is filled with (0 like a clean stack).
     pub stack_fill: u8,
+    /// Which hand overrides run instead of the translated functions, one bit
+    /// each (`super::overrides::bit`); all by default.
+    pub overrides: u64,
+    /// Translated script blocks by the address of their first record
+    /// (`super::blocks`).
+    pub blocks: std::collections::HashMap<u64, std::sync::Arc<super::blocks::Block>>,
 }
 
 impl std::fmt::Debug for Plugin {
@@ -133,6 +175,8 @@ impl Plugin {
             calls: Default::default(),
             particle_pos: 0,
             stack_fill: 0,
+            overrides: super::overrides::ALL,
+            blocks: Default::default(),
         }
     }
 
@@ -199,6 +243,8 @@ impl Plugin {
     }
 
     pub fn host_callback(&mut self, code: i32, a0: i32, a1: i32, a2: i32, a3: i32, p: u64) -> i32 {
+        #[cfg(feature = "instrument")]
+        super::instrument::callback(code);
         self.host.callback(&mut self.m, code, a0, a1, a2, a3, p)
     }
 
